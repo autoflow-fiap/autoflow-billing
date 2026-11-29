@@ -86,7 +86,15 @@ jobs:
         name: Verificar Docker para Testcontainers
       - name: Build and test backend, including Flyway integration
         working-directory: backend
-        run: mvn -B verify
+        env:
+          SKIP_INTEGRATION_TESTS: ${{ vars.SKIP_INTEGRATION_TESTS }}
+        run: |
+          if [ "$SKIP_INTEGRATION_TESTS" = "true" ]; then
+            echo "::warning::Integration tests skipped because SKIP_INTEGRATION_TESTS=true."
+            mvn -B verify -DskipITs
+          else
+            mvn -B verify
+          fi
       - name: SonarCloud analysis
         if: >-
           ${{ (github.event_name == 'push' || github.event_name == 'workflow_dispatch') &&

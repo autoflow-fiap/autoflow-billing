@@ -23,6 +23,10 @@ timeout bloqueia o Plan. O checkout do CD usa e confirma o SHA validado. PRs e b
 execução manual em outra branch não alcança os jobs do CD. Smoke tests manuais são
 exclusivos de `workflow_dispatch` em `develop`/`main`; a seleção `homolog`/`production` usa a saída validada pelo gate.
 
+Nos jobs de backend de `ci.yml` e `pipeline.yml`, a Repository Variable `SKIP_INTEGRATION_TESTS` pode ser definida
+como `true` para pular somente os testes de integração do Maven Failsafe (`*IT`). Os testes unitários continuam sendo
+executados. Se a variável estiver ausente ou tiver outro valor, o workflow executa todos os testes.
+
 O workflow existente `pr-automatico.yaml` abre um Pull Request para `develop` após push em qualquer branch diferente
 de `develop`. O evento de Pull Request executa somente CI; publicação, Plan e Apply não são disparados por push ou PR.
 
