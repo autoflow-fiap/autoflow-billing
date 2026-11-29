@@ -26,7 +26,7 @@ spec:
               cpu: "500m"
               memory: "1Gi"
           ports:
-            - containerPort: 8081
+            - containerPort: 8082
           envFrom:
             - configMapRef:
                 name: autoflow-billing-config
@@ -35,20 +35,20 @@ spec:
           startupProbe:
             httpGet:
               path: /actuator/health/liveness
-              port: 8081
+              port: 8082
             failureThreshold: 20
             periodSeconds: 20
           readinessProbe:
             httpGet:
               path: /actuator/health/readiness
-              port: 8081
+              port: 8082
             failureThreshold: 3
             timeoutSeconds: 5 
             periodSeconds: 20
           livenessProbe:
             httpGet:
               path: /actuator/health/liveness
-              port: 8081
+              port: 8082
             timeoutSeconds: 5
             periodSeconds: 30
           

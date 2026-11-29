@@ -12,7 +12,7 @@ spec:
   template:
     metadata:
       annotations:
-        checksum/gateway-origin: "${gateway_origin_hash}"
+        checksum/config: "${application_config_hash}"
       labels:
         app: autoflow-billing
     spec:
@@ -58,7 +58,7 @@ spec:
             - name: NEW_RELIC_LABELS
               valueFrom:
                 configMapKeyRef:
-                  name: autoflow-config
+                  name: autoflow-billing-config
                   key: NEW_RELIC_LABELS
                   optional: true
           startupProbe:

@@ -1,0 +1,155 @@
+name: AutoFlow CI
+
+on:
+  push:
+    branches: [develop, main, 'feature/**']
+  pull_request:
+    types: [opened, synchronize, reopened]
+    branches: [develop, main]
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  backend-build:
+    name: Backend tests, build and SonarQube
+    runs-on: ubuntu-latest
+    env:
+      DEPLOYMENT_ENVIRONMENT: test
+      SPRING_APPLICATION_NAME: test-service
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+          cache: maven
+          cache-dependency-path: backend/pom.xml
+      - run: docker info
+        name: Verificar Docker para Testcontainers
+      - name: Build and test backend, including Flyway integration
+        working-directory: backend
+        run: mvn -B verify
+      - name: SonarCloud analysis
+        if: >-
+          ${{ (github.event_name == 'push' && github.ref == 'refs/heads/develop') ||
+              (github.event_name == 'pull_request' &&
+               github.event.pull_request.base.ref == 'develop' &&
+               github.event.pull_request.head.repo.full_name == github.repository) }}
+        working-directory: backend
+        env:
+          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+        run: mvn -B org.sonarsource.scanner.maven:sonar-maven-plugin:sonar -Dsonar.projectKey=BrunoSousa06_autoflow -Dsonar.qualitygate.wait=true -Dsonar.sources=src/main/java -Dsonar.tests=src/test/java
+      - name: Explain skipped SonarCloud analysis
+        if: >-
+          ${{ !((github.event_name == 'push' && github.ref == 'refs/heads/develop') ||
+                (github.event_name == 'pull_request' &&
+                 github.event.pull_request.base.ref == 'develop' &&
+                 github.event.pull_request.head.repo.full_name == github.repository)) }}
+        env:
+          CI_EVENT_NAME: ${{ github.event_name }}
+          CI_REF: ${{ github.ref }}
+          PR_BASE_REF: ${{ github.event.pull_request.base.ref }}
+          PR_SOURCE_REPOSITORY: ${{ github.event.pull_request.head.repo.full_name }}
+          CI_REPOSITORY: ${{ github.repository }}
+        shell: bash
+        run: |
+          if [[ "$CI_EVENT_NAME" == pull_request && "$PR_SOURCE_REPOSITORY" != "$CI_REPOSITORY" ]]; then
+            REASON="fork pull requests do not receive SONAR_TOKEN"
+          elif [[ "$CI_EVENT_NAME" == pull_request && "$PR_BASE_REF" != develop ]]; then
+            REASON="the PR target is not the SonarCloud main branch (develop)"
+          elif [[ "$CI_EVENT_NAME" == push && "$CI_REF" != refs/heads/develop ]]; then
+            REASON="the push is not to the SonarCloud main branch (develop)"
+          else
+            REASON="this event is not supported for SonarCloud analysis"
+          fi
+          echo "::notice title=SonarCloud analysis skipped::$REASON. Maven verification, tests, coverage, and security scans remain enabled."
+          {
+            echo "### SonarCloud analysis skipped"
+            echo "- Reason: $REASON."
+            echo "- Maven verification, tests, coverage, and security scans remain enabled."
+          } >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: backend-test-reports
+          path: |
+            backend/target/site/jacoco
+            backend/target/failsafe-reports
+          if-no-files-found: ignore
+
+  terraform-static:
+    name: Terraform formatting and static validation
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Testar descoberta do cluster EKS sem API Gateway
+        run: python -m unittest discover -s scripts -p "test_pipeline_resource_discovery.py" -v
+      - uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: "1.16.5"
+          terraform_wrapper: false
+      - name: Verificar formatação Terraform
+        run: terraform fmt -check -recursive infra
+      - name: Validar configuração em backend isolado
+        working-directory: infra
+        run: |
+          terraform init -backend=false -input=false
+          terraform validate
+
+  docker-build:
+    name: Build Docker images without publishing
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    needs: [backend-build, terraform-static]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build da imagem billing sem publicação
+        run: docker build --file backend/Dockerfile --tag autoflow-billing:${{ github.sha }} backend
+
+
+  snyk-scan:
+    name: Snyk security scan
+    runs-on: ubuntu-latest
+    if: (github.event_name == 'push' && (github.ref == 'refs/heads/develop' || github.ref == 'refs/heads/main')) || (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository)
+    permissions:
+      contents: read
+      security-events: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+      - uses: snyk/actions/setup@11b673cfb4b0dc0d860a1323caa199d54950dcce
+      - name: Snyk Open Source scan
+        id: snyk-open-source
+        continue-on-error: true
+        env:
+          SNYK_TOKEN: ${{ secrets.SNYK_TOKEN }}
+        run: snyk test --sarif-file-output=snyk-open-source.sarif
+      - name: Publicar alertas Snyk Open Source
+        if: always() && hashFiles('snyk-open-source.sarif') != ''
+        uses: github/codeql-action/upload-sarif@v3
+        with:
+          sarif_file: snyk-open-source.sarif
+      - name: Build billing image for container scan
+        run: docker build --file backend/Dockerfile --tag autoflow-billing:${{ github.sha }} backend
+      - name: Snyk container scan
+        id: snyk-container
+        continue-on-error: true
+        env:
+          SNYK_TOKEN: ${{ secrets.SNYK_TOKEN }}
+        run: snyk container test autoflow-billing:${{ github.sha }} --file=backend/Dockerfile --sarif-file-output=snyk-container.sarif
+      - name: Publicar alertas Snyk Container
+        if: always() && hashFiles('snyk-container.sarif') != ''
+        uses: github/codeql-action/upload-sarif@v3
+        with:
+          sarif_file: snyk-container.sarif

@@ -2,6 +2,11 @@ variable "project_name" {
   default = "autoflow"
 }
 
+variable "cluster_name" {
+  type    = string
+  default = "eks-autoflow"
+}
+
 variable "region_default" {
   default = "us-east-1"
 }
@@ -29,13 +34,8 @@ variable "dockerhub_username" {
   type        = string
 }
 
-variable "backend_image_tag" {
-  description = "Tag aprovada da imagem backend fornecida pelo ambiente de deploy."
-  type        = string
-}
-
-variable "frontend_image_tag" {
-  description = "Tag aprovada da imagem frontend fornecida pelo ambiente de deploy."
+variable "billing_image_tag" {
+  description = "Tag aprovada da imagem do microsservico billing fornecida pelo ambiente de deploy."
   type        = string
 }
 
