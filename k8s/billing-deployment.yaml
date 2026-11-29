@@ -31,7 +31,7 @@ spec:
             - containerPort: 8082
           envFrom:
             - configMapRef:
-                name: autoflow-config
+                name: autoflow-billing-config
             - secretRef:
                 name: autoflow-secrets
           env:
