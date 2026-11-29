@@ -14,10 +14,10 @@ public final class TestUtils {
     public static final String CPF_CLIENTE_2   = "98765432100";
     public static final String CPF_INVALIDO    = "11111111111";
 
-    public static final String EMAIL_ATENDENTE = "atendente@autoflowbilling.test";
-    public static final String EMAIL_MECANICO  = "mecanico@autoflowbilling.test";
-    public static final String EMAIL_CLIENTE   = "cliente@autoflowbilling.test";
-    public static final String EMAIL_ADMIN     = "admin@autoflowbilling.test";
+    public static final String EMAIL_ATENDENTE = "atendente@autoflow.test";
+    public static final String EMAIL_MECANICO  = "mecanico@autoflow.test";
+    public static final String EMAIL_CLIENTE   = "cliente@autoflow.test";
+    public static final String EMAIL_ADMIN     = "admin@autoflow.test";
     public static final String SENHA_PADRAO    = "Senha@1234";
 
     private TestUtils() {}

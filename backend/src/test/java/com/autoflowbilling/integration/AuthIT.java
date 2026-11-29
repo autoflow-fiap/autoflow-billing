@@ -55,9 +55,9 @@ class AuthIT extends AbstractIT {
 
     @ParameterizedTest(name = "deve manter login por CPF/CNPJ para o perfil {0}")
     @CsvSource({
-            "ADMIN,admin.login@autoflowbilling.test,52998224725",
-            "ATENDENTE,atendente.login@autoflowbilling.test,16899535009",
-            "MECANICO,mecanico.login@autoflowbilling.test,12345678909"
+            "ADMIN,admin.login@autoflow.test,52998224725",
+            "ATENDENTE,atendente.login@autoflow.test,16899535009",
+            "MECANICO,mecanico.login@autoflow.test,12345678909"
     })
     void deveManterLoginPorCpfCnpjESenha(
             String role,
