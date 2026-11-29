@@ -1,4 +1,4 @@
 -------------------------------------------------------------------------------
 Test set: com.autoflowbilling.application.usecases.veiculo.VeiculoUseCasesTest
 -------------------------------------------------------------------------------
-Tests run: 16, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.359 s -- in com.autoflowbilling.application.usecases.veiculo.VeiculoUseCasesTest
+Tests run: 16, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.479 s -- in com.autoflowbilling.application.usecases.veiculo.VeiculoUseCasesTest

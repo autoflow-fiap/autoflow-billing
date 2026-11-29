@@ -2,6 +2,7 @@ package com.autoflowbilling.integration.config;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.autoflowbilling.application.gateway.UserAuthGateway;
 import com.autoflowbilling.infrastructure.security.service.JwtService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -39,6 +40,10 @@ public abstract class AbstractIT {
     @MockitoBean
     @SuppressWarnings("unused")
     private JavaMailSender mailSender;
+
+    @MockitoBean
+    @SuppressWarnings("unused")
+    private UserAuthGateway userAuthGateway;
 
     @Autowired
     protected TestRestTemplate restTemplate;
