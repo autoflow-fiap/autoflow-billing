@@ -17,26 +17,26 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 class SeedDemoDocumentsIT {
 
     private static final Map<String, String> DEMO_DOCUMENTS = Map.ofEntries(
-            Map.entry("admin@autoflowbilling.com", "52998224725"),
-            Map.entry("atendente@autoflowbilling.com", "16899535009"),
-            Map.entry("mecanico1@autoflowbilling.com", "93541134780"),
-            Map.entry("mecanico2@autoflowbilling.com", "15350946056"),
-            Map.entry("cliente@autoflowbilling.com", "11144477735"),
-            Map.entry("mecanico3@autoflowbilling.com", "58273619419"),
-            Map.entry("atendente2@autoflowbilling.com", "69427183519"),
+            Map.entry("admin@autoflow.com", "52998224725"),
+            Map.entry("atendente@autoflow.com", "16899535009"),
+            Map.entry("mecanico1@autoflow.com", "93541134780"),
+            Map.entry("mecanico2@autoflow.com", "15350946056"),
+            Map.entry("cliente@autoflow.com", "11144477735"),
+            Map.entry("mecanico3@autoflow.com", "58273619419"),
+            Map.entry("atendente2@autoflow.com", "69427183519"),
             Map.entry("ana@exemplo.com", "80657439193"),
             Map.entry("pedro@exemplo.com", "74185296355"),
             Map.entry("contato@xyz.com.br", "80657439120452"),
             Map.entry("fernanda@exemplo.com", "63920481704")
     );
     private static final Map<String, String> DEMO_ROLES = Map.ofEntries(
-            Map.entry("admin@autoflowbilling.com", "ADMIN"),
-            Map.entry("atendente@autoflowbilling.com", "ATENDENTE"),
-            Map.entry("mecanico1@autoflowbilling.com", "MECANICO"),
-            Map.entry("mecanico2@autoflowbilling.com", "MECANICO"),
-            Map.entry("cliente@autoflowbilling.com", "CLIENTE"),
-            Map.entry("mecanico3@autoflowbilling.com", "MECANICO"),
-            Map.entry("atendente2@autoflowbilling.com", "ATENDENTE"),
+            Map.entry("admin@autoflow.com", "ADMIN"),
+            Map.entry("atendente@autoflow.com", "ATENDENTE"),
+            Map.entry("mecanico1@autoflow.com", "MECANICO"),
+            Map.entry("mecanico2@autoflow.com", "MECANICO"),
+            Map.entry("cliente@autoflow.com", "CLIENTE"),
+            Map.entry("mecanico3@autoflow.com", "MECANICO"),
+            Map.entry("atendente2@autoflow.com", "ATENDENTE"),
             Map.entry("ana@exemplo.com", "CLIENTE"),
             Map.entry("pedro@exemplo.com", "CLIENTE"),
             Map.entry("contato@xyz.com.br", "CLIENTE"),
@@ -62,7 +62,7 @@ class SeedDemoDocumentsIT {
                  ResultSet result = statement.executeQuery("""
                          SELECT email, id, role, senha
                          FROM usuarios
-                         WHERE email IN ('mecanico3@autoflowbilling.com', 'atendente2@autoflowbilling.com')
+                         WHERE email IN ('mecanico3@autoflow.com', 'atendente2@autoflow.com')
                          """)) {
                 while (result.next()) {
                     staffBeforeV50.put(result.getString("email"), new UserState(
@@ -142,10 +142,10 @@ class SeedDemoDocumentsIT {
                                count(*) OVER (PARTITION BY cpf_cnpj) AS ocorrencias_documento
                         FROM usuarios
                         WHERE email IN (
-                            'admin@autoflowbilling.com', 'atendente@autoflowbilling.com',
-                            'mecanico1@autoflowbilling.com', 'mecanico2@autoflowbilling.com',
-                            'cliente@autoflowbilling.com', 'mecanico3@autoflowbilling.com',
-                            'atendente2@autoflowbilling.com', 'ana@exemplo.com',
+                            'admin@autoflow.com', 'atendente@autoflow.com',
+                            'mecanico1@autoflow.com', 'mecanico2@autoflow.com',
+                            'cliente@autoflow.com', 'mecanico3@autoflow.com',
+                            'atendente2@autoflow.com', 'ana@exemplo.com',
                             'pedro@exemplo.com', 'contato@xyz.com.br',
                             'fernanda@exemplo.com'
                         )
@@ -170,7 +170,7 @@ class SeedDemoDocumentsIT {
                         LEFT JOIN clientes c
                           ON regexp_replace(c.cpf_cnpj, '[^0-9]', '', 'g') =
                              regexp_replace(u.cpf_cnpj, '[^0-9]', '', 'g')
-                        WHERE u.email IN ('mecanico3@autoflowbilling.com', 'atendente2@autoflowbilling.com')
+                        WHERE u.email IN ('mecanico3@autoflow.com', 'atendente2@autoflow.com')
                         """)) {
                     int count = 0;
                     while (result.next()) {
