@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="pt"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>VeiculoSpecifications.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">autoflow-billing</a> &gt; <a href="index.source.html" class="el_package">com.autoflowbilling.infrastructure.persistence.repository</a> &gt; <span class="el_source">VeiculoSpecifications.java</span></div><h1>VeiculoSpecifications.java</h1><pre class="source lang-java linenums">package com.autoflowbilling.infrastructure.persistence.repository;
+
+import com.autoflowbilling.application.input.veiculo.VeiculoFiltro;
+import com.autoflowbilling.infrastructure.persistence.entity.veiculo.VeiculoEntity;
+import org.springframework.data.jpa.domain.Specification;
+
+public final class VeiculoSpecifications {
+
+    private VeiculoSpecifications() {
+    }
+
+    public static Specification&lt;VeiculoEntity&gt; comFiltros(VeiculoFiltro filtro) {
+<span class="fc" id="L13">        return Specification.allOf(</span>
+<span class="fc" id="L14">                placa(filtro.placa()),</span>
+<span class="fc" id="L15">                marca(filtro.marca()),</span>
+<span class="fc" id="L16">                modelo(filtro.modelo()),</span>
+<span class="fc" id="L17">                ano(filtro.ano()),</span>
+<span class="fc" id="L18">                clienteId(filtro.clienteId())</span>
+        );
+    }
+
+    private static Specification&lt;VeiculoEntity&gt; placa(String placa) {
+<span class="fc" id="L23">        return (root, query, cb) -&gt;</span>
+<span class="fc bfc" id="L24" title="All 2 branches covered.">                isBlank(placa) ? null : cb.equal(cb.lower(root.get(&quot;placa&quot;)), placa.replaceAll(&quot;[^A-Za-z0-9]&quot;, &quot;&quot;).toLowerCase());</span>
+    }
+
+    private static Specification&lt;VeiculoEntity&gt; marca(String marca) {
+<span class="fc" id="L28">        return (root, query, cb) -&gt;</span>
+<span class="fc bfc" id="L29" title="All 2 branches covered.">                isBlank(marca) ? null : cb.like(cb.lower(root.get(&quot;marca&quot;)), &quot;%&quot; + marca.toLowerCase() + &quot;%&quot;);</span>
+    }
+
+    private static Specification&lt;VeiculoEntity&gt; modelo(String modelo) {
+<span class="fc" id="L33">        return (root, query, cb) -&gt;</span>
+<span class="fc bfc" id="L34" title="All 2 branches covered.">                isBlank(modelo) ? null : cb.like(cb.lower(root.get(&quot;modelo&quot;)), &quot;%&quot; + modelo.toLowerCase() + &quot;%&quot;);</span>
+    }
+
+    private static Specification&lt;VeiculoEntity&gt; ano(Integer ano) {
+<span class="fc" id="L38">        return (root, query, cb) -&gt;</span>
+<span class="fc bfc" id="L39" title="All 2 branches covered.">                ano == null ? null : cb.equal(root.get(&quot;ano&quot;), ano);</span>
+    }
+
+    private static Specification&lt;VeiculoEntity&gt; clienteId(Long clienteId) {
+<span class="fc" id="L43">        return (root, query, cb) -&gt;</span>
+<span class="fc bfc" id="L44" title="All 2 branches covered.">                clienteId == null ? null : cb.equal(root.get(&quot;cliente&quot;).get(&quot;id&quot;), clienteId);</span>
+    }
+
+    private static boolean isBlank(String value) {
+<span class="fc bfc" id="L48" title="All 4 branches covered.">        return value == null || value.isBlank();</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.13.202504020838</span></div></body></html>

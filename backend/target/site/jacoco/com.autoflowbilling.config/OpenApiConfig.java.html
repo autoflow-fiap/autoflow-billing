@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="pt"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>OpenApiConfig.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">autoflow-billing</a> &gt; <a href="index.source.html" class="el_package">com.autoflowbilling.config</a> &gt; <span class="el_source">OpenApiConfig.java</span></div><h1>OpenApiConfig.java</h1><pre class="source lang-java linenums">package com.autoflowbilling.config;
+
+import io.swagger.v3.oas.annotations.OpenAPIDefinition;
+import io.swagger.v3.oas.annotations.enums.SecuritySchemeType;
+import io.swagger.v3.oas.annotations.info.Info;
+import io.swagger.v3.oas.annotations.security.SecurityScheme;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import org.springframework.context.annotation.Configuration;
+
+@Configuration
+@OpenAPIDefinition(
+        info = @Info(
+                title = &quot;AutoFlow API&quot;,
+                version = &quot;v1&quot;,
+                description = &quot;Documentação da API AutoFlow&quot;
+        ),
+        tags = {
+                @Tag(name = &quot;autenticação&quot;, description = &quot;Endpoints para gerenciamento da autenticação dos usuários&quot;),
+                @Tag(name = &quot;usuários&quot;, description = &quot;Endpoints para gerenciamento de usuários do sistema&quot;),
+                @Tag(name = &quot;clientes&quot;, description = &quot;Endpoints para gerenciamento de clientes&quot;),
+                @Tag(name = &quot;ordens de serviço do cliente&quot;, description = &quot;Endpoints para gerenciamento das ordens de serviço do cliente autenticado&quot;),
+                @Tag(name = &quot;veículos&quot;, description = &quot;Endpoints para gerenciamento de veículos&quot;),
+                @Tag(name = &quot;serviços&quot;, description = &quot;Endpoints para gerenciamento dos serviços&quot;),
+                @Tag(name = &quot;peças e insumos&quot;, description = &quot;Endpoints para gerenciamento das peças e insumos&quot;),
+                @Tag(name = &quot;ordens de serviço&quot;, description = &quot;Endpoints para consulta, criação e administração de ordens de serviço&quot;),
+                @Tag(name = &quot;diagnóstico&quot;, description = &quot;Endpoints para diagnóstico das ordens de serviço&quot;),
+                @Tag(name = &quot;execução&quot;, description = &quot;Endpoints para execução e entrega das ordens de serviço&quot;),
+                @Tag(name = &quot;reparos adicionais&quot;, description = &quot;Endpoints para gerenciamento dos reparos adicionais da ordem de serviço&quot;),
+                @Tag(name = &quot;orçamentos&quot;, description = &quot;Endpoints para gerenciamento de orçamentos autenticados&quot;),
+                @Tag(name = &quot;orçamentos públicos&quot;, description = &quot;Endpoints para consulta e decisão de orçamentos pelo link público&quot;),
+                @Tag(name = &quot;acompanhamento público&quot;, description = &quot;Consulta pública do acompanhamento de ordens de serviço&quot;)
+        }
+)
+@SecurityScheme(
+        name = &quot;bearerAuth&quot;,
+        type = SecuritySchemeType.HTTP,
+        scheme = &quot;bearer&quot;,
+        bearerFormat = &quot;JWT&quot;
+)
+<span class="nc" id="L40">public class OpenApiConfig {</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.13.202504020838</span></div></body></html>

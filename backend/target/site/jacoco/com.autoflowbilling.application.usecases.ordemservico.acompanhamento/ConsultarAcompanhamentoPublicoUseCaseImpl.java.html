@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="pt"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>ConsultarAcompanhamentoPublicoUseCaseImpl.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">autoflow-billing</a> &gt; <a href="index.source.html" class="el_package">com.autoflowbilling.application.usecases.ordemservico.acompanhamento</a> &gt; <span class="el_source">ConsultarAcompanhamentoPublicoUseCaseImpl.java</span></div><h1>ConsultarAcompanhamentoPublicoUseCaseImpl.java</h1><pre class="source lang-java linenums">package com.autoflowbilling.application.usecases.ordemservico.acompanhamento;
+
+import com.autoflowbilling.application.exception.AcompanhamentoPublicoNaoEncontradoException;
+import com.autoflowbilling.application.exception.TokenAcompanhamentoObrigatorioException;
+import com.autoflowbilling.application.gateway.AcompanhamentoPublicoGateway;
+import com.autoflowbilling.application.gateway.TokenAcompanhamentoGateway;
+import com.autoflowbilling.application.output.ordemservico.acompanhamento.AcompanhamentoPublicoOutput;
+import com.autoflowbilling.application.port.in.ordemservico.acompanhamento.ConsultarAcompanhamentoPublicoUseCase;
+import lombok.RequiredArgsConstructor;
+
+import java.time.Clock;
+import java.time.LocalDateTime;
+
+@RequiredArgsConstructor
+public class ConsultarAcompanhamentoPublicoUseCaseImpl implements ConsultarAcompanhamentoPublicoUseCase {
+
+    private final AcompanhamentoPublicoGateway acompanhamentoGateway;
+    private final TokenAcompanhamentoGateway tokenGateway;
+    private final Clock clock;
+
+    @Override
+    public AcompanhamentoPublicoOutput execute(String token) {
+<span class="fc" id="L23">        validarToken(token);</span>
+
+<span class="fc" id="L25">        String tokenHash = tokenGateway.calcularHash(token);</span>
+
+<span class="fc" id="L27">        var acompanhamento = acompanhamentoGateway</span>
+<span class="fc" id="L28">                .buscarPorTokenHash(tokenHash)</span>
+<span class="fc" id="L29">                .orElseThrow(</span>
+                        AcompanhamentoPublicoNaoEncontradoException::new
+                );
+
+<span class="fc" id="L33">        if (!acompanhamento.acesso()</span>
+<span class="fc bfc" id="L34" title="All 2 branches covered.">                .estaDisponivelEm(LocalDateTime.now(clock))) {</span>
+<span class="fc" id="L35">            throw new AcompanhamentoPublicoNaoEncontradoException();</span>
+        }
+
+<span class="fc" id="L38">        return new AcompanhamentoPublicoOutput(</span>
+<span class="fc" id="L39">                acompanhamento.numeroOs(),</span>
+<span class="fc" id="L40">                acompanhamento.status(),</span>
+<span class="fc" id="L41">                acompanhamento.dataAbertura(),</span>
+<span class="fc" id="L42">                acompanhamento.execucaoIniciadaEm(),</span>
+<span class="fc" id="L43">                acompanhamento.finalizadaEm(),</span>
+<span class="fc" id="L44">                acompanhamento.entregueEm(),</span>
+<span class="fc" id="L45">                acompanhamento.orcamentoId()</span>
+        );
+    }
+
+    private void validarToken(String token) {
+<span class="fc bfc" id="L50" title="All 4 branches covered.">        if (token == null || token.isBlank()) {</span>
+<span class="fc" id="L51">            throw new TokenAcompanhamentoObrigatorioException();</span>
+        }
+<span class="fc" id="L53">    }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.13.202504020838</span></div></body></html>

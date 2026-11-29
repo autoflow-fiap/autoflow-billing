@@ -1,0 +1,92 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="pt"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>DocumentoValidator.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">autoflow-billing</a> &gt; <a href="index.source.html" class="el_package">com.autoflowbilling.presentation.validation</a> &gt; <span class="el_source">DocumentoValidator.java</span></div><h1>DocumentoValidator.java</h1><pre class="source lang-java linenums">package com.autoflowbilling.presentation.validation;
+
+public final class DocumentoValidator {
+
+<span class="nc" id="L5">    private DocumentoValidator() {</span>
+<span class="nc" id="L6">        throw new IllegalStateException(&quot;Classe utilitária&quot;);</span>
+    }
+
+    public static boolean isCpfOuCnpj(String documento) {
+<span class="fc bfc" id="L10" title="All 4 branches covered.">        if (documento == null || documento.isBlank()) {</span>
+<span class="fc" id="L11">            return false;</span>
+        }
+
+<span class="fc" id="L14">        String numero = documento.replaceAll(&quot;\\D&quot;, &quot;&quot;);</span>
+
+<span class="fc bfc" id="L16" title="All 4 branches covered.">        return isCpf(numero) || isCnpj(numero);</span>
+    }
+
+    public static boolean isCpf(String cpf) {
+
+<span class="fc bfc" id="L21" title="All 2 branches covered.">        if (cpf == null) {</span>
+<span class="fc" id="L22">            return false;</span>
+        }
+
+<span class="fc" id="L25">        cpf = cpf.replaceAll(&quot;\\D&quot;, &quot;&quot;);</span>
+
+<span class="fc bfc" id="L27" title="All 4 branches covered.">        if (cpf.length() != 11 || cpf.matches(&quot;(\\d)\\1{10}&quot;)) {</span>
+<span class="fc" id="L28">            return false;</span>
+        }
+
+<span class="fc" id="L31">        int primeiroDigito = calcularDigitoCpf(cpf, 9);</span>
+<span class="fc" id="L32">        int segundoDigito = calcularDigitoCpf(cpf, 10);</span>
+
+<span class="pc bpc" id="L34" title="1 of 2 branches missed.">        return primeiroDigito == Character.getNumericValue(cpf.charAt(9))</span>
+<span class="fc bfc" id="L35" title="All 2 branches covered.">                &amp;&amp; segundoDigito == Character.getNumericValue(cpf.charAt(10));</span>
+    }
+
+    public static boolean isCnpj(String cnpj) {
+
+<span class="fc bfc" id="L40" title="All 2 branches covered.">        if (cnpj == null) {</span>
+<span class="fc" id="L41">            return false;</span>
+        }
+
+<span class="fc" id="L44">        cnpj = cnpj.replaceAll(&quot;\\D&quot;, &quot;&quot;);</span>
+
+<span class="fc bfc" id="L46" title="All 4 branches covered.">        if (cnpj.length() != 14 || cnpj.matches(&quot;(\\d)\\1{13}&quot;)) {</span>
+<span class="fc" id="L47">            return false;</span>
+        }
+
+<span class="fc" id="L50">        int primeiroDigito = calcularDigitoCnpj(cnpj, 12);</span>
+<span class="fc" id="L51">        int segundoDigito = calcularDigitoCnpj(cnpj, 13);</span>
+
+<span class="pc bpc" id="L53" title="1 of 2 branches missed.">        return primeiroDigito == Character.getNumericValue(cnpj.charAt(12))</span>
+<span class="fc bfc" id="L54" title="All 2 branches covered.">                &amp;&amp; segundoDigito == Character.getNumericValue(cnpj.charAt(13));</span>
+    }
+
+    private static int calcularDigitoCpf(String cpf, int tamanhoBase) {
+
+<span class="fc" id="L59">        int soma = 0;</span>
+<span class="fc" id="L60">        int peso = tamanhoBase + 1;</span>
+
+<span class="fc bfc" id="L62" title="All 2 branches covered.">        for (int i = 0; i &lt; tamanhoBase; i++) {</span>
+<span class="fc" id="L63">            soma += Character.getNumericValue(cpf.charAt(i)) * peso--;</span>
+        }
+
+<span class="fc" id="L66">        int resto = 11 - (soma % 11);</span>
+
+<span class="pc bpc" id="L68" title="1 of 2 branches missed.">        return resto &gt;= 10 ? 0 : resto;</span>
+    }
+
+    private static int calcularDigitoCnpj(String cnpj, int tamanhoBase) {
+
+<span class="fc" id="L73">        int soma = 0;</span>
+<span class="fc" id="L74">        int peso = 2;</span>
+
+<span class="fc bfc" id="L76" title="All 2 branches covered.">        for (int i = tamanhoBase - 1; i &gt;= 0; i--) {</span>
+
+<span class="fc" id="L78">            soma += Character.getNumericValue(cnpj.charAt(i)) * peso;</span>
+
+<span class="fc" id="L80">            peso++;</span>
+
+<span class="fc bfc" id="L82" title="All 2 branches covered.">            if (peso &gt; 9) {</span>
+<span class="fc" id="L83">                peso = 2;</span>
+            }
+        }
+
+<span class="fc" id="L87">        int resto = soma % 11;</span>
+
+<span class="pc bpc" id="L89" title="1 of 2 branches missed.">        return resto &lt; 2 ? 0 : 11 - resto;</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.13.202504020838</span></div></body></html>

@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="pt"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>HistoricoStatusOs.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">autoflow-billing</a> &gt; <a href="index.source.html" class="el_package">com.autoflowbilling.domain.ordemservico</a> &gt; <span class="el_source">HistoricoStatusOs.java</span></div><h1>HistoricoStatusOs.java</h1><pre class="source lang-java linenums">package com.autoflowbilling.domain.ordemservico;
+
+import java.time.LocalDateTime;
+
+<span class="fc" id="L5">public class HistoricoStatusOs {</span>
+
+    private Long id;
+    private Long ordemServicoId;
+    private String numeroOs;
+    private StatusOrdemServico status;
+    private LocalDateTime registradoEm;
+    private String mensagemCliente;
+
+    public static HistoricoStatusOs criar(Long ordemServicoId, StatusOrdemServico status,
+                                           String mensagemCliente, String numeroOs,
+                                           LocalDateTime registradoEm) {
+<span class="fc" id="L17">        HistoricoStatusOs historico = new HistoricoStatusOs();</span>
+<span class="fc" id="L18">        historico.ordemServicoId = ordemServicoId;</span>
+<span class="fc" id="L19">        historico.status = status;</span>
+<span class="fc" id="L20">        historico.numeroOs = numeroOs;</span>
+<span class="fc" id="L21">        historico.mensagemCliente = mensagemCliente;</span>
+<span class="pc bpc" id="L22" title="1 of 2 branches missed.">        if (registradoEm == null) throw new IllegalArgumentException(&quot;Data do historico e obrigatoria.&quot;);</span>
+<span class="fc" id="L23">        historico.registradoEm = registradoEm;</span>
+<span class="fc" id="L24">        return historico;</span>
+    }
+
+<span class="fc" id="L27">    public Long getId() { return id; }</span>
+<span class="nc" id="L28">    public void setId(Long value) { id = value; }</span>
+<span class="fc" id="L29">    public Long getOrdemServicoId() { return ordemServicoId; }</span>
+<span class="nc" id="L30">    public void setOrdemServicoId(Long value) { ordemServicoId = value; }</span>
+<span class="fc" id="L31">    public String getNumeroOs() { return numeroOs; }</span>
+<span class="nc" id="L32">    public void setNumeroOs(String value) { numeroOs = value; }</span>
+<span class="fc" id="L33">    public StatusOrdemServico getStatus() { return status; }</span>
+<span class="fc" id="L34">    public void setStatus(StatusOrdemServico value) { status = value; }</span>
+<span class="fc" id="L35">    public LocalDateTime getRegistradoEm() { return registradoEm; }</span>
+<span class="fc" id="L36">    public void setRegistradoEm(LocalDateTime value) { registradoEm = value; }</span>
+<span class="fc" id="L37">    public String getMensagemCliente() { return mensagemCliente; }</span>
+<span class="fc" id="L38">    public void setMensagemCliente(String value) { mensagemCliente = value; }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.13.202504020838</span></div></body></html>

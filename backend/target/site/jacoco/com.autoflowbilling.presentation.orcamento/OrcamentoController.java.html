@@ -1,0 +1,142 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="pt"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>OrcamentoController.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">autoflow-billing</a> &gt; <a href="index.source.html" class="el_package">com.autoflowbilling.presentation.orcamento</a> &gt; <span class="el_source">OrcamentoController.java</span></div><h1>OrcamentoController.java</h1><pre class="source lang-java linenums">package com.autoflowbilling.presentation.orcamento;
+
+import com.autoflowbilling.application.gateway.OrcamentoDocumentoGateway;
+import com.autoflowbilling.application.input.orcamento.OrcamentoFiltro;
+import com.autoflowbilling.application.port.in.orcamento.ConsultarOrcamentoAutenticadoUseCase;
+import com.autoflowbilling.application.port.in.orcamento.ConsultarOrcamentosUseCase;
+import com.autoflowbilling.application.port.in.orcamento.DecidirOrcamentoUseCase;
+import com.autoflowbilling.domain.orcamento.Orcamento;
+import com.autoflowbilling.domain.orcamento.StatusOrcamento;
+import com.autoflowbilling.domain.orcamento.TipoOrcamento;
+import com.autoflowbilling.presentation.orcamento.request.RecusarOrcamentoRequest;
+import com.autoflowbilling.presentation.orcamento.response.OrcamentoResponse;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.security.SecurityRequirement;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.security.core.userdetails.UserDetails;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
+
+@RestController
+@RequestMapping(&quot;/orcamentos&quot;)
+@RequiredArgsConstructor
+@Tag(name = &quot;orçamentos&quot;, description = &quot;Endpoints para gerenciamento de orçamentos autenticados&quot;)
+@SecurityRequirement(name = &quot;bearerAuth&quot;)
+public class OrcamentoController {
+
+    private final OrcamentoDocumentoGateway orcamentoDocumentoGateway;
+    private final ConsultarOrcamentoAutenticadoUseCase consultarOrcamentoAutenticadoUseCase;
+    private final ConsultarOrcamentosUseCase consultarOrcamentosUseCase;
+    private final DecidirOrcamentoUseCase decidirOrcamentoUseCase;
+
+    @Operation(summary = &quot;Listar o orçamento da ordem de serviço&quot;, description = &quot;Retorna as informações do orçamento da ordem de serviço&quot;)
+    @ApiResponse(responseCode = &quot;200&quot;, description = &quot;Orçamento encontrado com sucesso&quot;)
+    @ApiResponse(responseCode = &quot;404&quot;, description = &quot;Orçamento não encontrado&quot;)
+    @ApiResponse(responseCode = &quot;401&quot;, description = &quot;Usuário não autenticado&quot;)
+    @ApiResponse(responseCode = &quot;403&quot;, description = &quot;Usuário sem permissão para executar a operação&quot;)
+    @GetMapping(&quot;/{orcamentoId}&quot;)
+    @PreAuthorize(&quot;hasAnyRole('ADMIN', 'CLIENTE', 'ATENDENTE')&quot;)
+    public OrcamentoResponse consultar(
+            @PathVariable Long orcamentoId,
+            @AuthenticationPrincipal UserDetails userDetails
+    ) {
+<span class="fc" id="L51">        return OrcamentoResponse.from(</span>
+<span class="fc" id="L52">                consultarOrcamentoAutenticadoUseCase.execute(orcamentoId, userDetails.getUsername())</span>
+        );
+    }
+
+    @Operation(summary = &quot;Aprovar o orçamento da ordem de serviço&quot;, description = &quot;Retorna as informações do orçamento aprovado da ordem de serviço com o status atualizado&quot;)
+    @ApiResponse(responseCode = &quot;200&quot;, description = &quot;Orçamento encontrado com sucesso&quot;)
+    @ApiResponse(responseCode = &quot;400&quot;, description = &quot;Orçamento não está disponivel&quot;)
+    @ApiResponse(responseCode = &quot;404&quot;, description = &quot;Orçamento não encontrado&quot;)
+    @ApiResponse(responseCode = &quot;401&quot;, description = &quot;Usuário não autenticado&quot;)
+    @ApiResponse(responseCode = &quot;403&quot;, description = &quot;Usuário sem permissão para executar a operação&quot;)
+    @PostMapping(&quot;/{orcamentoId}/aprovar&quot;)
+    @PreAuthorize(&quot;hasAnyRole('ADMIN', 'CLIENTE')&quot;)
+    public OrcamentoResponse aprovar(
+            @PathVariable Long orcamentoId,
+            @AuthenticationPrincipal UserDetails userDetails
+    ) {
+<span class="fc" id="L68">        return OrcamentoResponse.from(</span>
+<span class="fc" id="L69">                decidirOrcamentoUseCase.aprovarComoUsuario(orcamentoId, userDetails.getUsername())</span>
+        );
+    }
+
+    @Operation(summary = &quot;Recusar o orçamento da ordem de serviço&quot;, description = &quot;Recusa o orçamento da ordem de serviço e retorna o orçamento com status atualizado&quot;)
+    @ApiResponse(responseCode = &quot;200&quot;, description = &quot;Orçamento recusado com sucesso&quot;)
+    @ApiResponse(responseCode = &quot;400&quot;, description = &quot;Orçamento não está disponivel&quot;)
+    @ApiResponse(responseCode = &quot;404&quot;, description = &quot;Orçamento não encontrado&quot;)
+    @ApiResponse(responseCode = &quot;401&quot;, description = &quot;Usuário não autenticado&quot;)
+    @ApiResponse(responseCode = &quot;403&quot;, description = &quot;Usuário sem permissão para executar a operação&quot;)
+    @PostMapping(&quot;/{orcamentoId}/recusar&quot;)
+    @PreAuthorize(&quot;hasAnyRole('ADMIN', 'CLIENTE')&quot;)
+    public OrcamentoResponse recusar(
+            @PathVariable Long orcamentoId,
+            @AuthenticationPrincipal UserDetails userDetails,
+            @RequestBody(required = false) RecusarOrcamentoRequest req
+    ) {
+<span class="fc bfc" id="L86" title="All 2 branches covered.">        String motivo = (req == null) ? null : req.motivo();</span>
+
+<span class="fc" id="L88">        return OrcamentoResponse.from(</span>
+<span class="fc" id="L89">                decidirOrcamentoUseCase.recusarComoUsuario(orcamentoId, motivo, userDetails.getUsername())</span>
+        );
+    }
+
+    @Operation(summary = &quot;Listar orçamentos&quot;, description = &quot;Lista orçamentos acessíveis ao usuário autenticado com filtros opcionais por status, OS, placa, cliente e tipo&quot;)
+    @ApiResponse(responseCode = &quot;200&quot;, description = &quot;Orçamentos listados com sucesso&quot;)
+    @ApiResponse(responseCode = &quot;401&quot;, description = &quot;Usuário não autenticado&quot;)
+    @ApiResponse(responseCode = &quot;403&quot;, description = &quot;Usuário sem permissão para executar a operação&quot;)
+    @GetMapping
+    @PreAuthorize(&quot;hasAnyRole('ADMIN', 'CLIENTE', 'ATENDENTE')&quot;)
+    public List&lt;OrcamentoResponse&gt; listarOrcamentos(
+            @AuthenticationPrincipal UserDetails userDetails,
+            @RequestParam(required = false) StatusOrcamento statusOrcamento,
+            @RequestParam(required = false) String numeroOs,
+            @RequestParam(required = false) String placa,
+            @RequestParam(required = false) String clienteEmail,
+            @RequestParam(required = false) String clienteDocumento,
+            @RequestParam(required = false) TipoOrcamento tipo
+    ) {
+<span class="fc" id="L108">        OrcamentoFiltro filtro = new OrcamentoFiltro(</span>
+                statusOrcamento,
+                numeroOs,
+                placa,
+                clienteEmail,
+                clienteDocumento,
+                tipo
+        );
+
+<span class="fc" id="L117">        return consultarOrcamentosUseCase.execute(userDetails.getUsername(), filtro)</span>
+<span class="fc" id="L118">                .stream()</span>
+<span class="fc" id="L119">                .map(OrcamentoResponse::from)</span>
+<span class="fc" id="L120">                .toList();</span>
+    }
+
+    @Operation(summary = &quot;Baixar PDF do orçamento&quot;, description = &quot;Retorna o PDF do orçamento para o usuário autenticado. ADMIN e ATENDENTE acessam qualquer orçamento; CLIENTE só acessa orçamentos da sua própria OS.&quot;)
+    @ApiResponse(responseCode = &quot;200&quot;, description = &quot;PDF gerado com sucesso&quot;)
+    @ApiResponse(responseCode = &quot;404&quot;, description = &quot;Orçamento não encontrado&quot;)
+    @ApiResponse(responseCode = &quot;401&quot;, description = &quot;Usuário não autenticado&quot;)
+    @ApiResponse(responseCode = &quot;403&quot;, description = &quot;Usuário sem permissão para executar a operação&quot;)
+    @GetMapping(value = &quot;/{orcamentoId}/pdf&quot;, produces = MediaType.APPLICATION_PDF_VALUE)
+    @PreAuthorize(&quot;hasAnyRole('ADMIN', 'CLIENTE', 'ATENDENTE')&quot;)
+    public ResponseEntity&lt;byte[]&gt; baixarPdf(
+            @PathVariable Long orcamentoId,
+            @AuthenticationPrincipal UserDetails userDetails
+    ) {
+<span class="fc" id="L134">        Orcamento orcamento = consultarOrcamentoAutenticadoUseCase.execute(orcamentoId, userDetails.getUsername());</span>
+<span class="fc" id="L135">        byte[] pdf = orcamentoDocumentoGateway.gerarPdf(orcamento);</span>
+<span class="fc" id="L136">        return ResponseEntity.ok()</span>
+<span class="fc" id="L137">                .contentType(MediaType.APPLICATION_PDF)</span>
+<span class="fc" id="L138">                .header(HttpHeaders.CONTENT_DISPOSITION, &quot;attachment; filename=\&quot;orcamento-&quot; + orcamentoId + &quot;.pdf\&quot;&quot;)</span>
+<span class="fc" id="L139">                .body(pdf);</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.13.202504020838</span></div></body></html>

@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="pt"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>ConsultarStatusOrdemServicoUseCaseImpl.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">autoflow-billing</a> &gt; <a href="index.source.html" class="el_package">com.autoflowbilling.application.usecases.ordemservico</a> &gt; <span class="el_source">ConsultarStatusOrdemServicoUseCaseImpl.java</span></div><h1>ConsultarStatusOrdemServicoUseCaseImpl.java</h1><pre class="source lang-java linenums">package com.autoflowbilling.application.usecases.ordemservico;
+
+import com.autoflowbilling.application.exception.ApplicationException;
+import com.autoflowbilling.application.gateway.CurrentUserGateway;
+import com.autoflowbilling.application.gateway.OrdemServicoGateway;
+import com.autoflowbilling.application.gateway.VeiculoClienteGateway;
+import com.autoflowbilling.application.output.ordemservico.StatusOrdemServicoOutput;
+import com.autoflowbilling.application.port.in.ordemservico.ConsultarStatusOrdemServicoUseCase;
+import com.autoflowbilling.domain.ordemservico.OrdemServico;
+import com.autoflowbilling.domain.usuario.RoleEnum;
+import lombok.RequiredArgsConstructor;
+
+@RequiredArgsConstructor
+public class ConsultarStatusOrdemServicoUseCaseImpl implements ConsultarStatusOrdemServicoUseCase {
+
+    private final OrdemServicoGateway ordemServicoGateway;
+    private final CurrentUserGateway currentUserGateway;
+    private final VeiculoClienteGateway clienteGateway;
+
+    @Override
+        public StatusOrdemServicoOutput execute(String numeroOs, String emailUsuarioAutenticado) {
+<span class="fc" id="L22">        OrdemServico ordemServico = ordemServicoGateway.findByNumeroOs(numeroOs)</span>
+<span class="fc" id="L23">                .orElseThrow(() -&gt; ApplicationException.notFound(</span>
+                        &quot;Ordem de serviço não encontrada.&quot;
+                ));
+
+<span class="fc" id="L27">        var currentUser = currentUserGateway.getCurrentUser()</span>
+<span class="pc" id="L28">                .orElseThrow(() -&gt; ApplicationException.unauthorized(</span>
+                        &quot;Usuário não autenticado&quot;
+                ));
+
+<span class="fc bfc" id="L32" title="All 2 branches covered.">        if (RoleEnum.CLIENTE.equals(currentUser.role())) {</span>
+<span class="fc" id="L33">            validarTitularidade(ordemServico, emailUsuarioAutenticado);</span>
+        }
+
+<span class="fc" id="L36">        return new StatusOrdemServicoOutput(</span>
+<span class="fc" id="L37">                ordemServico.getNumeroOs(),</span>
+<span class="fc" id="L38">                ordemServico.getStatus(),</span>
+<span class="fc" id="L39">                ordemServico.getUltimaAtualizacao());</span>
+    }
+
+        private void validarTitularidade(OrdemServico ordemServico, String email) {
+<span class="fc" id="L43">                Long clienteId = clienteGateway.findIdByUsuarioEmail(email)</span>
+<span class="pc" id="L44">                .orElseThrow(() -&gt; ApplicationException.forbidden(</span>
+                        &quot;Você não tem permissão para acessar esta ordem de serviço.&quot;
+                ));
+
+<span class="fc bfc" id="L48" title="All 2 branches covered.">        if (!clienteId.equals(ordemServico.getClienteId())) {</span>
+<span class="fc" id="L49">            throw ApplicationException.forbidden(</span>
+                    &quot;Você não tem permissão para acessar esta ordem de serviço.&quot;
+            );
+        }
+<span class="fc" id="L53">    }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.13.202504020838</span></div></body></html>

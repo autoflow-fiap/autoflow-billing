@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="pt"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>OrdemServicoResponse.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">autoflow-billing</a> &gt; <a href="index.source.html" class="el_package">com.autoflowbilling.presentation.ordemservico.response</a> &gt; <span class="el_source">OrdemServicoResponse.java</span></div><h1>OrdemServicoResponse.java</h1><pre class="source lang-java linenums">package com.autoflowbilling.presentation.ordemservico.response;
+
+import com.autoflowbilling.application.output.ordemservico.OrdemServicoCriadaOutput;
+import com.autoflowbilling.domain.ordemservico.OrdemServico;
+import com.autoflowbilling.domain.ordemservico.StatusOrdemServico;
+
+import java.time.LocalDateTime;
+import java.util.List;
+
+<span class="fc" id="L10">public record OrdemServicoResponse(</span>
+        Long id,
+        String numeroOs,
+        String clienteNome,
+        String clienteCpfCnpj,
+        StatusOrdemServico status,
+        LocalDateTime dataAbertura,
+        LocalDateTime execucaoIniciadaEm,
+        LocalDateTime finalizadaEm,
+        LocalDateTime entregueEm,
+        List&lt;ServicoOsResponse&gt; servicos,
+        String acompanhamentoUrl
+) {
+
+    public static OrdemServicoResponse fromDomain(
+            OrdemServicoCriadaOutput resultado,
+            String acompanhamentoUrl
+    ) {
+<span class="fc" id="L28">        return fromEntity(resultado.ordemServico(), acompanhamentoUrl);</span>
+    }
+
+    public static OrdemServicoResponse fromDomain(
+            OrdemServico ordemServico
+    ) {
+<span class="fc" id="L34">        return fromEntity(ordemServico, null);</span>
+    }
+
+    private static OrdemServicoResponse fromEntity(
+            OrdemServico ordemServico,
+            String acompanhamentoUrl
+    ) {
+<span class="fc" id="L41">        return new OrdemServicoResponse(</span>
+<span class="fc" id="L42">                ordemServico.getId(),</span>
+<span class="fc" id="L43">                ordemServico.getNumeroOs(),</span>
+<span class="fc" id="L44">                ordemServico.getCliente().getNome(),</span>
+<span class="fc" id="L45">                ordemServico.getCliente().getCpfCnpj(),</span>
+<span class="fc" id="L46">                ordemServico.getStatus(),</span>
+<span class="fc" id="L47">                ordemServico.getDataAbertura(),</span>
+<span class="fc" id="L48">                ordemServico.getExecucaoIniciadaEm(),</span>
+<span class="fc" id="L49">                ordemServico.getFinalizadaEm(),</span>
+<span class="fc" id="L50">                ordemServico.getEntregueEm(),</span>
+<span class="fc" id="L51">                ordemServico.getServicosSolicitados().stream()</span>
+<span class="fc" id="L52">                        .map(ServicoOsResponse::fromDomain)</span>
+<span class="fc" id="L53">                        .toList(),</span>
+                acompanhamentoUrl
+        );
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.13.202504020838</span></div></body></html>

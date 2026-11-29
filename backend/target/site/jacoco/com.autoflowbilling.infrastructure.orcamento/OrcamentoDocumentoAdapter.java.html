@@ -1,0 +1,262 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="pt"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>OrcamentoDocumentoAdapter.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">autoflow-billing</a> &gt; <a href="index.source.html" class="el_package">com.autoflowbilling.infrastructure.orcamento</a> &gt; <span class="el_source">OrcamentoDocumentoAdapter.java</span></div><h1>OrcamentoDocumentoAdapter.java</h1><pre class="source lang-java linenums">package com.autoflowbilling.infrastructure.orcamento;
+
+import com.autoflowbilling.application.gateway.OrcamentoDocumentoGateway;
+import com.autoflowbilling.domain.orcamento.Orcamento;
+import com.autoflowbilling.domain.orcamento.OrcamentoItemNecessario;
+import com.autoflowbilling.domain.orcamento.OrcamentoServico;
+import com.autoflowbilling.domain.orcamento.TipoOrcamento;
+import com.lowagie.text.*;
+import com.lowagie.text.pdf.PdfPTable;
+import com.lowagie.text.pdf.PdfWriter;
+import org.springframework.stereotype.Component;
+
+import java.io.ByteArrayOutputStream;
+import java.math.BigDecimal;
+import java.text.NumberFormat;
+import java.time.format.DateTimeFormatter;
+import java.util.List;
+import java.util.Locale;
+
+
+@Component
+<span class="fc" id="L22">public class OrcamentoDocumentoAdapter implements OrcamentoDocumentoGateway {</span>
+
+<span class="fc" id="L24">    private static final DateTimeFormatter DATA_HORA_FORMATTER =</span>
+<span class="fc" id="L25">            DateTimeFormatter.ofPattern(&quot;dd/MM/yyyy HH:mm&quot;);</span>
+
+    @Override
+    public byte[] gerarPdf(Orcamento orcamento) {
+        try {
+<span class="fc" id="L30">            ByteArrayOutputStream outputStream = new ByteArrayOutputStream();</span>
+
+<span class="fc" id="L32">            Document document = new Document(PageSize.A4);</span>
+<span class="fc" id="L33">            PdfWriter.getInstance(document, outputStream);</span>
+
+<span class="fc" id="L35">            document.open();</span>
+
+<span class="fc" id="L37">            adicionarTitulo(document);</span>
+<span class="fc" id="L38">            adicionarAvisoReparoAdicional(document, orcamento);</span>
+<span class="fc" id="L39">            adicionarDadosOrcamento(document, orcamento);</span>
+<span class="fc" id="L40">            adicionarServicos(document, orcamento.getServicos());</span>
+<span class="fc" id="L41">            adicionarItens(document, orcamento.getItens());</span>
+<span class="fc" id="L42">            adicionarTotais(document, orcamento);</span>
+<span class="fc" id="L43">            adicionarRodape(document);</span>
+
+<span class="fc" id="L45">            document.close();</span>
+
+<span class="fc" id="L47">            return outputStream.toByteArray();</span>
+
+<span class="nc" id="L49">        } catch (Exception exception) {</span>
+<span class="nc" id="L50">            throw new IllegalStateException(&quot;Erro ao gerar PDF do orçamento.&quot;, exception);</span>
+        }
+    }
+
+
+    private void adicionarAvisoReparoAdicional(
+            Document document,
+            Orcamento orcamento
+    ) throws DocumentException {
+<span class="pc bpc" id="L59" title="1 of 2 branches missed.">        if (!TipoOrcamento.COMPLEMENTAR.equals(orcamento.getTipo())) {</span>
+<span class="fc" id="L60">            return;</span>
+        }
+
+<span class="nc" id="L63">        Font avisoFont = FontFactory.getFont(FontFactory.HELVETICA_BOLD, 12);</span>
+
+<span class="nc" id="L65">        Paragraph aviso = new Paragraph(</span>
+                &quot;Este documento se refere a um orçamento complementar identificado durante a execução da ordem de serviço. &quot; +
+                        &quot;Ele é complementar ao orçamento principal já aprovado.&quot;,
+                avisoFont
+        );
+
+<span class="nc" id="L71">        aviso.setAlignment(Element.ALIGN_CENTER);</span>
+<span class="nc" id="L72">        aviso.setSpacingAfter(15);</span>
+
+<span class="nc" id="L74">        document.add(aviso);</span>
+<span class="nc" id="L75">    }</span>
+
+    private void adicionarTitulo(Document document) throws DocumentException {
+<span class="fc" id="L78">        Font tituloFont = FontFactory.getFont(FontFactory.HELVETICA_BOLD, 18);</span>
+
+<span class="fc" id="L80">        Paragraph titulo = new Paragraph(&quot;Orçamento - AutoFlow&quot;, tituloFont);</span>
+<span class="fc" id="L81">        titulo.setAlignment(Element.ALIGN_CENTER);</span>
+<span class="fc" id="L82">        titulo.setSpacingAfter(20);</span>
+
+<span class="fc" id="L84">        document.add(titulo);</span>
+<span class="fc" id="L85">    }</span>
+
+
+    private void adicionarSubTitulo(Document document, String mensagem) throws DocumentException {
+<span class="fc" id="L89">        Font tituloFont = FontFactory.getFont(FontFactory.HELVETICA_BOLD, 14);</span>
+
+<span class="fc" id="L91">        Paragraph titulo = new Paragraph(mensagem, tituloFont);</span>
+<span class="fc" id="L92">        titulo.setAlignment(Element.ALIGN_LEFT);</span>
+<span class="fc" id="L93">        titulo.setSpacingAfter(5);</span>
+<span class="fc" id="L94">        titulo.setSpacingBefore(5);</span>
+
+
+<span class="fc" id="L97">        document.add(titulo);</span>
+<span class="fc" id="L98">    }</span>
+
+    private void adicionarDadosOrcamento(
+            Document document,
+            Orcamento orcamento
+    ) throws DocumentException {
+<span class="fc" id="L104">        Font textoFont = FontFactory.getFont(FontFactory.HELVETICA, 12);</span>
+
+<span class="fc" id="L106">        adicionarSubTitulo(document, &quot;Dados do Orçamento&quot;);</span>
+<span class="fc" id="L107">        document.add(new Paragraph(&quot;Orçamento ID: &quot; + orcamento.getId()));</span>
+<span class="fc" id="L108">        document.add(new Paragraph(&quot;Ordem de Serviço: &quot; + orcamento.getNumeroOs(), textoFont));</span>
+<span class="fc" id="L109">        document.add(new Paragraph(&quot;Tipo: &quot; + descricaoTipoOrcamento(orcamento), textoFont));</span>
+<span class="fc" id="L110">        document.add(new Paragraph(&quot;Versão: &quot; + orcamento.getVersao(), textoFont));</span>
+<span class="fc" id="L111">        document.add(new Paragraph(&quot;Status: &quot; + orcamento.getStatus(), textoFont));</span>
+<span class="fc bfc" id="L112" title="All 2 branches covered.">        if (orcamento.getCriadoEm() != null) {</span>
+<span class="fc" id="L113">            document.add(new Paragraph(</span>
+<span class="fc" id="L114">                    &quot;Criado em: &quot; + orcamento.getCriadoEm().format(DATA_HORA_FORMATTER),</span>
+                    textoFont
+            ));
+        }
+<span class="fc" id="L118">        adicionarSubTitulo(document, &quot;Dados do Cliente&quot;);</span>
+<span class="fc" id="L119">        document.add(new Paragraph(&quot;Nome: &quot; + orcamento.getCliente().getNome(), textoFont));</span>
+<span class="fc" id="L120">        document.add(new Paragraph(&quot;Cpf/Cnpj: &quot; + orcamento.getCliente().getCpfCnpj(), textoFont));</span>
+<span class="fc" id="L121">        adicionarSubTitulo(document, &quot;Dados do Veiculo&quot;);</span>
+<span class="fc" id="L122">        document.add(new Paragraph(&quot;Marca: &quot; + orcamento.getVeiculo().getMarca(), textoFont));</span>
+<span class="fc" id="L123">        document.add(new Paragraph(&quot;Modelo:&quot; + orcamento.getVeiculo().getModelo(), textoFont));</span>
+<span class="fc" id="L124">        document.add(new Paragraph(&quot;Ano: &quot; + orcamento.getVeiculo().getAno(), textoFont));</span>
+
+
+<span class="fc" id="L127">        Paragraph espaco = new Paragraph(&quot; &quot;);</span>
+<span class="fc" id="L128">        espaco.setSpacingAfter(10);</span>
+<span class="fc" id="L129">        document.add(espaco);</span>
+<span class="fc" id="L130">    }</span>
+
+    private String descricaoTipoOrcamento(Orcamento orcamento) {
+<span class="pc bpc" id="L133" title="1 of 2 branches missed.">        if (TipoOrcamento.COMPLEMENTAR.equals(orcamento.getTipo())) {</span>
+<span class="nc" id="L134">            return &quot;Orçamento complementar&quot;;</span>
+        }
+
+<span class="fc" id="L137">        return &quot;Orçamento principal&quot;;</span>
+    }
+
+    private void adicionarServicos(
+            Document document,
+            java.util.List&lt;OrcamentoServico&gt; servicos
+    ) throws DocumentException {
+<span class="fc" id="L144">        Paragraph subtitulo = new Paragraph(</span>
+                &quot;Serviços&quot;,
+<span class="fc" id="L146">                FontFactory.getFont(FontFactory.HELVETICA_BOLD, 14)</span>
+        );
+<span class="fc" id="L148">        subtitulo.setSpacingBefore(10);</span>
+<span class="fc" id="L149">        subtitulo.setSpacingAfter(8);</span>
+<span class="fc" id="L150">        document.add(subtitulo);</span>
+
+<span class="fc bfc" id="L152" title="All 4 branches covered.">        if (servicos == null || servicos.isEmpty()) {</span>
+<span class="fc" id="L153">            document.add(new Paragraph(&quot;Nenhum serviço informado.&quot;));</span>
+<span class="fc" id="L154">            return;</span>
+        }
+
+<span class="fc" id="L157">        PdfPTable tabela = new PdfPTable(2);</span>
+<span class="fc" id="L158">        tabela.setWidthPercentage(100);</span>
+<span class="fc" id="L159">        tabela.setWidths(new float[]{5, 2});</span>
+
+<span class="fc" id="L161">        tabela.addCell(&quot;Descrição&quot;);</span>
+<span class="fc" id="L162">        tabela.addCell(&quot;Valor&quot;);</span>
+
+<span class="fc bfc" id="L164" title="All 2 branches covered.">        for (OrcamentoServico servico : servicos) {</span>
+<span class="fc" id="L165">            tabela.addCell(String.valueOf(servico.getNome()));</span>
+<span class="fc" id="L166">            tabela.addCell(formatarMoeda(servico.getValor()));</span>
+<span class="fc" id="L167">        }</span>
+
+<span class="fc" id="L169">        document.add(tabela);</span>
+<span class="fc" id="L170">    }</span>
+
+    private void adicionarItens(
+            Document document,
+            List&lt;OrcamentoItemNecessario&gt; itens
+    ) throws DocumentException {
+<span class="fc" id="L176">        Paragraph subtitulo = new Paragraph(</span>
+                &quot;Itens necessários&quot;,
+<span class="fc" id="L178">                FontFactory.getFont(FontFactory.HELVETICA_BOLD, 14)</span>
+        );
+<span class="fc" id="L180">        subtitulo.setSpacingBefore(20);</span>
+<span class="fc" id="L181">        subtitulo.setSpacingAfter(8);</span>
+<span class="fc" id="L182">        document.add(subtitulo);</span>
+
+<span class="fc bfc" id="L184" title="All 4 branches covered.">        if (itens == null || itens.isEmpty()) {</span>
+<span class="fc" id="L185">            document.add(new Paragraph(&quot;Nenhum item necessário informado.&quot;));</span>
+<span class="fc" id="L186">            return;</span>
+        }
+
+<span class="fc" id="L189">        PdfPTable tabela = new PdfPTable(4);</span>
+<span class="fc" id="L190">        tabela.setWidthPercentage(100);</span>
+<span class="fc" id="L191">        tabela.setWidths(new float[]{5, 2, 2, 2});</span>
+
+<span class="fc" id="L193">        tabela.addCell(&quot;Descrição&quot;);</span>
+<span class="fc" id="L194">        tabela.addCell(&quot;Quantidade&quot;);</span>
+<span class="fc" id="L195">        tabela.addCell(&quot;Valor unitário&quot;);</span>
+<span class="fc" id="L196">        tabela.addCell(&quot;Total&quot;);</span>
+
+<span class="fc bfc" id="L198" title="All 2 branches covered.">        for (OrcamentoItemNecessario item : itens) {</span>
+<span class="fc" id="L199">            tabela.addCell(item.getNome());</span>
+<span class="fc" id="L200">            tabela.addCell(String.valueOf(item.getQuantidade()));</span>
+<span class="fc" id="L201">            tabela.addCell(formatarMoeda(item.getValorUnitario()));</span>
+<span class="fc" id="L202">            tabela.addCell(formatarMoeda(item.getValorTotal()));</span>
+<span class="fc" id="L203">        }</span>
+
+<span class="fc" id="L205">        document.add(tabela);</span>
+<span class="fc" id="L206">    }</span>
+
+    private void adicionarTotais(
+            Document document,
+            Orcamento orcamento
+    ) throws DocumentException {
+<span class="fc" id="L212">        Paragraph espaco = new Paragraph(&quot; &quot;);</span>
+<span class="fc" id="L213">        espaco.setSpacingBefore(15);</span>
+<span class="fc" id="L214">        document.add(espaco);</span>
+
+<span class="fc" id="L216">        Font totalFont = FontFactory.getFont(FontFactory.HELVETICA_BOLD, 13);</span>
+
+
+<span class="fc" id="L219">        Paragraph totalItens = new Paragraph(</span>
+<span class="fc" id="L220">                &quot;Total itens: &quot; + formatarMoeda(orcamento.getTotalItens()),</span>
+                totalFont
+        );
+<span class="fc" id="L223">        totalItens.setAlignment(Element.ALIGN_RIGHT);</span>
+
+<span class="fc" id="L225">        Paragraph totalServicos = new Paragraph(</span>
+<span class="fc" id="L226">                &quot;Total serviços: &quot; + formatarMoeda(orcamento.getTotalServicos()),</span>
+                totalFont
+        );
+<span class="fc" id="L229">        totalServicos.setAlignment(Element.ALIGN_RIGHT);</span>
+
+
+<span class="fc" id="L232">        Paragraph totalGeral = new Paragraph(</span>
+<span class="fc" id="L233">                &quot;Total geral: &quot; + formatarMoeda(orcamento.getTotalGeral()),</span>
+<span class="fc" id="L234">                FontFactory.getFont(FontFactory.HELVETICA_BOLD, 15)</span>
+        );
+<span class="fc" id="L236">        totalGeral.setAlignment(Element.ALIGN_RIGHT);</span>
+
+<span class="fc" id="L238">        document.add(totalItens);</span>
+<span class="fc" id="L239">        document.add(totalServicos);</span>
+<span class="fc" id="L240">        document.add(totalGeral);</span>
+<span class="fc" id="L241">    }</span>
+
+    private void adicionarRodape(Document document) throws DocumentException {
+<span class="fc" id="L244">        Paragraph rodape = new Paragraph(</span>
+                &quot;Este orçamento foi gerado automaticamente pelo sistema AutoFlow.&quot;,
+<span class="fc" id="L246">                FontFactory.getFont(FontFactory.HELVETICA, 10)</span>
+        );
+<span class="fc" id="L248">        rodape.setSpacingBefore(30);</span>
+<span class="fc" id="L249">        rodape.setAlignment(Element.ALIGN_CENTER);</span>
+
+<span class="fc" id="L251">        document.add(rodape);</span>
+<span class="fc" id="L252">    }</span>
+
+    private String formatarMoeda(BigDecimal valor) {
+<span class="fc bfc" id="L255" title="All 2 branches covered.">        BigDecimal valorSeguro = valor != null ? valor : BigDecimal.ZERO;</span>
+
+<span class="fc" id="L257">        return NumberFormat</span>
+<span class="fc" id="L258">                .getCurrencyInstance(Locale.of(&quot;pt&quot;, &quot;BR&quot;))</span>
+<span class="fc" id="L259">                .format(valorSeguro);</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.13.202504020838</span></div></body></html>

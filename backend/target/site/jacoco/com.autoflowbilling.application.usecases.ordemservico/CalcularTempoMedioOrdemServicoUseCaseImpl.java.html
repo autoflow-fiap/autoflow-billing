@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="pt"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>CalcularTempoMedioOrdemServicoUseCaseImpl.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">autoflow-billing</a> &gt; <a href="index.source.html" class="el_package">com.autoflowbilling.application.usecases.ordemservico</a> &gt; <span class="el_source">CalcularTempoMedioOrdemServicoUseCaseImpl.java</span></div><h1>CalcularTempoMedioOrdemServicoUseCaseImpl.java</h1><pre class="source lang-java linenums">package com.autoflowbilling.application.usecases.ordemservico;
+
+import com.autoflowbilling.application.gateway.MetricsGateway;
+import com.autoflowbilling.application.output.ordemservico.TempoMedioOrdemServicoOutput;
+import com.autoflowbilling.application.port.in.ordemservico.CalcularTempoMedioOrdemServicoUseCase;
+import lombok.RequiredArgsConstructor;
+
+@RequiredArgsConstructor
+public class CalcularTempoMedioOrdemServicoUseCaseImpl implements CalcularTempoMedioOrdemServicoUseCase {
+
+    private final MetricsGateway metricsGateway;
+
+    @Override
+    public TempoMedioOrdemServicoOutput execute() {
+<span class="fc" id="L15">        MetricsGateway.TempoMedioOrdemServicoData metrica =</span>
+<span class="fc" id="L16">                metricsGateway.calcularTempoMedioOrdensServico();</span>
+<span class="fc" id="L17">        Double segundos = metrica.tempoMedioSegundos();</span>
+
+<span class="fc" id="L19">        return new TempoMedioOrdemServicoOutput(</span>
+<span class="fc" id="L20">                metrica.quantidadeOrdensFinalizadas(),</span>
+                segundos,
+<span class="fc bfc" id="L22" title="All 2 branches covered.">                segundos == null ? null : segundos / 60,</span>
+<span class="fc bfc" id="L23" title="All 2 branches covered.">                segundos == null ? null : segundos / 3600</span>
+        );
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.13.202504020838</span></div></body></html>

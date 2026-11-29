@@ -1,0 +1,378 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="pt"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>Orcamento.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">autoflow-billing</a> &gt; <a href="index.source.html" class="el_package">com.autoflowbilling.domain.orcamento</a> &gt; <span class="el_source">Orcamento.java</span></div><h1>Orcamento.java</h1><pre class="source lang-java linenums">package com.autoflowbilling.domain.orcamento;
+
+import java.math.BigDecimal;
+import java.time.LocalDateTime;
+import java.util.List;
+import java.util.Objects;
+
+public class Orcamento {
+    private Long id;
+
+    private Long ordemServicoId;
+
+    private String numeroOs;
+
+    private TipoOrcamento tipo;
+
+    private Integer versao;
+
+    private StatusOrcamento status;
+
+    private LocalDateTime criadoEm;
+
+    private LocalDateTime disponibilizadoEm;
+
+    private BigDecimal totalServicos;
+
+    private BigDecimal totalItens;
+
+    private BigDecimal totalGeral;
+
+    private String publicTokenHash;
+
+    private LocalDateTime publicTokenExpiraEm;
+
+    private LocalDateTime aprovadoEm;
+
+    private LocalDateTime reprovadoEm;
+
+    private String assinaturaNome;
+
+    private String recusaMotivo;
+
+    private List&lt;OrcamentoServico&gt; servicos;
+
+    private List&lt;OrcamentoItemNecessario&gt; itens;
+
+    private ClienteOrcamentoSnapshot cliente;
+
+    private VeiculoOrcamentoSnapshot veiculo;
+
+<span class="fc" id="L51">    public Orcamento() {</span>
+<span class="fc" id="L52">    }</span>
+
+    public Orcamento(
+            Long id,
+            Long ordemServicoId,
+            String numeroOs,
+            TipoOrcamento tipo,
+            Integer versao,
+            StatusOrcamento status,
+            LocalDateTime criadoEm,
+            LocalDateTime disponibilizadoEm,
+            BigDecimal totalServicos,
+            BigDecimal totalItens,
+            BigDecimal totalGeral,
+            String publicTokenHash,
+            LocalDateTime publicTokenExpiraEm,
+            LocalDateTime aprovadoEm,
+            LocalDateTime reprovadoEm,
+            String assinaturaNome,
+            String recusaMotivo,
+            List&lt;OrcamentoServico&gt; servicos,
+            List&lt;OrcamentoItemNecessario&gt; itens,
+            ClienteOrcamentoSnapshot cliente,
+<span class="fc" id="L75">            VeiculoOrcamentoSnapshot veiculo) {</span>
+<span class="fc" id="L76">        this.id = id;</span>
+<span class="fc" id="L77">        this.ordemServicoId = ordemServicoId;</span>
+<span class="fc" id="L78">        this.numeroOs = numeroOs;</span>
+<span class="fc" id="L79">        this.tipo = tipo;</span>
+<span class="fc" id="L80">        this.versao = versao;</span>
+<span class="fc" id="L81">        this.status = status;</span>
+<span class="fc" id="L82">        this.criadoEm = criadoEm;</span>
+<span class="fc" id="L83">        this.disponibilizadoEm = disponibilizadoEm;</span>
+<span class="fc" id="L84">        this.totalServicos = totalServicos;</span>
+<span class="fc" id="L85">        this.totalItens = totalItens;</span>
+<span class="fc" id="L86">        this.totalGeral = totalGeral;</span>
+<span class="fc" id="L87">        this.publicTokenHash = publicTokenHash;</span>
+<span class="fc" id="L88">        this.publicTokenExpiraEm = publicTokenExpiraEm;</span>
+<span class="fc" id="L89">        this.aprovadoEm = aprovadoEm;</span>
+<span class="fc" id="L90">        this.reprovadoEm = reprovadoEm;</span>
+<span class="fc" id="L91">        this.assinaturaNome = assinaturaNome;</span>
+<span class="fc" id="L92">        this.recusaMotivo = recusaMotivo;</span>
+<span class="fc" id="L93">        this.servicos = servicos;</span>
+<span class="fc" id="L94">        this.itens = itens;</span>
+<span class="fc" id="L95">        this.cliente = java.util.Objects.requireNonNull(cliente, &quot;cliente&quot;);</span>
+<span class="fc" id="L96">        this.veiculo = java.util.Objects.requireNonNull(veiculo, &quot;veiculo&quot;);</span>
+<span class="fc" id="L97">    }</span>
+
+    public static Builder builder() {
+<span class="fc" id="L100">        return new Builder();</span>
+    }
+
+    public Long getId() {
+<span class="fc" id="L104">        return id;</span>
+    }
+
+    public void setId(Long id) {
+<span class="fc" id="L108">        this.id = id;</span>
+<span class="fc" id="L109">    }</span>
+
+    public Long getOrdemServicoId() {
+<span class="fc" id="L112">        return ordemServicoId;</span>
+    }
+
+    public void setOrdemServicoId(Long ordemServicoId) {
+<span class="fc" id="L116">        this.ordemServicoId = ordemServicoId;</span>
+<span class="fc" id="L117">    }</span>
+
+    public String getNumeroOs() {
+<span class="fc" id="L120">        return numeroOs;</span>
+    }
+
+    public void setNumeroOs(String numeroOs) {
+<span class="fc" id="L124">        this.numeroOs = numeroOs;</span>
+<span class="fc" id="L125">    }</span>
+
+    public TipoOrcamento getTipo() {
+<span class="fc" id="L128">        return tipo;</span>
+    }
+
+    public void setTipo(TipoOrcamento tipo) {
+<span class="fc" id="L132">        this.tipo = tipo;</span>
+<span class="fc" id="L133">    }</span>
+
+    public Integer getVersao() {
+<span class="fc" id="L136">        return versao;</span>
+    }
+
+    public void setVersao(Integer versao) {
+<span class="fc" id="L140">        this.versao = versao;</span>
+<span class="fc" id="L141">    }</span>
+
+    public StatusOrcamento getStatus() {
+<span class="fc" id="L144">        return status;</span>
+    }
+
+    public void setStatus(StatusOrcamento status) {
+<span class="fc" id="L148">        this.status = status;</span>
+<span class="fc" id="L149">    }</span>
+
+    public LocalDateTime getCriadoEm() {
+<span class="fc" id="L152">        return criadoEm;</span>
+    }
+
+    public void setCriadoEm(LocalDateTime criadoEm) {
+<span class="fc" id="L156">        this.criadoEm = criadoEm;</span>
+<span class="fc" id="L157">    }</span>
+
+    public LocalDateTime getDisponibilizadoEm() {
+<span class="fc" id="L160">        return disponibilizadoEm;</span>
+    }
+
+    public void setDisponibilizadoEm(LocalDateTime disponibilizadoEm) {
+<span class="fc" id="L164">        this.disponibilizadoEm = disponibilizadoEm;</span>
+<span class="fc" id="L165">    }</span>
+
+    public BigDecimal getTotalServicos() {
+<span class="fc" id="L168">        return totalServicos;</span>
+    }
+
+    public void setTotalServicos(BigDecimal totalServicos) {
+<span class="fc" id="L172">        this.totalServicos = totalServicos;</span>
+<span class="fc" id="L173">    }</span>
+
+    public BigDecimal getTotalItens() {
+<span class="fc" id="L176">        return totalItens;</span>
+    }
+
+    public void setTotalItens(BigDecimal totalItens) {
+<span class="fc" id="L180">        this.totalItens = totalItens;</span>
+<span class="fc" id="L181">    }</span>
+
+    public BigDecimal getTotalGeral() {
+<span class="fc" id="L184">        return totalGeral;</span>
+    }
+
+    public void setTotalGeral(BigDecimal totalGeral) {
+<span class="fc" id="L188">        this.totalGeral = totalGeral;</span>
+<span class="fc" id="L189">    }</span>
+
+    public String getPublicTokenHash() {
+<span class="fc" id="L192">        return publicTokenHash;</span>
+    }
+
+    public void setPublicTokenHash(String publicTokenHash) {
+<span class="fc" id="L196">        this.publicTokenHash = publicTokenHash;</span>
+<span class="fc" id="L197">    }</span>
+
+    public LocalDateTime getPublicTokenExpiraEm() {
+<span class="fc" id="L200">        return publicTokenExpiraEm;</span>
+    }
+
+    public void setPublicTokenExpiraEm(LocalDateTime publicTokenExpiraEm) {
+<span class="fc" id="L204">        this.publicTokenExpiraEm = publicTokenExpiraEm;</span>
+<span class="fc" id="L205">    }</span>
+
+    public LocalDateTime getAprovadoEm() {
+<span class="fc" id="L208">        return aprovadoEm;</span>
+    }
+
+    public void setAprovadoEm(LocalDateTime aprovadoEm) {
+<span class="nc" id="L212">        this.aprovadoEm = aprovadoEm;</span>
+<span class="nc" id="L213">    }</span>
+
+    public LocalDateTime getReprovadoEm() {
+<span class="fc" id="L216">        return reprovadoEm;</span>
+    }
+
+    public void setReprovadoEm(LocalDateTime reprovadoEm) {
+<span class="nc" id="L220">        this.reprovadoEm = reprovadoEm;</span>
+<span class="nc" id="L221">    }</span>
+
+    public String getAssinaturaNome() {
+<span class="fc" id="L224">        return assinaturaNome;</span>
+    }
+
+    public void setAssinaturaNome(String assinaturaNome) {
+<span class="nc" id="L228">        this.assinaturaNome = assinaturaNome;</span>
+<span class="nc" id="L229">    }</span>
+
+    public String getRecusaMotivo() {
+<span class="fc" id="L232">        return recusaMotivo;</span>
+    }
+
+    public void setRecusaMotivo(String recusaMotivo) {
+<span class="nc" id="L236">        this.recusaMotivo = recusaMotivo;</span>
+<span class="nc" id="L237">    }</span>
+
+    public List&lt;OrcamentoServico&gt; getServicos() {
+<span class="fc" id="L240">        return servicos;</span>
+    }
+
+    public void setServicos(List&lt;OrcamentoServico&gt; servicos) {
+<span class="nc" id="L244">        this.servicos = servicos;</span>
+<span class="nc" id="L245">    }</span>
+
+    public List&lt;OrcamentoItemNecessario&gt; getItens() {
+<span class="fc" id="L248">        return itens;</span>
+    }
+
+    public void setItens(List&lt;OrcamentoItemNecessario&gt; itens) {
+<span class="nc" id="L252">        this.itens = itens;</span>
+<span class="nc" id="L253">    }</span>
+
+    public ClienteOrcamentoSnapshot getCliente() {
+<span class="fc" id="L256">        return cliente;</span>
+    }
+
+    public void setCliente(ClienteOrcamentoSnapshot cliente) {
+<span class="fc" id="L260">        this.cliente = java.util.Objects.requireNonNull(cliente, &quot;cliente&quot;);</span>
+<span class="fc" id="L261">    }</span>
+
+    public VeiculoOrcamentoSnapshot getVeiculo() {
+<span class="fc" id="L264">        return veiculo;</span>
+    }
+
+    public void setVeiculo(VeiculoOrcamentoSnapshot veiculo) {
+<span class="nc" id="L268">        this.veiculo = Objects.requireNonNull(veiculo, &quot;veiculo&quot;);</span>
+<span class="nc" id="L269">    }</span>
+
+    public void aprovar(String assinaturaNome, LocalDateTime aprovadoEm) {
+<span class="fc" id="L272">        validarDisponivel();</span>
+<span class="fc" id="L273">        this.status = StatusOrcamento.APROVADO;</span>
+<span class="fc" id="L274">        this.assinaturaNome = assinaturaNome;</span>
+<span class="fc" id="L275">        this.aprovadoEm = Objects.requireNonNull(aprovadoEm, &quot;aprovadoEm&quot;);</span>
+<span class="fc" id="L276">    }</span>
+
+    public void recusar(String motivo, String assinaturaNome, LocalDateTime reprovadoEm) {
+<span class="fc" id="L279">        validarDisponivel();</span>
+<span class="fc" id="L280">        this.status = StatusOrcamento.REPROVADO;</span>
+<span class="fc" id="L281">        this.assinaturaNome = assinaturaNome;</span>
+<span class="fc" id="L282">        this.recusaMotivo = motivo;</span>
+<span class="fc" id="L283">        this.reprovadoEm = Objects.requireNonNull(reprovadoEm, &quot;reprovadoEm&quot;);</span>
+<span class="fc" id="L284">    }</span>
+
+    public void publicar(String tokenHash, LocalDateTime tokenExpiraEm, LocalDateTime disponibilizadoEm) {
+<span class="fc" id="L287">        validarDisponivel();</span>
+<span class="pc bpc" id="L288" title="2 of 4 branches missed.">        if (tokenHash == null || tokenHash.isBlank()) {</span>
+<span class="nc" id="L289">            throw new IllegalArgumentException(&quot;Hash do token público é obrigatório.&quot;);</span>
+        }
+<span class="fc" id="L291">        LocalDateTime expiraEm = Objects.requireNonNull(tokenExpiraEm, &quot;tokenExpiraEm&quot;);</span>
+<span class="fc" id="L292">        LocalDateTime publicadoEm = Objects.requireNonNull(disponibilizadoEm, &quot;disponibilizadoEm&quot;);</span>
+<span class="fc" id="L293">        this.publicTokenHash = tokenHash;</span>
+<span class="fc" id="L294">        this.publicTokenExpiraEm = expiraEm;</span>
+<span class="fc bfc" id="L295" title="All 2 branches covered.">        if (this.disponibilizadoEm == null) {</span>
+<span class="fc" id="L296">            this.disponibilizadoEm = publicadoEm;</span>
+        }
+<span class="fc" id="L298">    }</span>
+
+    private void validarDisponivel() {
+<span class="fc bfc" id="L301" title="All 2 branches covered.">        if (status != StatusOrcamento.DISPONIVEL) {</span>
+<span class="fc" id="L302">            throw new IllegalStateException(&quot;O orçamento deve estar disponível para esta operação.&quot;);</span>
+        }
+<span class="fc" id="L304">    }</span>
+
+<span class="fc" id="L306">    public static final class Builder {</span>
+        private Long id;
+        private Long ordemServicoId;
+        private String numeroOs;
+        private TipoOrcamento tipo;
+        private Integer versao;
+        private StatusOrcamento status;
+        private LocalDateTime criadoEm;
+        private LocalDateTime disponibilizadoEm;
+        private BigDecimal totalServicos;
+        private BigDecimal totalItens;
+        private BigDecimal totalGeral;
+        private String publicTokenHash;
+        private LocalDateTime publicTokenExpiraEm;
+        private LocalDateTime aprovadoEm;
+        private LocalDateTime reprovadoEm;
+        private String assinaturaNome;
+        private String recusaMotivo;
+        private List&lt;OrcamentoServico&gt; servicos;
+        private List&lt;OrcamentoItemNecessario&gt; itens;
+        private ClienteOrcamentoSnapshot cliente;
+        private VeiculoOrcamentoSnapshot veiculo;
+
+<span class="fc" id="L329">        public Builder id(Long id) { this.id = id; return this; }</span>
+<span class="fc" id="L330">        public Builder ordemServicoId(Long value) { this.ordemServicoId = value; return this; }</span>
+<span class="fc" id="L331">        public Builder numeroOs(String value) { this.numeroOs = value; return this; }</span>
+<span class="fc" id="L332">        public Builder tipo(TipoOrcamento value) { this.tipo = value; return this; }</span>
+<span class="fc" id="L333">        public Builder versao(Integer value) { this.versao = value; return this; }</span>
+<span class="fc" id="L334">        public Builder status(StatusOrcamento value) { this.status = value; return this; }</span>
+<span class="fc" id="L335">        public Builder criadoEm(LocalDateTime value) { this.criadoEm = value; return this; }</span>
+<span class="fc" id="L336">        public Builder disponibilizadoEm(LocalDateTime value) { this.disponibilizadoEm = value; return this; }</span>
+<span class="fc" id="L337">        public Builder totalServicos(BigDecimal value) { this.totalServicos = value; return this; }</span>
+<span class="fc" id="L338">        public Builder totalItens(BigDecimal value) { this.totalItens = value; return this; }</span>
+<span class="fc" id="L339">        public Builder totalGeral(BigDecimal value) { this.totalGeral = value; return this; }</span>
+<span class="nc" id="L340">        public Builder publicTokenHash(String value) { this.publicTokenHash = value; return this; }</span>
+<span class="nc" id="L341">        public Builder publicTokenExpiraEm(LocalDateTime value) { this.publicTokenExpiraEm = value; return this; }</span>
+<span class="nc" id="L342">        public Builder aprovadoEm(LocalDateTime value) { this.aprovadoEm = value; return this; }</span>
+<span class="nc" id="L343">        public Builder reprovadoEm(LocalDateTime value) { this.reprovadoEm = value; return this; }</span>
+<span class="nc" id="L344">        public Builder assinaturaNome(String value) { this.assinaturaNome = value; return this; }</span>
+<span class="nc" id="L345">        public Builder recusaMotivo(String value) { this.recusaMotivo = value; return this; }</span>
+<span class="fc" id="L346">        public Builder servicos(List&lt;OrcamentoServico&gt; value) { this.servicos = value; return this; }</span>
+<span class="fc" id="L347">        public Builder itens(List&lt;OrcamentoItemNecessario&gt; value) { this.itens = value; return this; }</span>
+<span class="fc" id="L348">        public Builder cliente(ClienteOrcamentoSnapshot value) { this.cliente = value; return this; }</span>
+<span class="fc" id="L349">        public Builder veiculo(VeiculoOrcamentoSnapshot value) { this.veiculo = value; return this; }</span>
+
+        public Orcamento build() {
+<span class="fc" id="L352">            return new Orcamento(</span>
+                    id,
+                    ordemServicoId,
+                    numeroOs,
+                    tipo,
+                    versao,
+                    status,
+                    criadoEm,
+                    disponibilizadoEm,
+                    totalServicos,
+                    totalItens,
+                    totalGeral,
+                    publicTokenHash,
+                    publicTokenExpiraEm,
+                    aprovadoEm,
+                    reprovadoEm,
+                    assinaturaNome,
+                    recusaMotivo,
+                    servicos,
+                    itens,
+                    cliente,
+                    veiculo);
+        }
+    }
+}
+
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.13.202504020838</span></div></body></html>

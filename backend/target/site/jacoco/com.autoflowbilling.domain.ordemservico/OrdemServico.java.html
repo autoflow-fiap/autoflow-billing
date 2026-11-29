@@ -1,0 +1,253 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="pt"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>OrdemServico.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">autoflow-billing</a> &gt; <a href="index.source.html" class="el_package">com.autoflowbilling.domain.ordemservico</a> &gt; <span class="el_source">OrdemServico.java</span></div><h1>OrdemServico.java</h1><pre class="source lang-java linenums">package com.autoflowbilling.domain.ordemservico;
+
+import com.autoflowbilling.domain.cliente.Cliente;
+import com.autoflowbilling.domain.veiculo.Veiculo;
+
+import java.time.LocalDateTime;
+import java.util.*;
+import java.util.stream.Collectors;
+
+public class OrdemServico {
+
+    private Long id;
+    private String numeroOs;
+    private ClienteOs cliente;
+    private Veiculo veiculo;
+    private StatusOrdemServico status;
+    private LocalDateTime dataAbertura;
+    private Diagnostico diagnostico;
+<span class="fc" id="L19">    private List&lt;ServicoSolicitado&gt; servicosSolicitados = new ArrayList&lt;&gt;();</span>
+    private LocalDateTime execucaoIniciadaEm;
+    private LocalDateTime finalizadaEm;
+    private LocalDateTime entregueEm;
+    private LocalDateTime ultimaAtualizacao;
+    private String acompanhamentoTokenHash;
+    private LocalDateTime acompanhamentoTokenCriadoEm;
+    private LocalDateTime acompanhamentoTokenExpiraEm;
+    private LocalDateTime acompanhamentoTokenRevogadoEm;
+
+<span class="fc" id="L29">    public OrdemServico() {</span>
+<span class="fc" id="L30">    }</span>
+
+<span class="fc" id="L32">    private OrdemServico(String numeroOs, Veiculo veiculo, StatusOrdemServico status, LocalDateTime dataAbertura) {</span>
+<span class="fc" id="L33">        this.numeroOs = numeroOs;</span>
+<span class="fc" id="L34">        this.veiculo = veiculo;</span>
+<span class="fc" id="L35">        this.status = status;</span>
+<span class="fc" id="L36">        this.dataAbertura = dataAbertura;</span>
+<span class="fc" id="L37">    }</span>
+
+    public static OrdemServico criar(Cliente cliente, Veiculo veiculo,
+                                     String numeroOs, LocalDateTime dataHora) {
+<span class="fc" id="L41">        validarVeiculo(veiculo);</span>
+<span class="fc bfc" id="L42" title="All 2 branches covered.">        if (cliente == null) throw new IllegalArgumentException(&quot;Veiculo deve ter cliente para criar OS.&quot;);</span>
+<span class="fc" id="L43">        validarDadosDeCriacao(numeroOs, dataHora);</span>
+<span class="fc" id="L44">        OrdemServico ordemServico = novaOrdem(veiculo, numeroOs, dataHora);</span>
+<span class="fc" id="L45">        ordemServico.cliente = ClienteOs.fromCliente(cliente);</span>
+<span class="fc" id="L46">        ordemServico.ultimaAtualizacao = dataHora;</span>
+<span class="fc" id="L47">        return ordemServico;</span>
+    }
+
+    public static OrdemServico criar(Long clienteId, String clienteNome, String clienteCpfCnpj,
+                                     String clienteEmail, String clienteTelefone, Veiculo veiculo,
+                                     String numeroOs, LocalDateTime dataHora) {
+<span class="fc" id="L53">        validarVeiculo(veiculo);</span>
+<span class="nc" id="L54">        validarDadosDeCriacao(numeroOs, dataHora);</span>
+<span class="nc" id="L55">        OrdemServico ordemServico = novaOrdem(veiculo, numeroOs, dataHora);</span>
+<span class="nc" id="L56">        ordemServico.cliente = ClienteOs.fromFields(clienteId, clienteNome, clienteCpfCnpj, clienteEmail, clienteTelefone);</span>
+<span class="nc" id="L57">        ordemServico.ultimaAtualizacao = dataHora;</span>
+<span class="nc" id="L58">        return ordemServico;</span>
+    }
+
+    public static OrdemServico reconstituir(Long id, String numeroOs, ClienteOs cliente, Veiculo veiculo,
+                                             StatusOrdemServico status, LocalDateTime dataAbertura,
+                                             Diagnostico diagnostico, List&lt;ServicoSolicitado&gt; servicosSolicitados,
+                                             LocalDateTime execucaoIniciadaEm, LocalDateTime finalizadaEm,
+                                             LocalDateTime entregueEm, LocalDateTime ultimaAtualizacao,
+                                             String acompanhamentoTokenHash, LocalDateTime acompanhamentoTokenCriadoEm,
+                                             LocalDateTime acompanhamentoTokenExpiraEm, LocalDateTime acompanhamentoTokenRevogadoEm) {
+<span class="fc" id="L68">        OrdemServico ordemServico = new OrdemServico();</span>
+<span class="fc" id="L69">        ordemServico.id = id;</span>
+<span class="fc" id="L70">        ordemServico.numeroOs = numeroOs;</span>
+<span class="fc" id="L71">        ordemServico.cliente = cliente;</span>
+<span class="fc" id="L72">        ordemServico.veiculo = veiculo;</span>
+<span class="fc" id="L73">        ordemServico.status = status;</span>
+<span class="fc" id="L74">        ordemServico.dataAbertura = dataAbertura;</span>
+<span class="fc" id="L75">        ordemServico.diagnostico = diagnostico;</span>
+<span class="fc" id="L76">        ordemServico.servicosSolicitados = new ArrayList&lt;&gt;(servicosSolicitados);</span>
+<span class="fc" id="L77">        ordemServico.execucaoIniciadaEm = execucaoIniciadaEm;</span>
+<span class="fc" id="L78">        ordemServico.finalizadaEm = finalizadaEm;</span>
+<span class="fc" id="L79">        ordemServico.entregueEm = entregueEm;</span>
+<span class="fc" id="L80">        ordemServico.ultimaAtualizacao = ultimaAtualizacao;</span>
+<span class="fc" id="L81">        ordemServico.acompanhamentoTokenHash = acompanhamentoTokenHash;</span>
+<span class="fc" id="L82">        ordemServico.acompanhamentoTokenCriadoEm = acompanhamentoTokenCriadoEm;</span>
+<span class="fc" id="L83">        ordemServico.acompanhamentoTokenExpiraEm = acompanhamentoTokenExpiraEm;</span>
+<span class="fc" id="L84">        ordemServico.acompanhamentoTokenRevogadoEm = acompanhamentoTokenRevogadoEm;</span>
+<span class="fc" id="L85">        return ordemServico;</span>
+    }
+
+    private static OrdemServico novaOrdem(Veiculo veiculo, String numeroOs, LocalDateTime dataHora) {
+<span class="fc" id="L89">        return new OrdemServico(numeroOs, veiculo, StatusOrdemServico.RECEBIDA, dataHora);</span>
+    }
+
+    public void atualizarUltimaAtualizacao(LocalDateTime dataHora) {
+<span class="fc" id="L93">        ultimaAtualizacao = validarDataHora(dataHora);</span>
+<span class="fc" id="L94">    }</span>
+
+    public void registrarLaudo(String laudo, LocalDateTime dataHora) {
+<span class="fc bfc" id="L97" title="All 2 branches covered.">        if (status != StatusOrdemServico.EM_DIAGNOSTICO) throw new IllegalArgumentException(&quot;O status deve ser EM_DIAGNOSTICO.&quot;);</span>
+<span class="fc" id="L98">        diagnostico.setLaudo(laudo);</span>
+<span class="fc" id="L99">        atualizarUltimaAtualizacao(dataHora);</span>
+<span class="fc" id="L100">    }</span>
+
+    public void iniciarDiagnostico(LocalDateTime dataHora) {
+<span class="fc" id="L103">        validarTransicao(StatusOrdemServico.RECEBIDA, StatusOrdemServico.EM_DIAGNOSTICO);</span>
+<span class="pc bpc" id="L104" title="1 of 2 branches missed.">        if (diagnostico == null) diagnostico = new Diagnostico();</span>
+<span class="fc" id="L105">        diagnostico.setIniciadoEm(validarDataHora(dataHora));</span>
+<span class="fc" id="L106">        status = StatusOrdemServico.EM_DIAGNOSTICO;</span>
+<span class="fc" id="L107">        atualizarUltimaAtualizacao(dataHora);</span>
+<span class="fc" id="L108">    }</span>
+
+    public void finalizarDiagnostico(LocalDateTime dataHora) {
+<span class="fc" id="L111">        validaSePodeFinalizarDiagnostico();</span>
+<span class="fc" id="L112">        diagnostico.setConcluidoEm(validarDataHora(dataHora));</span>
+<span class="fc" id="L113">        atualizarUltimaAtualizacao(dataHora);</span>
+<span class="fc" id="L114">    }</span>
+
+    private void validaSePodeFinalizarDiagnostico() {
+<span class="fc bfc" id="L117" title="All 2 branches covered.">        if (status != StatusOrdemServico.EM_DIAGNOSTICO) throw new IllegalArgumentException(&quot;O status deve ser EM_DIAGNOSTICO.&quot;);</span>
+<span class="pc bpc" id="L118" title="1 of 2 branches missed.">        if (diagnostico == null) throw new IllegalArgumentException(&quot;OS deve ter um diagnostico para finalizar diagnostico.&quot;);</span>
+<span class="fc bfc" id="L119" title="All 2 branches covered.">        if (diagnostico.getLaudo() == null) throw new IllegalArgumentException(&quot;Diagnostico deve possuir um laudo para finalizar diagnostico.&quot;);</span>
+<span class="fc" id="L120">    }</span>
+
+    public void adicionarServicosSolicitados(List&lt;ServicoSolicitado&gt; servicos) {
+<span class="fc bfc" id="L123" title="All 4 branches covered.">        if (servicos == null || servicos.isEmpty()) return;</span>
+<span class="pc bpc" id="L124" title="1 of 4 branches missed.">        if (status == StatusOrdemServico.FINALIZADA || status == StatusOrdemServico.ENTREGUE) {</span>
+<span class="fc" id="L125">            throw new IllegalStateException(&quot;Não é permitido adicionar serviços a uma ordem de serviço já finalizada ou entregue.&quot;);</span>
+        }
+<span class="fc" id="L127">        Set&lt;Long&gt; idsJaAdicionados = this.servicosSolicitados.stream().map(ServicoSolicitado::getServicoId)</span>
+<span class="fc" id="L128">                .filter(Objects::nonNull).collect(Collectors.toSet());</span>
+<span class="fc" id="L129">        Set&lt;Long&gt; idsNovos = new HashSet&lt;&gt;();</span>
+<span class="fc bfc" id="L130" title="All 2 branches covered.">        for (ServicoSolicitado servico : servicos) {</span>
+<span class="fc" id="L131">            Long servicoId = servico.getServicoId();</span>
+<span class="fc bfc" id="L132" title="All 2 branches covered.">            if (servicoId == null) throw new IllegalArgumentException(&quot;Serviço informado sem ID.&quot;);</span>
+<span class="fc bfc" id="L133" title="All 2 branches covered.">            if (!idsNovos.add(servicoId)) throw new IllegalArgumentException(&quot;Serviço repetido na requisição: ID &quot; + servicoId);</span>
+<span class="fc bfc" id="L134" title="All 2 branches covered.">            if (idsJaAdicionados.contains(servicoId)) throw new IllegalArgumentException(&quot;Serviço já incluído na ordem de serviço: ID &quot; + servicoId);</span>
+<span class="fc" id="L135">        }</span>
+<span class="fc" id="L136">        this.servicosSolicitados.addAll(servicos);</span>
+<span class="fc" id="L137">    }</span>
+
+    public ServicoSolicitado buscarServicoSolicitado(Long servicoId) {
+<span class="fc" id="L140">        return servicosSolicitados.stream().filter(servico -&gt; Objects.equals(servico.getServicoId(), servicoId)).findFirst()</span>
+<span class="fc" id="L141">                .orElseThrow(() -&gt; new IllegalArgumentException(&quot;Serviço não encontrado na OS.&quot;));</span>
+    }
+
+    public void aguardarAprovacao(LocalDateTime dataHora) {
+<span class="fc" id="L145">        validarTransicao(StatusOrdemServico.EM_DIAGNOSTICO, StatusOrdemServico.AGUARDANDO_APROVACAO);</span>
+<span class="fc" id="L146">        status = StatusOrdemServico.AGUARDANDO_APROVACAO; atualizarUltimaAtualizacao(dataHora);</span>
+<span class="fc" id="L147">    }</span>
+
+    public void finalizarPorOrcamentoRecusado(LocalDateTime dataHora) {
+<span class="fc" id="L150">        validarTransicao(StatusOrdemServico.AGUARDANDO_APROVACAO, StatusOrdemServico.FINALIZADA);</span>
+<span class="fc" id="L151">        status = StatusOrdemServico.FINALIZADA; finalizadaEm = validarDataHora(dataHora); atualizarUltimaAtualizacao(dataHora);</span>
+<span class="fc" id="L152">    }</span>
+
+    public void iniciarExecucao(LocalDateTime dataHora) {
+<span class="fc" id="L155">        validarTransicao(StatusOrdemServico.AGUARDANDO_APROVACAO, StatusOrdemServico.EM_EXECUCAO);</span>
+<span class="pc bpc" id="L156" title="1 of 2 branches missed.">        if (execucaoIniciadaEm == null) execucaoIniciadaEm = validarDataHora(dataHora);</span>
+<span class="fc" id="L157">        atualizarUltimaAtualizacao(dataHora); status = StatusOrdemServico.EM_EXECUCAO;</span>
+<span class="fc" id="L158">    }</span>
+
+    public void finalizarSeTodosServicosFinalizados(LocalDateTime dataHora) {
+<span class="pc bpc" id="L161" title="2 of 4 branches missed.">        if (status == StatusOrdemServico.FINALIZADA || status == StatusOrdemServico.ENTREGUE) return;</span>
+<span class="fc bfc" id="L162" title="All 2 branches covered.">        if (servicosSolicitados.isEmpty()) return;</span>
+<span class="fc bfc" id="L163" title="All 2 branches covered.">        boolean todosFinalizados = servicosSolicitados.stream().allMatch(servico -&gt; servico.getStatus() == StatusServicoOs.FINALIZADO</span>
+<span class="fc bfc" id="L164" title="All 2 branches covered.">                || servico.getStatus() == StatusServicoOs.CANCELADO);</span>
+<span class="fc bfc" id="L165" title="All 2 branches covered.">        if (todosFinalizados) { status = StatusOrdemServico.FINALIZADA; finalizadaEm = validarDataHora(dataHora); atualizarUltimaAtualizacao(dataHora); }</span>
+<span class="fc" id="L166">    }</span>
+
+    public void entregar(LocalDateTime dataHora) {
+<span class="fc" id="L169">        validarTransicao(StatusOrdemServico.FINALIZADA, StatusOrdemServico.ENTREGUE);</span>
+<span class="fc" id="L170">        status = StatusOrdemServico.ENTREGUE; entregueEm = validarDataHora(dataHora); atualizarUltimaAtualizacao(dataHora);</span>
+<span class="fc" id="L171">    }</span>
+
+    private void validarTransicao(StatusOrdemServico esperado, StatusOrdemServico destino) {
+<span class="fc bfc" id="L174" title="All 2 branches covered.">        if (status != esperado) throw new IllegalStateException(&quot;Transicao invalida: OS esta &quot; + status</span>
+                + &quot; e nao pode ir para &quot; + destino + &quot;. Status esperado: &quot; + esperado);
+<span class="fc" id="L176">    }</span>
+
+    private static void validarVeiculo(Veiculo veiculo) {
+<span class="fc bfc" id="L179" title="All 2 branches covered.">        if (veiculo == null) throw new IllegalArgumentException(&quot;Veiculo e obrigatorio.&quot;);</span>
+<span class="fc" id="L180">    }</span>
+
+    private static void validarDadosDeCriacao(String numeroOs, LocalDateTime dataHora) {
+<span class="pc bpc" id="L183" title="1 of 4 branches missed.">        if (numeroOs == null || numeroOs.isBlank()) throw new IllegalArgumentException(&quot;Numero da OS e obrigatorio.&quot;);</span>
+<span class="fc" id="L184">        validarDataHora(dataHora);</span>
+<span class="fc" id="L185">    }</span>
+
+    private static LocalDateTime validarDataHora(LocalDateTime dataHora) {
+<span class="fc bfc" id="L188" title="All 2 branches covered.">        if (dataHora == null) throw new IllegalArgumentException(&quot;Data e hora sao obrigatorias.&quot;);</span>
+<span class="fc" id="L189">        return dataHora;</span>
+    }
+
+<span class="fc" id="L192">    public List&lt;ServicoSolicitado&gt; getServicosSolicitados() { return Collections.unmodifiableList(servicosSolicitados); }</span>
+<span class="fc" id="L193">    public Long getClienteId() { return cliente.getId(); }</span>
+<span class="pc bpc" id="L194" title="1 of 2 branches missed.">    public Long getVeiculoId() { return veiculo == null ? null : veiculo.id(); }</span>
+<span class="fc bfc" id="L195" title="All 2 branches covered.">    public String getVeiculoPlaca() { return veiculo == null ? null : veiculo.placa(); }</span>
+
+    public void configurarAcompanhamentoPublico(String tokenHash, LocalDateTime criadoEm, LocalDateTime expiraEm) {
+<span class="fc bfc" id="L198" title="All 4 branches covered.">        if (tokenHash == null || tokenHash.isBlank()) throw new IllegalArgumentException(&quot;Hash do token de acompanhamento é obrigatório&quot;);</span>
+<span class="fc bfc" id="L199" title="All 2 branches covered.">        if (criadoEm == null) throw new IllegalArgumentException(&quot;Data de criação do token é obrigatória&quot;);</span>
+<span class="fc bfc" id="L200" title="All 4 branches covered.">        if (expiraEm != null &amp;&amp; !expiraEm.isAfter(criadoEm)) throw new IllegalArgumentException(&quot;Expiração deve ser posterior à criação do token&quot;);</span>
+<span class="fc" id="L201">        acompanhamentoTokenHash = tokenHash; acompanhamentoTokenCriadoEm = criadoEm; acompanhamentoTokenExpiraEm = expiraEm; acompanhamentoTokenRevogadoEm = null;</span>
+<span class="fc" id="L202">    }</span>
+
+    public boolean acompanhamentoPublicoDisponivel(LocalDateTime agora) {
+<span class="fc bfc" id="L205" title="All 4 branches covered.">        if (acompanhamentoTokenHash == null || acompanhamentoTokenRevogadoEm != null) return false;</span>
+<span class="fc bfc" id="L206" title="All 4 branches covered.">        return acompanhamentoTokenExpiraEm == null || acompanhamentoTokenExpiraEm.isAfter(agora);</span>
+    }
+
+<span class="fc" id="L209">    public Long getId() { return id; }</span>
+<span class="fc" id="L210">    public void setId(Long value) { id = value; }</span>
+<span class="fc" id="L211">    public String getNumeroOs() { return numeroOs; }</span>
+<span class="fc" id="L212">    public void setNumeroOs(String value) { numeroOs = value; }</span>
+<span class="fc" id="L213">    public ClienteOs getCliente() { return cliente; }</span>
+<span class="fc" id="L214">    public void setCliente(ClienteOs value) { cliente = value; }</span>
+<span class="fc" id="L215">    public Veiculo getVeiculo() { return veiculo; }</span>
+<span class="fc" id="L216">    public void setVeiculo(Veiculo value) { veiculo = value; }</span>
+<span class="fc" id="L217">    public StatusOrdemServico getStatus() { return status; }</span>
+<span class="fc" id="L218">    public void setStatus(StatusOrdemServico value) { status = value; }</span>
+<span class="fc" id="L219">    public LocalDateTime getDataAbertura() { return dataAbertura; }</span>
+<span class="fc" id="L220">    public void setDataAbertura(LocalDateTime value) { dataAbertura = value; }</span>
+<span class="fc" id="L221">    public Diagnostico getDiagnostico() { return diagnostico; }</span>
+<span class="fc" id="L222">    public void setDiagnostico(Diagnostico value) { diagnostico = value; }</span>
+<span class="fc" id="L223">    public void setServicosSolicitados(List&lt;ServicoSolicitado&gt; value) { servicosSolicitados = value; }</span>
+<span class="fc" id="L224">    public LocalDateTime getExecucaoIniciadaEm() { return execucaoIniciadaEm; }</span>
+<span class="nc" id="L225">    public void setExecucaoIniciadaEm(LocalDateTime value) { execucaoIniciadaEm = value; }</span>
+<span class="fc" id="L226">    public LocalDateTime getFinalizadaEm() { return finalizadaEm; }</span>
+<span class="fc" id="L227">    public void setFinalizadaEm(LocalDateTime value) { finalizadaEm = value; }</span>
+<span class="fc" id="L228">    public LocalDateTime getEntregueEm() { return entregueEm; }</span>
+<span class="fc" id="L229">    public void setEntregueEm(LocalDateTime value) { entregueEm = value; }</span>
+<span class="fc" id="L230">    public LocalDateTime getUltimaAtualizacao() { return ultimaAtualizacao; }</span>
+<span class="fc" id="L231">    public void setUltimaAtualizacao(LocalDateTime value) { ultimaAtualizacao = value; }</span>
+<span class="fc" id="L232">    public String getAcompanhamentoTokenHash() { return acompanhamentoTokenHash; }</span>
+<span class="nc" id="L233">    public void setAcompanhamentoTokenHash(String value) { acompanhamentoTokenHash = value; }</span>
+<span class="fc" id="L234">    public LocalDateTime getAcompanhamentoTokenCriadoEm() { return acompanhamentoTokenCriadoEm; }</span>
+<span class="nc" id="L235">    public void setAcompanhamentoTokenCriadoEm(LocalDateTime value) { acompanhamentoTokenCriadoEm = value; }</span>
+<span class="fc" id="L236">    public LocalDateTime getAcompanhamentoTokenExpiraEm() { return acompanhamentoTokenExpiraEm; }</span>
+<span class="nc" id="L237">    public void setAcompanhamentoTokenExpiraEm(LocalDateTime value) { acompanhamentoTokenExpiraEm = value; }</span>
+<span class="fc" id="L238">    public LocalDateTime getAcompanhamentoTokenRevogadoEm() { return acompanhamentoTokenRevogadoEm; }</span>
+<span class="fc" id="L239">    public void setAcompanhamentoTokenRevogadoEm(LocalDateTime value) { acompanhamentoTokenRevogadoEm = value; }</span>
+
+    @Override
+    public boolean equals(Object other) {
+<span class="fc bfc" id="L243" title="All 2 branches covered.">        if (this == other) return true;</span>
+<span class="fc bfc" id="L244" title="All 2 branches covered.">        if (!(other instanceof OrdemServico that)) return false;</span>
+<span class="fc bfc" id="L245" title="All 4 branches covered.">        return id != null &amp;&amp; Objects.equals(id, that.id);</span>
+    }
+
+    @Override
+    public int hashCode() {
+<span class="nc" id="L250">        return getClass().hashCode();</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.13.202504020838</span></div></body></html>

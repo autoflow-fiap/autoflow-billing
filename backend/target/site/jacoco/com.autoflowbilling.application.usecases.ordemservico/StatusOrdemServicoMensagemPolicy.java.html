@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="pt"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>StatusOrdemServicoMensagemPolicy.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">autoflow-billing</a> &gt; <a href="index.source.html" class="el_package">com.autoflowbilling.application.usecases.ordemservico</a> &gt; <span class="el_source">StatusOrdemServicoMensagemPolicy.java</span></div><h1>StatusOrdemServicoMensagemPolicy.java</h1><pre class="source lang-java linenums">package com.autoflowbilling.application.usecases.ordemservico;
+
+import com.autoflowbilling.domain.ordemservico.StatusOrdemServico;
+
+public final class StatusOrdemServicoMensagemPolicy {
+    private StatusOrdemServicoMensagemPolicy() {
+    }
+
+    public static String mensagem(StatusOrdemServico status) {
+<span class="fc bfc" id="L10" title="All 6 branches covered.">        return switch (status) {</span>
+<span class="fc" id="L11">            case RECEBIDA -&gt; &quot;Recebemos sua ordem de serviço. Em breve iniciaremos o diagnóstico.&quot;;</span>
+<span class="fc" id="L12">            case EM_DIAGNOSTICO -&gt; &quot;Seu veículo está em diagnóstico técnico.&quot;;</span>
+<span class="fc" id="L13">            case AGUARDANDO_APROVACAO -&gt; &quot;O orçamento está disponível e aguardando sua aprovação.&quot;;</span>
+<span class="fc" id="L14">            case EM_EXECUCAO -&gt; &quot;Os serviços aprovados estão em execução.&quot;;</span>
+<span class="fc" id="L15">            case FINALIZADA -&gt; &quot;Os serviços foram finalizados. Seu veículo está aguardando entrega.&quot;;</span>
+<span class="fc" id="L16">            case ENTREGUE -&gt; &quot;Seu veículo foi entregue. Obrigado por utilizar a AutoFlow.&quot;;</span>
+        };
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.13.202504020838</span></div></body></html>

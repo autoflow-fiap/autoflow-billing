@@ -1,0 +1,87 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="pt"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>ItemNecessario.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">autoflow-billing</a> &gt; <a href="index.source.html" class="el_package">com.autoflowbilling.domain.ordemservico</a> &gt; <span class="el_source">ItemNecessario.java</span></div><h1>ItemNecessario.java</h1><pre class="source lang-java linenums">package com.autoflowbilling.domain.ordemservico;
+
+import com.autoflowbilling.domain.pecainsumo.CategoriaPecaInsumo;
+
+import java.math.BigDecimal;
+
+<span class="fc" id="L7">public class ItemNecessario {</span>
+
+    private Long pecaInsumoId;
+    private String nome;
+    private CategoriaPecaInsumo tipo;
+    private BigDecimal valorUnitario;
+    private Integer quantidade;
+    private BigDecimal valorTotal;
+    private StatusItemNecessario status;
+    private MotivoPendenciaItem motivoPendencia;
+    private Integer quantidadeDisponivel;
+    private String mensagemStatus;
+
+    public static ItemNecessario criar(
+            Long id,
+            String nome,
+            CategoriaPecaInsumo tipo,
+            BigDecimal valor,
+            Integer quantidade,
+            StatusItemNecessario status) {
+<span class="fc" id="L27">        return criar(id, nome, tipo, valor, quantidade, status, new SituacaoEstoque(null, null));</span>
+    }
+
+    public static ItemNecessario criar(
+            Long id,
+            String nome,
+            CategoriaPecaInsumo tipo,
+            BigDecimal valor,
+            Integer quantidade,
+            StatusItemNecessario status,
+            SituacaoEstoque situacaoEstoque) {
+<span class="fc" id="L38">        ItemNecessario item = new ItemNecessario();</span>
+<span class="fc" id="L39">        item.setPecaInsumoId(id);</span>
+<span class="fc" id="L40">        item.setNome(nome);</span>
+<span class="fc" id="L41">        item.setTipo(tipo);</span>
+<span class="fc" id="L42">        item.setValorUnitario(valor);</span>
+<span class="fc" id="L43">        item.setQuantidade(quantidade);</span>
+<span class="fc" id="L44">        item.setValorTotal(valor.multiply(BigDecimal.valueOf(quantidade)));</span>
+<span class="fc" id="L45">        item.setStatus(status);</span>
+<span class="fc" id="L46">        item.setQuantidadeDisponivel(situacaoEstoque.quantidadeDisponivel());</span>
+<span class="fc" id="L47">        item.setMotivoPendencia(situacaoEstoque.motivoPendencia());</span>
+<span class="fc" id="L48">        item.setMensagemStatus(criarMensagemStatus(</span>
+<span class="fc" id="L49">                status, quantidade, situacaoEstoque.quantidadeDisponivel(), situacaoEstoque.motivoPendencia()));</span>
+<span class="fc" id="L50">        return item;</span>
+    }
+
+    private static String criarMensagemStatus(
+            StatusItemNecessario status,
+            Integer quantidadeSolicitada,
+            Integer quantidadeDisponivel,
+            MotivoPendenciaItem motivoPendencia) {
+<span class="fc bfc" id="L58" title="All 2 branches covered.">        if (StatusItemNecessario.PENDENTE.equals(status)</span>
+<span class="pc bpc" id="L59" title="1 of 2 branches missed.">                &amp;&amp; MotivoPendenciaItem.ESTOQUE_INSUFICIENTE.equals(motivoPendencia)) {</span>
+<span class="fc" id="L60">            return &quot;Estoque insuficiente. Solicitado: &quot; + quantidadeSolicitada</span>
+                    + &quot;, disponivel: &quot; + quantidadeDisponivel + &quot;.&quot;;
+        }
+<span class="fc" id="L63">        return null;</span>
+    }
+
+<span class="fc" id="L66">    public Long getPecaInsumoId() { return pecaInsumoId; }</span>
+<span class="fc" id="L67">    public void setPecaInsumoId(Long value) { this.pecaInsumoId = value; }</span>
+<span class="fc" id="L68">    public String getNome() { return nome; }</span>
+<span class="fc" id="L69">    public void setNome(String value) { this.nome = value; }</span>
+<span class="fc" id="L70">    public CategoriaPecaInsumo getTipo() { return tipo; }</span>
+<span class="fc" id="L71">    public void setTipo(CategoriaPecaInsumo value) { this.tipo = value; }</span>
+<span class="fc" id="L72">    public BigDecimal getValorUnitario() { return valorUnitario; }</span>
+<span class="fc" id="L73">    public void setValorUnitario(BigDecimal value) { this.valorUnitario = value; }</span>
+<span class="fc" id="L74">    public Integer getQuantidade() { return quantidade; }</span>
+<span class="fc" id="L75">    public void setQuantidade(Integer value) { this.quantidade = value; }</span>
+<span class="fc" id="L76">    public BigDecimal getValorTotal() { return valorTotal; }</span>
+<span class="fc" id="L77">    public void setValorTotal(BigDecimal value) { this.valorTotal = value; }</span>
+<span class="fc" id="L78">    public StatusItemNecessario getStatus() { return status; }</span>
+<span class="fc" id="L79">    public void setStatus(StatusItemNecessario value) { this.status = value; }</span>
+<span class="fc" id="L80">    public MotivoPendenciaItem getMotivoPendencia() { return motivoPendencia; }</span>
+<span class="fc" id="L81">    public void setMotivoPendencia(MotivoPendenciaItem value) { this.motivoPendencia = value; }</span>
+<span class="fc" id="L82">    public Integer getQuantidadeDisponivel() { return quantidadeDisponivel; }</span>
+<span class="fc" id="L83">    public void setQuantidadeDisponivel(Integer value) { this.quantidadeDisponivel = value; }</span>
+<span class="fc" id="L84">    public String getMensagemStatus() { return mensagemStatus; }</span>
+<span class="fc" id="L85">    public void setMensagemStatus(String value) { this.mensagemStatus = value; }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.13.202504020838</span></div></body></html>

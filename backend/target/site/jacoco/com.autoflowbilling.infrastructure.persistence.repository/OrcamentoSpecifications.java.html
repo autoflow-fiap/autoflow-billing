@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="pt"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>OrcamentoSpecifications.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">autoflow-billing</a> &gt; <a href="index.source.html" class="el_package">com.autoflowbilling.infrastructure.persistence.repository</a> &gt; <span class="el_source">OrcamentoSpecifications.java</span></div><h1>OrcamentoSpecifications.java</h1><pre class="source lang-java linenums">package com.autoflowbilling.infrastructure.persistence.repository;
+
+import com.autoflowbilling.application.input.orcamento.OrcamentoFiltro;
+import com.autoflowbilling.infrastructure.persistence.entity.orcamento.OrcamentoPersistenceEntity;
+import org.springframework.data.jpa.domain.Specification;
+
+public final class OrcamentoSpecifications {
+    private OrcamentoSpecifications() {
+    }
+
+
+    public static Specification&lt;OrcamentoPersistenceEntity&gt; comFiltros(OrcamentoFiltro filtro) {
+<span class="fc" id="L13">        return Specification.allOf(</span>
+<span class="fc" id="L14">                status(filtro.status()),</span>
+<span class="fc" id="L15">                numeroOs(filtro.numeroOs()),</span>
+<span class="fc" id="L16">                placa(filtro.placa()),</span>
+<span class="fc" id="L17">                clienteEmail(filtro.clienteEmail()),</span>
+<span class="fc" id="L18">                clienteDocumento(filtro.clienteDocumento()),</span>
+<span class="fc" id="L19">                tipo(filtro.tipo())</span>
+        );
+    }
+
+    private static Specification&lt;OrcamentoPersistenceEntity&gt; status(Object status) {
+<span class="fc" id="L24">        return (root, query, cb) -&gt;</span>
+<span class="fc bfc" id="L25" title="All 2 branches covered.">                status == null ? null : cb.equal(root.get(&quot;status&quot;), status);</span>
+    }
+
+    private static Specification&lt;OrcamentoPersistenceEntity&gt; numeroOs(String numeroOs) {
+<span class="fc" id="L29">        return (root, query, cb) -&gt;</span>
+<span class="fc bfc" id="L30" title="All 2 branches covered.">                isBlank(numeroOs) ? null : cb.equal(cb.lower(root.get(&quot;numeroOs&quot;)), numeroOs.toLowerCase());</span>
+    }
+
+    private static Specification&lt;OrcamentoPersistenceEntity&gt; placa(String placa) {
+<span class="fc" id="L34">        return (root, query, cb) -&gt;</span>
+<span class="fc bfc" id="L35" title="All 2 branches covered.">                isBlank(placa) ? null : cb.equal(cb.lower(root.get(&quot;veiculo&quot;).get(&quot;placa&quot;)), placa.toLowerCase());</span>
+    }
+
+    private static Specification&lt;OrcamentoPersistenceEntity&gt; clienteEmail(String email) {
+<span class="fc" id="L39">        return (root, query, cb) -&gt;</span>
+<span class="fc bfc" id="L40" title="All 2 branches covered.">                isBlank(email) ? null : cb.equal(cb.lower(root.get(&quot;cliente&quot;).get(&quot;email&quot;)), email.toLowerCase());</span>
+    }
+
+    private static Specification&lt;OrcamentoPersistenceEntity&gt; clienteDocumento(String documento) {
+<span class="fc" id="L44">        return (root, query, cb) -&gt;</span>
+<span class="fc bfc" id="L45" title="All 2 branches covered.">                isBlank(documento) ? null : cb.equal(root.get(&quot;cliente&quot;).get(&quot;cpfCnpj&quot;), documento);</span>
+    }
+
+    private static Specification&lt;OrcamentoPersistenceEntity&gt; tipo(Object tipo) {
+<span class="fc" id="L49">        return (root, query, cb) -&gt;</span>
+<span class="fc bfc" id="L50" title="All 2 branches covered.">                tipo == null ? null : cb.equal(root.get(&quot;tipo&quot;), tipo);</span>
+    }
+
+    private static boolean isBlank(String value) {
+<span class="fc bfc" id="L54" title="All 4 branches covered.">        return value == null || value.isBlank();</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.13.202504020838</span></div></body></html>

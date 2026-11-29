@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="pt"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>AcessarOrcamentoAcompanhamentoUseCaseImpl.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">autoflow-billing</a> &gt; <a href="index.source.html" class="el_package">com.autoflowbilling.application.usecases.ordemservico.acompanhamento</a> &gt; <span class="el_source">AcessarOrcamentoAcompanhamentoUseCaseImpl.java</span></div><h1>AcessarOrcamentoAcompanhamentoUseCaseImpl.java</h1><pre class="source lang-java linenums">package com.autoflowbilling.application.usecases.ordemservico.acompanhamento;
+
+import com.autoflowbilling.application.exception.AcompanhamentoPublicoNaoEncontradoException;
+import com.autoflowbilling.application.exception.TokenAcompanhamentoObrigatorioException;
+import com.autoflowbilling.application.gateway.AcompanhamentoPublicoGateway;
+import com.autoflowbilling.application.gateway.TokenAcompanhamentoGateway;
+import com.autoflowbilling.application.port.in.orcamento.ConsultarOrcamentoDaOsUseCase;
+import com.autoflowbilling.application.port.in.orcamento.DecidirOrcamentoUseCase;
+import com.autoflowbilling.application.port.in.ordemservico.acompanhamento.AcessarOrcamentoAcompanhamentoUseCase;
+import com.autoflowbilling.domain.orcamento.Orcamento;
+import lombok.RequiredArgsConstructor;
+
+import java.time.Clock;
+import java.time.LocalDateTime;
+
+
+@RequiredArgsConstructor
+public class AcessarOrcamentoAcompanhamentoUseCaseImpl implements AcessarOrcamentoAcompanhamentoUseCase {
+
+    private final AcompanhamentoPublicoGateway acompanhamentoGateway;
+    private final TokenAcompanhamentoGateway tokenGateway;
+    private final ConsultarOrcamentoDaOsUseCase consultarOrcamentoDaOsUseCase;
+    private final DecidirOrcamentoUseCase decidirOrcamentoUseCase;
+    private final Clock clock;
+
+    @Override
+    public Orcamento consultar(Long orcamentoId, String token) {
+<span class="fc" id="L28">        return consultarOrcamentoDaOsUseCase.execute(orcamentoId, validarEObterNumeroOs(token));</span>
+    }
+
+    @Override
+    public Orcamento aprovar(Long orcamentoId, String token) {
+<span class="fc" id="L33">        return decidirOrcamentoUseCase.aprovarDaOrdem(orcamentoId, validarEObterNumeroOs(token));</span>
+    }
+
+    private String validarEObterNumeroOs(String token) {
+<span class="fc bfc" id="L37" title="All 4 branches covered.">        if (token == null || token.isBlank()) {</span>
+<span class="fc" id="L38">            throw new TokenAcompanhamentoObrigatorioException();</span>
+        }
+
+<span class="fc" id="L41">        var acompanhamento = acompanhamentoGateway</span>
+<span class="fc" id="L42">                .buscarPorTokenHash(tokenGateway.calcularHash(token))</span>
+<span class="fc" id="L43">                .orElseThrow(AcompanhamentoPublicoNaoEncontradoException::new);</span>
+
+<span class="fc bfc" id="L45" title="All 2 branches covered.">        if (!acompanhamento.acesso().estaDisponivelEm(LocalDateTime.now(clock))) {</span>
+<span class="fc" id="L46">            throw new AcompanhamentoPublicoNaoEncontradoException();</span>
+        }
+
+<span class="fc" id="L49">        return acompanhamento.numeroOs();</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.13.202504020838</span></div></body></html>

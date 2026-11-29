@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="pt"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>AprovarOrcamentoUseCaseImpl.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">autoflow-billing</a> &gt; <a href="index.source.html" class="el_package">com.autoflowbilling.application.usecases.orcamento</a> &gt; <span class="el_source">AprovarOrcamentoUseCaseImpl.java</span></div><h1>AprovarOrcamentoUseCaseImpl.java</h1><pre class="source lang-java linenums">package com.autoflowbilling.application.usecases.orcamento;
+
+import com.autoflowbilling.application.exception.ApplicationException;
+import com.autoflowbilling.application.gateway.OrcamentoGateway;
+import com.autoflowbilling.application.gateway.OrdemServicoGateway;
+import com.autoflowbilling.application.port.in.orcamento.AprovarOrcamentoUseCase;
+import com.autoflowbilling.application.port.in.ordemservico.reparoadicional.AprovarReparoAdicionalPorOrcamentoUseCase;
+import com.autoflowbilling.application.transaction.TransactionalUseCase;
+import com.autoflowbilling.application.usecases.ordemservico.RegistrarHistoricoStatusOsService;
+import com.autoflowbilling.domain.orcamento.Orcamento;
+import com.autoflowbilling.domain.orcamento.StatusOrcamento;
+import com.autoflowbilling.domain.ordemservico.OrdemServico;
+import lombok.RequiredArgsConstructor;
+
+import java.time.Clock;
+import java.time.LocalDateTime;
+
+
+@RequiredArgsConstructor
+public class AprovarOrcamentoUseCaseImpl implements AprovarOrcamentoUseCase {
+
+    private final AprovarReparoAdicionalPorOrcamentoUseCase aprovarReparoAdicionalPorOrcamentoUseCase;
+    private final OrdemServicoGateway ordemServicoGateway;
+    private final OrcamentoGateway orcamentoGateway;
+    private final RegistrarHistoricoStatusOsService registrarHistoricoStatusOs;
+    private final Clock clock;
+
+    @TransactionalUseCase
+    @Override
+    public Orcamento execute(Orcamento orcamento, String assinaturaNome
+    ) {
+<span class="fc bfc" id="L32" title="All 2 branches covered.">        if (orcamento.getStatus() == StatusOrcamento.APROVADO) {</span>
+<span class="fc" id="L33">            return orcamento;</span>
+        }
+<span class="fc bfc" id="L35" title="All 2 branches covered.">        if (orcamento.getStatus() == StatusOrcamento.REPROVADO) {</span>
+<span class="fc" id="L36">            throw ApplicationException.badRequest(</span>
+                    &quot;Orçamento já recusado, não é possível aprovar&quot;);
+        }
+<span class="fc bfc" id="L39" title="All 2 branches covered.">        if (orcamento.getStatus() != StatusOrcamento.DISPONIVEL) {</span>
+<span class="fc" id="L40">            throw ApplicationException.badRequest(&quot;Orçamento nao esta disponível&quot;);</span>
+        }
+
+<span class="fc" id="L43">        orcamento.aprovar(assinaturaNome, LocalDateTime.now(clock));</span>
+
+<span class="fc" id="L45">        Orcamento orcamentoSalvo = orcamentoGateway.save(orcamento);</span>
+
+<span class="fc bfc" id="L47" title="All 2 branches covered.">        if (aprovarReparoAdicionalPorOrcamentoUseCase.executeSeExistir(orcamento.getId())) {</span>
+<span class="fc" id="L48">            return orcamentoSalvo;</span>
+        }
+
+<span class="fc" id="L51">        OrdemServico ordemServico = ordemServicoGateway.findById(orcamento.getOrdemServicoId())</span>
+<span class="pc" id="L52">                .orElseThrow(() -&gt; ApplicationException.notFound(&quot;OS nao encontrada&quot;));</span>
+<span class="fc" id="L53">        ordemServico.iniciarExecucao(LocalDateTime.now(clock));</span>
+<span class="fc" id="L54">        ordemServicoGateway.save(ordemServico);</span>
+<span class="fc" id="L55">        registrarHistoricoStatusOs.registrar(ordemServico);</span>
+
+<span class="fc" id="L57">        return orcamentoSalvo;</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.13.202504020838</span></div></body></html>

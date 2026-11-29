@@ -1,0 +1,55 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: autoflow-billing
+  labels:
+    app: autoflow-billing
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: autoflow-billing
+  template:
+    metadata:
+      labels:
+        app: autoflow-billing
+    spec:
+      containers:
+        - name: autoflow-billing-container
+          image: autoflow-billing:latest
+          imagePullPolicy: Never 
+          resources:
+            requests:
+              cpu: "250m"   
+              memory: "512Mi"
+            limits:
+              cpu: "500m"
+              memory: "1Gi"
+          ports:
+            - containerPort: 8081
+          envFrom:
+            - configMapRef:
+                name: autoflow-billing-config
+            - secretRef:
+                name: autoflow-billing-secrets
+          startupProbe:
+            httpGet:
+              path: /actuator/health/liveness
+              port: 8081
+            failureThreshold: 20
+            periodSeconds: 20
+          readinessProbe:
+            httpGet:
+              path: /actuator/health/readiness
+              port: 8081
+            failureThreshold: 3
+            timeoutSeconds: 5 
+            periodSeconds: 20
+          livenessProbe:
+            httpGet:
+              path: /actuator/health/liveness
+              port: 8081
+            timeoutSeconds: 5
+            periodSeconds: 30
+          
+        

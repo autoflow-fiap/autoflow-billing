@@ -1,0 +1,82 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="pt"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>ReparoAdicional.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">autoflow-billing</a> &gt; <a href="index.source.html" class="el_package">com.autoflowbilling.domain.ordemservico.reparoadicional</a> &gt; <span class="el_source">ReparoAdicional.java</span></div><h1>ReparoAdicional.java</h1><pre class="source lang-java linenums">package com.autoflowbilling.domain.ordemservico.reparoadicional;
+
+import com.autoflowbilling.domain.ordemservico.ServicoSolicitado;
+
+import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.List;
+
+<span class="fc" id="L9">public class ReparoAdicional {</span>
+
+    private Long id;
+    private Long ordemServicoId;
+    private String numeroOs;
+    private Long mecanicoId;
+    private Long orcamentoId;
+<span class="fc" id="L16">    private StatusReparoAdicional status = StatusReparoAdicional.PENDENTE_APROVACAO;</span>
+    private LocalDateTime criadoEm;
+    private LocalDateTime aprovadoEm;
+    private LocalDateTime recusadoEm;
+    private String motivoRecusa;
+<span class="fc" id="L21">    private List&lt;ServicoSolicitado&gt; servicos = new ArrayList&lt;&gt;();</span>
+
+    public static ReparoAdicional criar(String numeroOs, Long mecanicoId, List&lt;ServicoSolicitado&gt; servicos) {
+<span class="fc" id="L24">        return criar(numeroOs, mecanicoId, servicos, LocalDateTime.MIN);</span>
+    }
+
+    public static ReparoAdicional criar(String numeroOs, Long mecanicoId, List&lt;ServicoSolicitado&gt; servicos,
+                                        LocalDateTime criadoEm) {
+<span class="fc" id="L29">        ReparoAdicional reparo = new ReparoAdicional();</span>
+<span class="fc" id="L30">        reparo.numeroOs = numeroOs;</span>
+<span class="fc" id="L31">        reparo.mecanicoId = mecanicoId;</span>
+<span class="pc bpc" id="L32" title="1 of 2 branches missed.">        if (criadoEm == null) throw new IllegalArgumentException(&quot;Data de criação é obrigatória.&quot;);</span>
+<span class="fc" id="L33">        reparo.criadoEm = criadoEm;</span>
+<span class="fc" id="L34">        reparo.status = StatusReparoAdicional.PENDENTE_APROVACAO;</span>
+<span class="fc" id="L35">        reparo.servicos.addAll(servicos);</span>
+<span class="fc" id="L36">        return reparo;</span>
+    }
+
+    public void aprovar() {
+<span class="fc" id="L40">        aprovar(LocalDateTime.MIN);</span>
+<span class="fc" id="L41">    }</span>
+
+    public void aprovar(LocalDateTime aprovadoEm) {
+<span class="fc bfc" id="L44" title="All 2 branches covered.">        if (!StatusReparoAdicional.PENDENTE_APROVACAO.equals(status)) throw new IllegalStateException(&quot;Reparo adicional não está pendente de aprovação.&quot;);</span>
+<span class="pc bpc" id="L45" title="1 of 2 branches missed.">        if (aprovadoEm == null) throw new IllegalArgumentException(&quot;Data de aprovação é obrigatória.&quot;);</span>
+<span class="fc" id="L46">        status = StatusReparoAdicional.APROVADO; this.aprovadoEm = aprovadoEm;</span>
+<span class="fc" id="L47">    }</span>
+
+    public void recusar(String motivo) {
+<span class="fc" id="L50">        recusar(motivo, LocalDateTime.MIN);</span>
+<span class="fc" id="L51">    }</span>
+
+    public void recusar(String motivo, LocalDateTime recusadoEm) {
+<span class="fc bfc" id="L54" title="All 2 branches covered.">        if (!StatusReparoAdicional.PENDENTE_APROVACAO.equals(status)) throw new IllegalStateException(&quot;Reparo adicional não está pendente de aprovação.&quot;);</span>
+<span class="pc bpc" id="L55" title="1 of 2 branches missed.">        if (recusadoEm == null) throw new IllegalArgumentException(&quot;Data de recusa é obrigatória.&quot;);</span>
+<span class="fc" id="L56">        status = StatusReparoAdicional.RECUSADO; this.recusadoEm = recusadoEm; motivoRecusa = motivo;</span>
+<span class="fc" id="L57">    }</span>
+
+<span class="fc" id="L59">    public Long getId() { return id; }</span>
+<span class="fc" id="L60">    public void setId(Long value) { id = value; }</span>
+<span class="fc" id="L61">    public Long getOrdemServicoId() { return ordemServicoId; }</span>
+<span class="fc" id="L62">    public void setOrdemServicoId(Long value) { ordemServicoId = value; }</span>
+<span class="fc" id="L63">    public String getNumeroOs() { return numeroOs; }</span>
+<span class="nc" id="L64">    public void setNumeroOs(String value) { numeroOs = value; }</span>
+<span class="fc" id="L65">    public Long getMecanicoId() { return mecanicoId; }</span>
+<span class="nc" id="L66">    public void setMecanicoId(Long value) { mecanicoId = value; }</span>
+<span class="fc" id="L67">    public Long getOrcamentoId() { return orcamentoId; }</span>
+<span class="fc" id="L68">    public void setOrcamentoId(Long value) { orcamentoId = value; }</span>
+<span class="fc" id="L69">    public StatusReparoAdicional getStatus() { return status; }</span>
+<span class="nc" id="L70">    public void setStatus(StatusReparoAdicional value) { status = value; }</span>
+<span class="fc" id="L71">    public LocalDateTime getCriadoEm() { return criadoEm; }</span>
+<span class="nc" id="L72">    public void setCriadoEm(LocalDateTime value) { criadoEm = value; }</span>
+<span class="fc" id="L73">    public LocalDateTime getAprovadoEm() { return aprovadoEm; }</span>
+<span class="nc" id="L74">    public void setAprovadoEm(LocalDateTime value) { aprovadoEm = value; }</span>
+<span class="fc" id="L75">    public LocalDateTime getRecusadoEm() { return recusadoEm; }</span>
+<span class="nc" id="L76">    public void setRecusadoEm(LocalDateTime value) { recusadoEm = value; }</span>
+<span class="fc" id="L77">    public String getMotivoRecusa() { return motivoRecusa; }</span>
+<span class="nc" id="L78">    public void setMotivoRecusa(String value) { motivoRecusa = value; }</span>
+<span class="fc" id="L79">    public List&lt;ServicoSolicitado&gt; getServicos() { return servicos; }</span>
+<span class="nc" id="L80">    public void setServicos(List&lt;ServicoSolicitado&gt; value) { servicos = value; }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.13.202504020838</span></div></body></html>

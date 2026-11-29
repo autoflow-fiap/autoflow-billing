@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="pt"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>UsuarioAdminController.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">autoflow-billing</a> &gt; <a href="index.source.html" class="el_package">com.autoflowbilling.presentation.usuario</a> &gt; <span class="el_source">UsuarioAdminController.java</span></div><h1>UsuarioAdminController.java</h1><pre class="source lang-java linenums">package com.autoflowbilling.presentation.usuario;
+
+import com.autoflowbilling.application.input.usuario.RegistroInput;
+import com.autoflowbilling.application.output.usuario.UsuarioOutput;
+import com.autoflowbilling.application.port.in.usuario.CadastrarStaffUseCase;
+import com.autoflowbilling.application.port.in.usuario.ListarUsuariosUseCase;
+import com.autoflowbilling.presentation.usuario.request.RegistroRequest;
+import com.autoflowbilling.presentation.usuario.response.UsuarioResponse;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.security.SecurityRequirement;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.validation.Valid;
+import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
+
+@RestController
+@RequestMapping(&quot;/usuarios&quot;)
+@RequiredArgsConstructor
+@Tag(name = &quot;usuários&quot;, description = &quot;Endpoints para gerenciamento de usuários do sistema&quot;)
+@SecurityRequirement(name = &quot;bearerAuth&quot;)
+public class UsuarioAdminController {
+
+    private final ListarUsuariosUseCase listarUsuariosUseCase;
+    private final CadastrarStaffUseCase cadastrarComoStaff;
+    private final UsuarioControllerMapper usuarioMapper;
+
+    @Operation(summary = &quot;Listar todos os usuários&quot;, description = &quot;Retorna a lista de todos os usuários cadastrados no sistema&quot;)
+    @ApiResponse(responseCode = &quot;200&quot;, description = &quot;Usuários retornados com sucesso&quot;)
+    @ApiResponse(responseCode = &quot;401&quot;, description = &quot;Usuário não autenticado&quot;)
+    @ApiResponse(responseCode = &quot;403&quot;, description = &quot;Usuário sem permissão para executar a operação&quot;)
+    @GetMapping
+    @PreAuthorize(&quot;hasAnyRole('ADMIN','ATENDENTE')&quot;)
+    public ResponseEntity&lt;List&lt;UsuarioResponse&gt;&gt; listar() {
+
+<span class="fc" id="L41">        List&lt;UsuarioOutput&gt; todosUsuarios = listarUsuariosUseCase.execute();</span>
+
+<span class="fc" id="L43">        return ResponseEntity.ok(usuarioMapper.toResponse(todosUsuarios));</span>
+    }
+
+    @Operation(summary = &quot;Cadastrar usuário pelo staff&quot;, description = &quot;Cria um novo usuário respeitando as restrições de role do criador. ATENDENTE só pode criar ATENDENTE ou CLIENTE.&quot;)
+    @ApiResponse(responseCode = &quot;201&quot;, description = &quot;Usuário cadastrado com sucesso&quot;)
+    @ApiResponse(responseCode = &quot;403&quot;, description = &quot;Atendente não pode criar ADMIN ou MECANICO&quot;)
+    @ApiResponse(responseCode = &quot;409&quot;, description = &quot;Email ou CPF/CNPJ já cadastrado&quot;)
+    @ApiResponse(responseCode = &quot;401&quot;, description = &quot;Usuário não autenticado&quot;)
+    @PostMapping
+    @PreAuthorize(&quot;hasAnyRole('ADMIN','ATENDENTE')&quot;)
+    public ResponseEntity&lt;UsuarioResponse&gt; cadastrarComoStaff(
+            @Valid @RequestBody RegistroRequest request) {
+<span class="fc" id="L55">        RegistroInput input = usuarioMapper.toInput(request);</span>
+<span class="fc" id="L56">        UsuarioOutput execute = cadastrarComoStaff.execute(input);</span>
+<span class="fc" id="L57">        return ResponseEntity.status(HttpStatus.CREATED)</span>
+<span class="fc" id="L58">                .body(usuarioMapper.toResponse(execute));</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.13.202504020838</span></div></body></html>

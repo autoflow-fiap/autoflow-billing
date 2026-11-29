@@ -1,0 +1,94 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="pt"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>OrdemServicoDiagnosticoController.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">autoflow-billing</a> &gt; <a href="index.source.html" class="el_package">com.autoflowbilling.presentation.ordemservico</a> &gt; <span class="el_source">OrdemServicoDiagnosticoController.java</span></div><h1>OrdemServicoDiagnosticoController.java</h1><pre class="source lang-java linenums">package com.autoflowbilling.presentation.ordemservico;
+
+import com.autoflowbilling.application.port.in.ordemservico.FinalizarDiagnosticoUseCase;
+import com.autoflowbilling.application.port.in.ordemservico.IniciarDiagnosticoUseCase;
+import com.autoflowbilling.application.port.in.ordemservico.RegistrarItensNecessariosUseCase;
+import com.autoflowbilling.application.port.in.ordemservico.RegistrarLaudoUseCase;
+import com.autoflowbilling.presentation.ordemservico.request.ItensNecessariosRequest;
+import com.autoflowbilling.presentation.ordemservico.request.RegistrarLaudoRequest;
+import com.autoflowbilling.presentation.ordemservico.response.FinalizarDiagnosticoResponse;
+import com.autoflowbilling.presentation.ordemservico.response.OrdemServicoResponse;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.security.SecurityRequirement;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.validation.Valid;
+import org.springframework.http.HttpStatus;
+import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.security.core.userdetails.UserDetails;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
+
+@RestController
+@RequestMapping(&quot;/ordens-servico&quot;)
+@Tag(name = &quot;diagnóstico&quot;, description = &quot;Endpoints para diagnóstico das ordens de serviço&quot;)
+@SecurityRequirement(name = &quot;bearerAuth&quot;)
+public class OrdemServicoDiagnosticoController {
+
+    private final IniciarDiagnosticoUseCase iniciarDiagnostico;
+    private final RegistrarItensNecessariosUseCase registrarItens;
+    private final RegistrarLaudoUseCase registrarLaudo;
+    private final FinalizarDiagnosticoUseCase finalizarDiagnostico;
+    private final ItensNecessariosControllerMapper itensMapper;
+
+    public OrdemServicoDiagnosticoController(
+            IniciarDiagnosticoUseCase iniciarDiagnostico,
+            RegistrarItensNecessariosUseCase registrarItens,
+            RegistrarLaudoUseCase registrarLaudo,
+            FinalizarDiagnosticoUseCase finalizarDiagnostico,
+<span class="fc" id="L40">            ItensNecessariosControllerMapper itensMapper) {</span>
+<span class="fc" id="L41">        this.iniciarDiagnostico = iniciarDiagnostico;</span>
+<span class="fc" id="L42">        this.registrarItens = registrarItens;</span>
+<span class="fc" id="L43">        this.registrarLaudo = registrarLaudo;</span>
+<span class="fc" id="L44">        this.finalizarDiagnostico = finalizarDiagnostico;</span>
+<span class="fc" id="L45">        this.itensMapper = itensMapper;</span>
+<span class="fc" id="L46">    }</span>
+
+    @Operation(summary = &quot;Iniciar diagnóstico&quot;,
+            description = &quot;Inicia o diagnóstico da ordem de serviço&quot;)
+    @PatchMapping(&quot;/{numeroOs}/diagnostico/iniciar&quot;)
+    @ResponseStatus(HttpStatus.ACCEPTED)
+    @PreAuthorize(&quot;hasAnyRole('ADMIN', 'MECANICO')&quot;)
+    public OrdemServicoResponse iniciar(@PathVariable String numeroOs, @AuthenticationPrincipal UserDetails userDetails) {
+<span class="fc" id="L54">        return OrdemServicoResponse.fromDomain(iniciarDiagnostico.execute(numeroOs, userDetails.getUsername()));</span>
+    }
+
+    @Operation(summary = &quot;Registrar itens necessários&quot;,
+            description = &quot;Registra os itens necessários para um serviço da ordem de serviço&quot;)
+    @PatchMapping(&quot;/{numeroOs}/servicos/{servicoId}/itens-necessarios&quot;)
+    @ResponseStatus(HttpStatus.ACCEPTED)
+    @PreAuthorize(&quot;hasAnyRole('ADMIN', 'MECANICO')&quot;)
+    public OrdemServicoResponse registrarItens(
+            @PathVariable String numeroOs,
+            @PathVariable Long servicoId,
+            @AuthenticationPrincipal UserDetails userDetails,
+            @Valid @RequestBody List&lt;ItensNecessariosRequest&gt; request) {
+<span class="fc" id="L67">        return OrdemServicoResponse.fromDomain(registrarItens.execute(</span>
+<span class="fc" id="L68">                numeroOs, servicoId, userDetails.getUsername(), itensMapper.mapToEntities(request)));</span>
+    }
+
+    @Operation(summary = &quot;Registrar laudo do diagnóstico&quot;,
+            description = &quot;Registra o laudo do diagnóstico da ordem de serviço&quot;)
+    @PatchMapping(&quot;/{numeroOs}/diagnostico/laudo&quot;)
+    @ResponseStatus(HttpStatus.ACCEPTED)
+    @PreAuthorize(&quot;hasAnyRole('ADMIN', 'MECANICO')&quot;)
+    public OrdemServicoResponse laudo(
+            @PathVariable String numeroOs,
+            @AuthenticationPrincipal UserDetails userDetails,
+            @Valid @RequestBody RegistrarLaudoRequest request) {
+<span class="fc" id="L80">        return OrdemServicoResponse.fromDomain(registrarLaudo.execute(numeroOs, userDetails.getUsername(), request.laudo()));</span>
+    }
+
+    @Operation(summary = &quot;Finalizar diagnóstico e gerar orçamento&quot;,
+            description = &quot;Finaliza o diagnóstico e gera o orçamento da ordem de serviço&quot;)
+    @PatchMapping(&quot;/{numeroOs}/diagnostico/finalizar&quot;)
+    @ResponseStatus(HttpStatus.ACCEPTED)
+    @PreAuthorize(&quot;hasAnyRole('ADMIN', 'MECANICO')&quot;)
+    public FinalizarDiagnosticoResponse finalizar(
+            @PathVariable String numeroOs,
+            @AuthenticationPrincipal UserDetails userDetails) {
+<span class="fc" id="L91">        return FinalizarDiagnosticoResponse.from(finalizarDiagnostico.execute(numeroOs, userDetails.getUsername()));</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.13.202504020838</span></div></body></html>

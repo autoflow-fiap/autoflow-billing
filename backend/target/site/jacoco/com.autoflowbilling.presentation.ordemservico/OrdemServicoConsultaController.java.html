@@ -1,0 +1,94 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="pt"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>OrdemServicoConsultaController.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">autoflow-billing</a> &gt; <a href="index.source.html" class="el_package">com.autoflowbilling.presentation.ordemservico</a> &gt; <span class="el_source">OrdemServicoConsultaController.java</span></div><h1>OrdemServicoConsultaController.java</h1><pre class="source lang-java linenums">package com.autoflowbilling.presentation.ordemservico;
+
+import com.autoflowbilling.application.input.PageQuery;
+import com.autoflowbilling.application.input.ordemservico.OrdemServicoFiltroInput;
+import com.autoflowbilling.application.output.ordemservico.TempoMedioOrdemServicoOutput;
+import com.autoflowbilling.application.port.in.ordemservico.CalcularTempoMedioOrdemServicoUseCase;
+import com.autoflowbilling.application.port.in.ordemservico.ConsultarStatusOrdemServicoUseCase;
+import com.autoflowbilling.application.port.in.ordemservico.DetalharOrdemServicoUseCase;
+import com.autoflowbilling.application.port.in.ordemservico.ListarOrdensServicoUseCase;
+import com.autoflowbilling.domain.ordemservico.StatusOrdemServico;
+import com.autoflowbilling.presentation.ordemservico.response.OrdemServicoDetalheResponse;
+import com.autoflowbilling.presentation.ordemservico.response.OrdemServicoResponse;
+import com.autoflowbilling.presentation.ordemservico.response.StatusOrdemServicoResponse;
+import com.autoflowbilling.presentation.ordemservico.response.TempoMedioOrdemServicoResponse;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.security.SecurityRequirement;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageImpl;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.security.core.userdetails.UserDetails;
+import org.springframework.web.bind.annotation.*;
+
+@RestController
+@RequestMapping(&quot;/ordens-servico&quot;)
+@Tag(name = &quot;ordens de serviço&quot;, description = &quot;Endpoints para consulta, criação e administração de ordens de serviço&quot;)
+@SecurityRequirement(name = &quot;bearerAuth&quot;)
+public class OrdemServicoConsultaController {
+
+    private final CalcularTempoMedioOrdemServicoUseCase calcularTempoMedio;
+    private final ListarOrdensServicoUseCase listar;
+    private final DetalharOrdemServicoUseCase detalhar;
+    private final ConsultarStatusOrdemServicoUseCase consultarStatus;
+
+    public OrdemServicoConsultaController(
+            CalcularTempoMedioOrdemServicoUseCase calcularTempoMedio,
+            ListarOrdensServicoUseCase listar,
+            DetalharOrdemServicoUseCase detalhar,
+<span class="fc" id="L41">            ConsultarStatusOrdemServicoUseCase consultarStatus) {</span>
+<span class="fc" id="L42">        this.calcularTempoMedio = calcularTempoMedio;</span>
+<span class="fc" id="L43">        this.listar = listar;</span>
+<span class="fc" id="L44">        this.detalhar = detalhar;</span>
+<span class="fc" id="L45">        this.consultarStatus = consultarStatus;</span>
+<span class="fc" id="L46">    }</span>
+
+    @Operation(summary = &quot;Listar ordens de serviço&quot;,
+            description = &quot;Lista as ordens de serviço acessíveis ao usuário autenticado com filtros opcionais&quot;)
+    @GetMapping
+    @PreAuthorize(&quot;hasAnyRole('ADMIN', 'ATENDENTE', 'MECANICO')&quot;)
+    public Page&lt;OrdemServicoResponse&gt; listar(
+            @RequestParam(required = false) String cliente,
+            @RequestParam(required = false) String numeroOs,
+            @RequestParam(required = false) StatusOrdemServico status,
+            @RequestParam(defaultValue = &quot;0&quot;) int page,
+            @RequestParam(defaultValue = &quot;10&quot;) int size,
+            @AuthenticationPrincipal UserDetails userDetails) {
+<span class="fc" id="L59">        var resultado = listar.execute(new OrdemServicoFiltroInput(cliente, numeroOs, status),</span>
+<span class="fc" id="L60">                new PageQuery(page, size), userDetails.getUsername());</span>
+<span class="fc" id="L61">        return new PageImpl&lt;&gt;(resultado.content().stream().map(OrdemServicoResponse::fromDomain).toList(),</span>
+<span class="fc" id="L62">                PageRequest.of(page, size), resultado.totalElements());</span>
+    }
+
+    @Operation(summary = &quot;Detalhar ordem de serviço&quot;,
+            description = &quot;Retorna os detalhes de uma ordem de serviço pelo número da OS&quot;)
+    @GetMapping(&quot;/{numeroOs}&quot;)
+    @PreAuthorize(&quot;hasAnyRole('ADMIN', 'ATENDENTE', 'MECANICO')&quot;)
+    public OrdemServicoDetalheResponse detalhar(@PathVariable String numeroOs) {
+<span class="fc" id="L70">        var detalhe = detalhar.execute(numeroOs);</span>
+<span class="fc" id="L71">        return OrdemServicoDetalheResponse.fromDomain(detalhe.ordemServico(), detalhe.orcamentoAtual());</span>
+    }
+
+    @Operation(summary = &quot;Consultar status da ordem de serviço&quot;,
+            description = &quot;Retorna o status atual da ordem de serviço para o usuário autenticado&quot;)
+    @GetMapping(&quot;/{numeroOs}/status&quot;)
+    @PreAuthorize(&quot;hasAnyRole('ADMIN', 'ATENDENTE', 'MECANICO', 'CLIENTE')&quot;)
+    public StatusOrdemServicoResponse status(
+            @PathVariable String numeroOs,
+            @AuthenticationPrincipal UserDetails userDetails) {
+<span class="fc" id="L81">        return StatusOrdemServicoResponse.from(consultarStatus.execute(numeroOs, userDetails.getUsername()));</span>
+    }
+
+    @Operation(summary = &quot;Consultar tempo médio de ordens de serviço&quot;,
+            description = &quot;Retorna o tempo médio das ordens de serviço finalizadas&quot;)
+    @GetMapping(&quot;/metricas/tempo-medio&quot;)
+    @PreAuthorize(&quot;hasRole('ADMIN')&quot;)
+    public TempoMedioOrdemServicoResponse tempoMedio() {
+<span class="fc" id="L89">        TempoMedioOrdemServicoOutput output = calcularTempoMedio.execute();</span>
+<span class="fc" id="L90">        return new TempoMedioOrdemServicoResponse(output.quantidadeOrdensFinalizadas(), output.tempoMedioSegundos(),</span>
+<span class="fc" id="L91">                output.tempoMedioMinutos(), output.tempoMedioHoras());</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.13.202504020838</span></div></body></html>

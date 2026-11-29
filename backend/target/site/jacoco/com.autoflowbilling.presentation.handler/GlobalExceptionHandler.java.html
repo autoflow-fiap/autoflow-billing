@@ -1,0 +1,183 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="pt"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>GlobalExceptionHandler.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">autoflow-billing</a> &gt; <a href="index.source.html" class="el_package">com.autoflowbilling.presentation.handler</a> &gt; <span class="el_source">GlobalExceptionHandler.java</span></div><h1>GlobalExceptionHandler.java</h1><pre class="source lang-java linenums">package com.autoflowbilling.presentation.handler;
+
+import com.autoflowbilling.application.exception.*;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.http.converter.HttpMessageNotReadableException;
+import org.springframework.web.bind.MethodArgumentNotValidException;
+import org.springframework.web.bind.annotation.ExceptionHandler;
+import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.server.ResponseStatusException;
+
+import java.util.HashMap;
+import java.util.Map;
+
+@RestControllerAdvice
+<span class="fc" id="L16">public class GlobalExceptionHandler {</span>
+
+    @ExceptionHandler(MethodArgumentNotValidException.class)
+    public ResponseEntity&lt;Map&lt;String, String&gt;&gt; handleValidation(
+            MethodArgumentNotValidException ex) {
+
+<span class="fc" id="L22">        Map&lt;String, String&gt; errors = new HashMap&lt;&gt;();</span>
+
+<span class="fc" id="L24">        ex.getBindingResult()</span>
+<span class="fc" id="L25">                .getFieldErrors()</span>
+<span class="fc" id="L26">                .forEach(error -&gt;</span>
+<span class="fc" id="L27">                        errors.put(</span>
+<span class="fc" id="L28">                                error.getField(),</span>
+<span class="fc" id="L29">                                error.getDefaultMessage()));</span>
+
+<span class="fc" id="L31">        return ResponseEntity.badRequest().body(errors);</span>
+    }
+
+    @ExceptionHandler(HttpMessageNotReadableException.class)
+    public ResponseEntity&lt;Map&lt;String, String&gt;&gt; handleNotReadable(
+            HttpMessageNotReadableException ex) {
+
+<span class="fc" id="L38">        Map&lt;String, String&gt; errors = new HashMap&lt;&gt;();</span>
+
+<span class="fc" id="L40">        Throwable cause = ex.getMostSpecificCause();</span>
+
+<span class="fc bfc" id="L42" title="All 4 branches covered.">        if (cause.getMessage() != null &amp;&amp; cause.getMessage().contains(&quot;Role inválida&quot;)) {</span>
+
+<span class="fc" id="L44">            errors.put(&quot;role&quot;, cause.getMessage());</span>
+        } else {
+<span class="fc" id="L46">            errors.put(&quot;erro&quot;, &quot;JSON inválido&quot;);</span>
+        }
+
+<span class="fc" id="L49">        return ResponseEntity.badRequest().body(errors);</span>
+    }
+
+
+    @ExceptionHandler(ResponseStatusException.class)
+    public ResponseEntity&lt;Map&lt;String, String&gt;&gt; handleResponseStatusException(
+            ResponseStatusException ex) {
+
+<span class="fc" id="L57">        Map&lt;String, String&gt; error = new HashMap&lt;&gt;();</span>
+
+<span class="fc" id="L59">        error.put(&quot;erro&quot;, ex.getReason());</span>
+
+<span class="fc" id="L61">        return ResponseEntity</span>
+<span class="fc" id="L62">                .status(ex.getStatusCode())</span>
+<span class="fc" id="L63">                .body(error);</span>
+    }
+
+    @ExceptionHandler(ClienteNaoEncontradoException.class)
+    public ResponseEntity&lt;Map&lt;String, String&gt;&gt; handleClienteNaoEncontrado(
+            ClienteNaoEncontradoException ex) {
+<span class="nc" id="L69">        return ResponseEntity.status(HttpStatus.NOT_FOUND)</span>
+<span class="nc" id="L70">                .body(Map.of(&quot;erro&quot;, ex.getMessage()));</span>
+    }
+
+    @ExceptionHandler(ClienteDuplicadoException.class)
+    public ResponseEntity&lt;Map&lt;String, String&gt;&gt; handleClienteDuplicado(
+            ClienteDuplicadoException ex) {
+<span class="nc" id="L76">        return ResponseEntity.status(HttpStatus.CONFLICT)</span>
+<span class="nc" id="L77">                .body(Map.of(&quot;erro&quot;, ex.getMessage()));</span>
+    }
+
+    @ExceptionHandler(ClienteAutenticadoNaoEncontradoException.class)
+    public ResponseEntity&lt;Map&lt;String, String&gt;&gt; handleClienteAutenticadoNaoEncontrado(
+            ClienteAutenticadoNaoEncontradoException ex) {
+<span class="fc" id="L83">        return ResponseEntity.status(HttpStatus.FORBIDDEN)</span>
+<span class="fc" id="L84">                .body(Map.of(&quot;erro&quot;, ex.getMessage()));</span>
+    }
+
+    @ExceptionHandler(UsuarioNaoAutenticadoException.class)
+    public ResponseEntity&lt;Map&lt;String, String&gt;&gt; handleUsuarioNaoAutenticado(
+            UsuarioNaoAutenticadoException ex) {
+<span class="fc" id="L90">        return ResponseEntity.status(HttpStatus.UNAUTHORIZED)</span>
+<span class="fc" id="L91">                .body(Map.of(&quot;erro&quot;, ex.getMessage()));</span>
+    }
+
+    @ExceptionHandler(ApplicationException.class)
+    public ResponseEntity&lt;Map&lt;String, String&gt;&gt; handleApplicationException(
+            ApplicationException ex) {
+<span class="fc bfc" id="L97" title="All 5 branches covered.">        HttpStatus status = switch (ex.type()) {</span>
+<span class="fc" id="L98">            case BAD_REQUEST -&gt; HttpStatus.BAD_REQUEST;</span>
+<span class="fc" id="L99">            case NOT_FOUND -&gt; HttpStatus.NOT_FOUND;</span>
+<span class="fc" id="L100">            case CONFLICT -&gt; HttpStatus.CONFLICT;</span>
+<span class="fc" id="L101">            case FORBIDDEN -&gt; HttpStatus.FORBIDDEN;</span>
+<span class="fc" id="L102">            case UNAUTHORIZED -&gt; HttpStatus.UNAUTHORIZED;</span>
+        };
+<span class="fc" id="L104">        return ResponseEntity.status(status).body(Map.of(&quot;erro&quot;, ex.getMessage()));</span>
+    }
+
+    @ExceptionHandler(UsuarioNaoEncontradoException.class)
+    public ResponseEntity&lt;Map&lt;String, String&gt;&gt; handleUsuarioNaoEncontrado(
+            UsuarioNaoEncontradoException ex) {
+<span class="nc" id="L110">        return ResponseEntity.status(HttpStatus.NOT_FOUND)</span>
+<span class="nc" id="L111">                .body(Map.of(&quot;erro&quot;, ex.getMessage()));</span>
+    }
+
+    @ExceptionHandler(VeiculoNaoEncontradoException.class)
+    public ResponseEntity&lt;Map&lt;String, String&gt;&gt; handleVeiculoNaoEncontrado(
+            VeiculoNaoEncontradoException ex) {
+<span class="nc" id="L117">        return ResponseEntity.status(HttpStatus.NOT_FOUND)</span>
+<span class="nc" id="L118">                .body(Map.of(&quot;erro&quot;, ex.getMessage()));</span>
+    }
+
+    @ExceptionHandler(VeiculoDuplicadoException.class)
+    public ResponseEntity&lt;Map&lt;String, String&gt;&gt; handleVeiculoDuplicado(
+            VeiculoDuplicadoException ex) {
+<span class="nc" id="L124">        return ResponseEntity.status(HttpStatus.CONFLICT)</span>
+<span class="nc" id="L125">                .body(Map.of(&quot;erro&quot;, ex.getMessage()));</span>
+    }
+
+    @ExceptionHandler(VeiculoDadosInvalidosException.class)
+    public ResponseEntity&lt;Map&lt;String, String&gt;&gt; handleVeiculoDadosInvalidos(
+            VeiculoDadosInvalidosException ex) {
+<span class="nc" id="L131">        return ResponseEntity.badRequest()</span>
+<span class="nc" id="L132">                .body(Map.of(&quot;erro&quot;, ex.getMessage()));</span>
+    }
+
+    @ExceptionHandler(EstoqueItemNaoEncontradoException.class)
+    public ResponseEntity&lt;Map&lt;String, String&gt;&gt; handleEstoqueItemNaoEncontrado(
+            EstoqueItemNaoEncontradoException ex) {
+<span class="nc" id="L138">        return ResponseEntity.status(HttpStatus.NOT_FOUND)</span>
+<span class="nc" id="L139">                .body(Map.of(&quot;erro&quot;, ex.getMessage()));</span>
+    }
+
+    @ExceptionHandler({IllegalArgumentException.class, IllegalStateException.class})
+    public ResponseEntity&lt;Map&lt;String, String&gt;&gt; handleBusinessException(
+            RuntimeException ex) {
+
+<span class="fc" id="L146">        Map&lt;String, String&gt; error = new HashMap&lt;&gt;();</span>
+
+<span class="fc" id="L148">        error.put(&quot;erro&quot;, ex.getMessage());</span>
+
+<span class="fc" id="L150">        return ResponseEntity</span>
+<span class="fc" id="L151">                .badRequest()</span>
+<span class="fc" id="L152">                .body(error);</span>
+    }
+
+    @ExceptionHandler(AcompanhamentoPublicoNaoEncontradoException.class)
+    public ResponseEntity&lt;String&gt; handleAcompanhamentoNaoEncontrado(
+            AcompanhamentoPublicoNaoEncontradoException exception
+    ) {
+<span class="fc" id="L159">        return ResponseEntity</span>
+<span class="fc" id="L160">                .status(HttpStatus.NOT_FOUND)</span>
+<span class="fc" id="L161">                .body(exception.getMessage());</span>
+    }
+
+    @ExceptionHandler(TokenAcompanhamentoObrigatorioException.class)
+    public ResponseEntity&lt;String&gt; handleTokenObrigatorio(
+            TokenAcompanhamentoObrigatorioException exception
+    ) {
+<span class="fc" id="L168">        return ResponseEntity</span>
+<span class="fc" id="L169">                .status(HttpStatus.BAD_REQUEST)</span>
+<span class="fc" id="L170">                .body(exception.getMessage());</span>
+    }
+
+    @ExceptionHandler(OrdemServicoNaoEncontradaException.class)
+    public ResponseEntity&lt;String&gt; handleOrdemServicoNaoEncontrada(
+            OrdemServicoNaoEncontradaException exception
+    ) {
+<span class="fc" id="L177">        return ResponseEntity</span>
+<span class="fc" id="L178">                .status(HttpStatus.NOT_FOUND)</span>
+<span class="fc" id="L179">                .body(exception.getMessage());</span>
+    }
+
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.13.202504020838</span></div></body></html>

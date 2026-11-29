@@ -1,0 +1,217 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project version="4">
+  <component name="AutoImportSettings">
+    <option name="autoReloadType" value="SELECTIVE" />
+  </component>
+  <component name="ChangeListManager">
+    <list default="true" id="511d5536-6937-4208-8ddb-bb8ab1fe5f35" name="Changes" comment="">
+      <change beforePath="$PROJECT_DIR$/../../autoflow-billing/README.md" beforeDir="false" afterPath="$PROJECT_DIR$/../../autoflow-billing/README.md" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../../autoflow-execucao/README.md" beforeDir="false" afterPath="$PROJECT_DIR$/../../autoflow-execucao/README.md" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../../autoflow-ordemservico/.gitignore" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/../../autoflow-ordemservico/README.md" beforeDir="false" afterPath="$PROJECT_DIR$/../../autoflow-ordemservico/README.md" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../.gitignore" beforeDir="false" afterPath="$PROJECT_DIR$/../.gitignore" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/pom.xml" beforeDir="false" afterPath="$PROJECT_DIR$/pom.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/com/autoflow/infrastructure/persistence/entity/usuario/UserAuthEntity.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/com/autoflow/infrastructure/persistence/entity/usuario/UserAuthEntity.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../docker-compose.yml" beforeDir="false" afterPath="$PROJECT_DIR$/../docker-compose.yml" afterDir="false" />
+    </list>
+    <option name="SHOW_DIALOG" value="false" />
+    <option name="HIGHLIGHT_CONFLICTS" value="true" />
+    <option name="HIGHLIGHT_NON_ACTIVE_CHANGELIST" value="false" />
+    <option name="LAST_RESOLUTION" value="IGNORE" />
+  </component>
+  <component name="FileTemplateManagerImpl">
+    <option name="RECENT_TEMPLATES">
+      <list>
+        <option value="Record" />
+        <option value="Interface" />
+        <option value="Class" />
+      </list>
+    </option>
+  </component>
+  <component name="Git.Settings">
+    <option name="RECENT_GIT_ROOT_PATH" value="$PROJECT_DIR$/.." />
+  </component>
+  <component name="MavenImportPreferences">
+    <option name="generalSettings">
+      <MavenGeneralSettings>
+        <option name="mavenHomeTypeForPersistence" value="WRAPPER" />
+      </MavenGeneralSettings>
+    </option>
+  </component>
+  <component name="ProjectColorInfo">{
+  &quot;associatedIndex&quot;: 6,
+  &quot;fromUser&quot;: false
+}</component>
+  <component name="ProjectId" id="3FmM5lCKj6rhrMcBNHtjyKqAxQA" />
+  <component name="ProjectViewState">
+    <option name="hideEmptyMiddlePackages" value="true" />
+    <option name="showLibraryContents" value="true" />
+  </component>
+  <component name="PropertiesComponent"><![CDATA[{
+  "keyToString": {
+    "JUnit.ClienteControllerTest.deveAtualizarCliente.executor": "Run",
+    "JUnit.ClienteControllerTest.deveBuscarMeuPerfil.executor": "Debug",
+    "JUnit.ClienteControllerTest.deveCadastrarCliente.executor": "Run",
+    "JUnit.ClienteControllerTest.deveListarTodosClientes.executor": "Debug",
+    "JUnit.ClienteControllerTest.executor": "Run",
+    "JUnit.ClienteMapperTest.executor": "Run",
+    "JUnit.ClienteUseCasesTest$BuscarPorEmailUseCaseTests.deveBuscarClientePorEmailComSucesso.executor": "Run",
+    "JUnit.PecaInsumoControllerTest.deveAtualizarPeca.executor": "Debug",
+    "JUnit.ServicoControllerTest.deveListarServicoPorId.executor": "Run",
+    "Maven.autoflow [clean,install].executor": "Run",
+    "Maven.autoflow [compile].executor": "Run",
+    "Maven.autoflow-ordemservico [clean,install].executor": "Run",
+    "Maven.autoflow-ordemservico [compile].executor": "Run",
+    "Maven.autoflow-ordemservico [test].executor": "Run",
+    "ModuleVcsDetector.initialDetectionPerformed": "true",
+    "RunOnceActivity.ShowReadmeOnStart": "true",
+    "RunOnceActivity.git.unshallow": "true",
+    "RunOnceActivity.typescript.service.memoryLimit.init": "true",
+    "Spring Boot.AutoflowOsApplication.executor": "Run",
+    "codeWithMe.voiceChat.enabledByDefault": "false",
+    "git-widget-placeholder": "feature/inclusao-dinamoDb",
+    "kotlin-language-version-configured": "true",
+    "last_opened_file_path": "C:/Users/Bruno/Documents/Autoflow/autoflow/backend/pom.xml",
+    "nodejs_package_manager_path": "npm",
+    "project.structure.last.edited": "Modules",
+    "project.structure.proportion": "0.15",
+    "project.structure.side.proportion": "0.0",
+    "settings.editor.selected.configurable": "preferences.pluginManager"
+  }
+}]]></component>
+  <component name="RecentsManager">
+    <key name="CreateClassDialog.RecentsKey">
+      <recent name="com.autoflow.application.gateway.pecainsumo" />
+      <recent name="com.autoflow.presentation.usuario" />
+    </key>
+    <key name="MoveClassesOrPackagesDialog.RECENTS_KEY">
+      <recent name="com.autoflow.infrastructure.persistence.repository" />
+    </key>
+  </component>
+  <component name="RunManager" selected="Spring Boot.AutoflowOsApplication">
+    <configuration name="ClienteControllerTest.deveAtualizarCliente" type="JUnit" factoryName="JUnit" temporary="true" nameIsGenerated="true">
+      <module name="autoflow" />
+      <extension name="coverage">
+        <pattern>
+          <option name="PATTERN" value="com.autoflowos.presentation.cliente.*" />
+          <option name="ENABLED" value="true" />
+        </pattern>
+      </extension>
+      <option name="PACKAGE_NAME" value="com.autoflow.presentation.cliente" />
+      <option name="MAIN_CLASS_NAME" value="com.autoflowos.presentation.cliente.ClienteControllerTest" />
+      <option name="METHOD_NAME" value="deveAtualizarCliente" />
+      <option name="TEST_OBJECT" value="method" />
+      <method v="2">
+        <option name="Make" enabled="true" />
+      </method>
+    </configuration>
+    <configuration name="ClienteUseCasesTest$BuscarPorEmailUseCaseTests.deveBuscarClientePorEmailComSucesso" type="JUnit" factoryName="JUnit" temporary="true" nameIsGenerated="true">
+      <module name="autoflow" />
+      <extension name="coverage">
+        <pattern>
+          <option name="PATTERN" value="com.autoflowos.application.usecases.cliente.*" />
+          <option name="ENABLED" value="true" />
+        </pattern>
+      </extension>
+      <option name="PACKAGE_NAME" value="com.autoflow.application.usecases.cliente.ClienteUseCasesTest" />
+      <option name="MAIN_CLASS_NAME" value="com.autoflow.application.usecases.cliente.ClienteUseCasesTest$BuscarPorEmailUseCaseTests" />
+      <option name="METHOD_NAME" value="deveBuscarClientePorEmailComSucesso" />
+      <option name="TEST_OBJECT" value="method" />
+      <method v="2">
+        <option name="Make" enabled="true" />
+      </method>
+    </configuration>
+    <configuration name="PecaInsumoControllerTest.deveAtualizarPeca" type="JUnit" factoryName="JUnit" temporary="true" nameIsGenerated="true">
+      <module name="autoflow" />
+      <extension name="coverage">
+        <pattern>
+          <option name="PATTERN" value="com.autoflowos.presentation.pecainsumo.*" />
+          <option name="ENABLED" value="true" />
+        </pattern>
+      </extension>
+      <option name="PACKAGE_NAME" value="com.autoflow.presentation.pecainsumo" />
+      <option name="MAIN_CLASS_NAME" value="com.autoflowos.presentation.pecainsumo.PecaInsumoControllerTest" />
+      <option name="METHOD_NAME" value="deveAtualizarPeca" />
+      <option name="TEST_OBJECT" value="method" />
+      <method v="2">
+        <option name="Make" enabled="true" />
+      </method>
+    </configuration>
+    <configuration name="ServicoControllerTest.deveListarServicoPorId" type="JUnit" factoryName="JUnit" temporary="true" nameIsGenerated="true">
+      <module name="autoflow" />
+      <extension name="coverage">
+        <pattern>
+          <option name="PATTERN" value="com.autoflowos.presentation.servico.*" />
+          <option name="ENABLED" value="true" />
+        </pattern>
+      </extension>
+      <option name="PACKAGE_NAME" value="com.autoflow.presentation.servico" />
+      <option name="MAIN_CLASS_NAME" value="com.autoflowos.presentation.servico.ServicoControllerTest" />
+      <option name="METHOD_NAME" value="deveListarServicoPorId" />
+      <option name="TEST_OBJECT" value="method" />
+      <method v="2">
+        <option name="Make" enabled="true" />
+      </method>
+    </configuration>
+    <configuration name="AutoflowOsApplication" type="SpringBootApplicationConfigurationType" factoryName="Spring Boot" temporary="true" nameIsGenerated="true">
+      <option name="FRAME_DEACTIVATION_UPDATE_POLICY" value="UnknownPolicyInFreeMode" />
+      <module name="autoflow-ordemservico" />
+      <option name="SPRING_BOOT_MAIN_CLASS" value="com.autoflowos.AutoflowOsApplication" />
+      <extension name="coverage">
+        <pattern>
+          <option name="PATTERN" value="com.autoflowos.*" />
+          <option name="ENABLED" value="true" />
+        </pattern>
+      </extension>
+      <method v="2">
+        <option name="Make" enabled="true" />
+      </method>
+    </configuration>
+    <recent_temporary>
+      <list>
+        <item itemvalue="Spring Boot.AutoflowOsApplication" />
+        <item itemvalue="JUnit.PecaInsumoControllerTest.deveAtualizarPeca" />
+        <item itemvalue="JUnit.ClienteUseCasesTest$BuscarPorEmailUseCaseTests.deveBuscarClientePorEmailComSucesso" />
+        <item itemvalue="JUnit.ServicoControllerTest.deveListarServicoPorId" />
+        <item itemvalue="JUnit.ClienteControllerTest.deveAtualizarCliente" />
+      </list>
+    </recent_temporary>
+  </component>
+  <component name="SharedIndexes">
+    <attachedChunks>
+      <set>
+        <option value="bundled-jdk-30f59d01ecdd-37e91769500f-intellij.indexing.shared.core-IU-261.24374.151" />
+        <option value="bundled-js-predefined-d6986cc7102b-31caf2ab9e3c-JavaScript-IU-261.24374.151" />
+      </set>
+    </attachedChunks>
+  </component>
+  <component name="TaskManager">
+    <task active="true" id="Default" summary="Default task">
+      <changelist id="511d5536-6937-4208-8ddb-bb8ab1fe5f35" name="Changes" comment="" />
+      <created>1782675610198</created>
+      <option name="number" value="Default" />
+      <option name="presentableId" value="Default" />
+      <updated>1782675610198</updated>
+    </task>
+    <servers />
+  </component>
+  <component name="TypeScriptGeneratedFilesManager">
+    <option name="version" value="3" />
+  </component>
+  <component name="XDebuggerManager">
+    <breakpoint-manager>
+      <breakpoints>
+        <line-breakpoint enabled="true" type="java-line">
+          <url>file://$PROJECT_DIR$/src/main/java/com/autoflow/presentation/servico/ServicoController.java</url>
+          <line>64</line>
+          <option name="timeStamp" value="2" />
+        </line-breakpoint>
+        <line-breakpoint enabled="true" type="java-line">
+          <url>file://$PROJECT_DIR$/src/main/java/com/autoflow/presentation/pecainsumo/PecaInsumoController.java</url>
+          <line>86</line>
+          <option name="timeStamp" value="3" />
+        </line-breakpoint>
+      </breakpoints>
+    </breakpoint-manager>
+  </component>
+</project>

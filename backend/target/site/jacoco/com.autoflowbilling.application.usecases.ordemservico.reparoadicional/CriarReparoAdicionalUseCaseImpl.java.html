@@ -1,0 +1,103 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="pt"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>CriarReparoAdicionalUseCaseImpl.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">autoflow-billing</a> &gt; <a href="index.source.html" class="el_package">com.autoflowbilling.application.usecases.ordemservico.reparoadicional</a> &gt; <span class="el_source">CriarReparoAdicionalUseCaseImpl.java</span></div><h1>CriarReparoAdicionalUseCaseImpl.java</h1><pre class="source lang-java linenums">package com.autoflowbilling.application.usecases.ordemservico.reparoadicional;
+
+import com.autoflowbilling.application.exception.ApplicationException;
+import com.autoflowbilling.application.gateway.OrdemServicoGateway;
+import com.autoflowbilling.application.gateway.ReparoAdicionalGateway;
+import com.autoflowbilling.application.gateway.UsuarioGateway;
+import com.autoflowbilling.application.input.ordemservico.reparoadicional.CriarReparoAdicionalCommand;
+import com.autoflowbilling.application.output.ordemservico.reparoadicional.CriarReparoAdicionalOutput;
+import com.autoflowbilling.application.port.in.ordemservico.reparoadicional.CriarReparoAdicionalUseCase;
+import com.autoflowbilling.application.transaction.TransactionalUseCase;
+import com.autoflowbilling.domain.orcamento.Orcamento;
+import com.autoflowbilling.domain.ordemservico.OrdemServico;
+import com.autoflowbilling.domain.ordemservico.ServicoSolicitado;
+import com.autoflowbilling.domain.ordemservico.reparoadicional.ReparoAdicional;
+import com.autoflowbilling.domain.usuario.Usuario;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+
+import java.time.Clock;
+import java.time.LocalDateTime;
+import java.time.ZoneId;
+import java.util.List;
+
+@Service
+public class CriarReparoAdicionalUseCaseImpl implements CriarReparoAdicionalUseCase {
+
+    private final OrdemServicoGateway ordemServicoGateway;
+    private final UsuarioGateway usuarioGateway;
+    private final ReparoAdicionalGateway reparoAdicionalGateway;
+    private final ReparoAdicionalValidationService validator;
+    private final EnriquecerServicoReparoAdicionalService servicoEnricher;
+    private final CriarOrcamentoReparoAdicionalService orcamentoCreator;
+    private final PublicarOrcamentoReparoAdicionalService publisher;
+    private final NotificarOrcamentoReparoAdicionalService notifier;
+    private final Clock clock;
+
+    @Autowired
+    public CriarReparoAdicionalUseCaseImpl(
+            OrdemServicoGateway ordemServicoGateway,
+            UsuarioGateway usuarioGateway,
+            ReparoAdicionalGateway reparoAdicionalGateway,
+            ReparoAdicionalValidationService validator,
+            EnriquecerServicoReparoAdicionalService servicoEnricher,
+            CriarOrcamentoReparoAdicionalService orcamentoCreator,
+            PublicarOrcamentoReparoAdicionalService publisher,
+            NotificarOrcamentoReparoAdicionalService notifier,
+<span class="fc" id="L47">            Clock clock) {</span>
+<span class="fc" id="L48">        this.ordemServicoGateway = ordemServicoGateway;</span>
+<span class="fc" id="L49">        this.usuarioGateway = usuarioGateway;</span>
+<span class="fc" id="L50">        this.reparoAdicionalGateway = reparoAdicionalGateway;</span>
+<span class="fc" id="L51">        this.validator = validator;</span>
+<span class="fc" id="L52">        this.servicoEnricher = servicoEnricher;</span>
+<span class="fc" id="L53">        this.orcamentoCreator = orcamentoCreator;</span>
+<span class="fc" id="L54">        this.publisher = publisher;</span>
+<span class="fc" id="L55">        this.notifier = notifier;</span>
+<span class="fc" id="L56">        this.clock = clock;</span>
+<span class="fc" id="L57">    }</span>
+
+    CriarReparoAdicionalUseCaseImpl(
+            OrdemServicoGateway ordemServicoGateway,
+            UsuarioGateway usuarioGateway,
+            com.autoflowbilling.application.gateway.ServicoGateway servicoGateway,
+            com.autoflowbilling.application.port.in.pecainsumo.ConsultarDisponibilidadeEstoqueUseCase estoque,
+            ReparoAdicionalGateway reparoAdicionalGateway,
+            com.autoflowbilling.application.gateway.OrcamentoComplementarGateway orcamentoGateway,
+            com.autoflowbilling.application.gateway.OrcamentoPublicacaoGateway publicacaoGateway,
+            com.autoflowbilling.application.gateway.OrcamentoNotificacaoGateway notificacaoGateway,
+            Clock clock) {
+<span class="fc" id="L69">        this(ordemServicoGateway, usuarioGateway, reparoAdicionalGateway,</span>
+                new ReparoAdicionalValidationService(),
+                new EnriquecerServicoReparoAdicionalService(servicoGateway, estoque),
+                new CriarOrcamentoReparoAdicionalService(orcamentoGateway),
+                new PublicarOrcamentoReparoAdicionalService(publicacaoGateway),
+                new NotificarOrcamentoReparoAdicionalService(notificacaoGateway), clock);
+<span class="fc" id="L75">    }</span>
+
+    @TransactionalUseCase
+    @Override
+    public CriarReparoAdicionalOutput execute(CriarReparoAdicionalCommand command) {
+<span class="fc" id="L80">        validator.validarComando(command);</span>
+<span class="fc" id="L81">        OrdemServico ordemServico = ordemServicoGateway.findByNumeroOsForUpdate(command.numeroOs())</span>
+<span class="fc" id="L82">                .orElseThrow(() -&gt; ApplicationException.notFound(&quot;Ordem de serviço não encontrada.&quot;));</span>
+<span class="fc" id="L83">        validator.validarOrdem(command, ordemServico);</span>
+<span class="fc" id="L84">        Usuario usuario = usuarioGateway.findByEmail(command.emailMecanico())</span>
+<span class="fc" id="L85">                .orElseThrow(() -&gt; ApplicationException.notFound(&quot;Usuário autenticado não encontrado.&quot;));</span>
+<span class="fc" id="L86">        validator.validarAutorizacaoPara(ordemServico, usuario);</span>
+
+<span class="fc" id="L88">        List&lt;ServicoSolicitado&gt; servicos = command.servicos().stream().map(servicoEnricher::enriquecer).toList();</span>
+<span class="fc" id="L89">        LocalDateTime agora = LocalDateTime.ofInstant(clock.instant(), ZoneId.systemDefault());</span>
+<span class="fc" id="L90">        ReparoAdicional reparo = ReparoAdicional.criar(ordemServico.getNumeroOs(), usuario.getId(), servicos, agora);</span>
+<span class="fc" id="L91">        reparo.setOrdemServicoId(ordemServico.getId());</span>
+<span class="fc" id="L92">        ReparoAdicional salvo = reparoAdicionalGateway.save(reparo);</span>
+
+<span class="fc" id="L94">        Orcamento orcamento = orcamentoCreator.criar(ordemServico, salvo, agora);</span>
+<span class="fc" id="L95">        salvo.setOrcamentoId(orcamento.getId());</span>
+<span class="fc" id="L96">        var publicacao = publisher.publicar(orcamento.getId());</span>
+<span class="fc" id="L97">        notifier.tentarNotificar(orcamento, publicacao);</span>
+<span class="fc" id="L98">        reparoAdicionalGateway.save(salvo);</span>
+
+<span class="fc" id="L100">        return new CriarReparoAdicionalOutput(salvo.getId(), orcamento.getId(), publicacao.urlPdf());</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.13.202504020838</span></div></body></html>

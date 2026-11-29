@@ -1,0 +1,140 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="pt"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>ClienteController.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">autoflow-billing</a> &gt; <a href="index.source.html" class="el_package">com.autoflowbilling.presentation.cliente</a> &gt; <span class="el_source">ClienteController.java</span></div><h1>ClienteController.java</h1><pre class="source lang-java linenums">package com.autoflowbilling.presentation.cliente;
+
+
+import com.autoflowbilling.application.input.cliente.ClienteInput;
+import com.autoflowbilling.application.output.cliente.ClienteOutput;
+import com.autoflowbilling.application.port.in.cliente.*;
+import com.autoflowbilling.presentation.cliente.mapper.ClienteControllerMapper;
+import com.autoflowbilling.presentation.cliente.request.ClienteRequest;
+import com.autoflowbilling.presentation.cliente.request.ClienteStatusRequest;
+import com.autoflowbilling.presentation.cliente.response.ClienteResponse;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.security.SecurityRequirement;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.validation.Valid;
+import lombok.RequiredArgsConstructor;
+import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.security.core.userdetails.UserDetails;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
+
+@RestController
+@RequestMapping(&quot;/clientes&quot;)
+@RequiredArgsConstructor
+@Tag(name = &quot;clientes&quot;, description = &quot;Endpoints para gerenciamento de clientes&quot;)
+@SecurityRequirement(name = &quot;bearerAuth&quot;)
+public class ClienteController {
+
+    private final CriarClienteUseCase criarClienteUseCase;
+    private final BuscarClientePorEmailUseCase buscarClientePorEmailUseCase;
+    private final ListarTodosClientesUseCase listarTodosClientesUseCase;
+    private final AtualizarClienteUseCase atualizarClienteUseCase;
+    private final DeletarClienteUseCase deletarClienteUseCase;
+    private final ListarClienteUseCase listarClienteUseCase;
+    private final AlterarStatusClienteUseCase alterarStatusClienteUseCase;
+    private final ClienteControllerMapper clienteMapper;
+
+
+    @Operation(summary = &quot;Retornar os dados do cliente autenticado&quot;, description = &quot;Retorna as informações do cliente logado. Exclusivo para usuários com role CLIENTE.&quot;)
+    @ApiResponse(responseCode = &quot;200&quot;, description = &quot;Dados do cliente retornados com sucesso&quot;)
+    @ApiResponse(responseCode = &quot;404&quot;, description = &quot;Nenhum cliente vinculado ao usuário autenticado&quot;)
+    @ApiResponse(responseCode = &quot;401&quot;, description = &quot;Usuário não autenticado&quot;)
+    @ApiResponse(responseCode = &quot;403&quot;, description = &quot;Usuário sem permissão — apenas CLIENTE pode acessar este endpoint&quot;)
+    @GetMapping(&quot;/me&quot;)
+    @PreAuthorize(&quot;hasRole('CLIENTE')&quot;)
+    public ResponseEntity&lt;ClienteResponse&gt; meuPerfil(@AuthenticationPrincipal UserDetails userDetails) {
+<span class="fc" id="L50">        ClienteOutput output = buscarClientePorEmailUseCase.execute(userDetails.getUsername());</span>
+<span class="fc" id="L51">        ClienteResponse response = clienteMapper.toResponse(output);</span>
+<span class="fc" id="L52">        return ResponseEntity.ok(response);</span>
+    }
+
+    @Operation(summary = &quot;Criar cadastro do cliente&quot;, description = &quot;cria cadastro do cliente&quot;)
+    @ApiResponse(responseCode = &quot;200&quot;, description = &quot;Cliente cadastrado com sucesso&quot;)
+    @ApiResponse(responseCode = &quot;409&quot;, description = &quot;CPF/CNPJ ja cadastrado&quot;)
+    @ApiResponse(responseCode = &quot;401&quot;, description = &quot;Usuário não autenticado&quot;)
+    @PostMapping
+    public ResponseEntity&lt;ClienteResponse&gt; cadastrarCliente(@Valid @RequestBody ClienteRequest request) {
+
+<span class="fc" id="L62">        ClienteInput input = clienteMapper.toInput(request);</span>
+<span class="fc" id="L63">        ClienteOutput output = criarClienteUseCase.execute(input);</span>
+<span class="fc" id="L64">        ClienteResponse response = clienteMapper.toResponse(output);</span>
+
+<span class="fc" id="L66">        return ResponseEntity.ok(response);</span>
+    }
+
+    @Operation(summary = &quot;Listar um cliente pelo CPF/CNPJ ou ID&quot;, description = &quot;Retorna os detalhes de um cliente específico&quot;)
+    @ApiResponse(responseCode = &quot;200&quot;, description = &quot;Cliente encontrado com sucesso&quot;)
+    @ApiResponse(responseCode = &quot;404&quot;, description = &quot;Cliente não encontrado&quot;)
+    @ApiResponse(responseCode = &quot;401&quot;, description = &quot;Usuário não autenticado&quot;)
+    @ApiResponse(responseCode = &quot;403&quot;, description = &quot;Usuário sem permissão para executar a operação&quot;)
+    @GetMapping(&quot;/{id}&quot;)
+    @PreAuthorize(&quot;hasAnyRole('ATENDENTE', 'ADMIN')&quot;)
+    public ResponseEntity&lt;ClienteResponse&gt; listar(@PathVariable Long id) {
+<span class="fc" id="L77">        ClienteOutput output = listarClienteUseCase.execute(id);</span>
+<span class="fc" id="L78">        ClienteResponse response = clienteMapper.toResponse(output);</span>
+<span class="fc" id="L79">        return ResponseEntity.ok(response);</span>
+    }
+
+    @Operation(summary = &quot;Listar todos os clientes cadastrados&quot;, description = &quot;Retorna a lista de clientes cadastrados&quot;)
+    @ApiResponse(responseCode = &quot;200&quot;, description = &quot;Clientes listados com sucesso&quot;)
+    @ApiResponse(responseCode = &quot;401&quot;, description = &quot;Usuário não autenticado&quot;)
+    @ApiResponse(responseCode = &quot;403&quot;, description = &quot;Usuário sem permissão para executar a operação&quot;)
+    @GetMapping
+    @PreAuthorize(&quot;hasAnyRole('ATENDENTE', 'ADMIN')&quot;)
+    public ResponseEntity&lt;List&lt;ClienteResponse&gt;&gt; listarTodosClientes() {
+<span class="fc" id="L89">        List&lt;ClienteOutput&gt; outputs = listarTodosClientesUseCase.execute();</span>
+<span class="fc" id="L90">        List&lt;ClienteResponse&gt; responses = outputs.stream()</span>
+<span class="fc" id="L91">                .map(clienteMapper::toResponse).toList();</span>
+<span class="fc" id="L92">        return ResponseEntity.ok(responses);</span>
+    }
+
+    @Operation(summary = &quot;Atualizar as informações de um cliente&quot;, description = &quot;Atualiza as informações de um cliente&quot;)
+    @ApiResponse(responseCode = &quot;200&quot;, description = &quot;Cliente atualizado com sucesso&quot;)
+    @ApiResponse(responseCode = &quot;404&quot;, description = &quot;Cliente não encontrado&quot;)
+    @ApiResponse(responseCode = &quot;401&quot;, description = &quot;Usuário não autenticado&quot;)
+    @ApiResponse(responseCode = &quot;403&quot;, description = &quot;Usuário sem permissão para executar a operação&quot;)
+    @PatchMapping(&quot;/{id}/atualizacao&quot;)
+    @PreAuthorize(&quot;hasAnyRole('ATENDENTE', 'ADMIN')&quot;)
+    public ResponseEntity&lt;ClienteResponse&gt; atualizar(@Valid @RequestBody ClienteRequest request, @PathVariable Long id) {
+<span class="fc" id="L103">        ClienteInput input = clienteMapper.toInput(request);</span>
+<span class="fc" id="L104">        ClienteOutput output = atualizarClienteUseCase.execute(id, input);</span>
+<span class="fc" id="L105">        ClienteResponse response = clienteMapper.toResponse(output);</span>
+<span class="fc" id="L106">        return ResponseEntity.ok(response);</span>
+    }
+
+    @Operation(summary = &quot;Alterar status do cliente&quot;, description = &quot;Ativa ou desativa um cliente. Permissão: ADMIN.&quot;)
+    @ApiResponse(responseCode = &quot;200&quot;, description = &quot;Status do cliente alterado com sucesso&quot;)
+    @ApiResponse(responseCode = &quot;400&quot;, description = &quot;Status inválido&quot;)
+    @ApiResponse(responseCode = &quot;404&quot;, description = &quot;Cliente não encontrado&quot;)
+    @ApiResponse(responseCode = &quot;401&quot;, description = &quot;Usuário não autenticado&quot;)
+    @ApiResponse(responseCode = &quot;403&quot;, description = &quot;Usuário sem permissão para executar a operação&quot;)
+    @PatchMapping(&quot;/{id}/status&quot;)
+    @PreAuthorize(&quot;hasRole('ADMIN')&quot;)
+    public ResponseEntity&lt;ClienteResponse&gt; alterarStatus(
+            @PathVariable Long id,
+            @Valid @RequestBody ClienteStatusRequest request) {
+<span class="fc" id="L120">        ClienteOutput output = alterarStatusClienteUseCase.execute(</span>
+                id,
+<span class="fc" id="L122">                clienteMapper.toStatusInput(request));</span>
+<span class="fc" id="L123">        return ResponseEntity.ok(clienteMapper.toResponse(output));</span>
+    }
+
+    @Operation(summary = &quot;Deletar um cliente&quot;, description = &quot;Deleta um cliente pelo seu ID&quot;)
+    @ApiResponse(responseCode = &quot;200&quot;, description = &quot;Cliente deletado com sucesso&quot;)
+    @ApiResponse(responseCode = &quot;404&quot;, description = &quot;Cliente não encontrado&quot;)
+    @ApiResponse(responseCode = &quot;401&quot;, description = &quot;Usuário não autenticado&quot;)
+    @ApiResponse(responseCode = &quot;403&quot;, description = &quot;Usuário sem permissão para executar a operação&quot;)
+    @DeleteMapping(&quot;/{id}&quot;)
+    @PreAuthorize(&quot;hasRole('ADMIN')&quot;)
+    public ResponseEntity&lt;String&gt; deletar(@PathVariable Long id) {
+<span class="fc" id="L134">        deletarClienteUseCase.execute(id);</span>
+<span class="fc" id="L135">        return ResponseEntity.ok().body(&quot;cliente deletado com sucesso&quot;);</span>
+    }
+
+
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.13.202504020838</span></div></body></html>

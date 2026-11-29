@@ -1,0 +1,111 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="pt"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>PecaInsumoController.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">autoflow-billing</a> &gt; <a href="index.source.html" class="el_package">com.autoflowbilling.presentation.pecainsumo</a> &gt; <span class="el_source">PecaInsumoController.java</span></div><h1>PecaInsumoController.java</h1><pre class="source lang-java linenums">package com.autoflowbilling.presentation.pecainsumo;
+
+import com.autoflowbilling.application.input.PageQuery;
+import com.autoflowbilling.application.input.pecainsumo.PecaInsumoInput;
+import com.autoflowbilling.application.output.pecainsumo.PecaInsumoOutput;
+import com.autoflowbilling.application.port.in.pecainsumo.*;
+import com.autoflowbilling.domain.pecainsumo.CategoriaPecaInsumo;
+import com.autoflowbilling.presentation.pecainsumo.request.PecaInsumoRequest;
+import com.autoflowbilling.presentation.pecainsumo.response.PecaInsumoResponse;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.security.SecurityRequirement;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.validation.Valid;
+import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageImpl;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Sort;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.web.bind.annotation.*;
+
+@RestController
+@RequestMapping(&quot;/peca-insumo&quot;)
+@RequiredArgsConstructor
+@Tag(name = &quot;peças e insumos&quot;, description = &quot;Endpoints para gerenciamento das peças e insumos&quot;)
+@SecurityRequirement(name = &quot;bearerAuth&quot;)
+public class PecaInsumoController {
+
+    private final CadastrarPecaInsumoUseCase cadastrarPecaInsumoUseCase;
+    private final BuscarPecaInsumoPorIdUseCase buscarPecaInsumoPorIdUseCase;
+    private final ListarPecaInsumoPaginadoUseCase listarPecaInsumoPaginadoUseCase;
+    private final AtualizarPecaInsumoUseCase atualizarPecaInsumoUseCase;
+    private final DeletarPecaInsumoUseCase deletarPecaInsumoUseCase;
+    private final PecaInsumoControllerMapper pecaInsumoMapper;
+
+
+    @Operation(summary = &quot;Cadastrar uma peça ou insumo&quot;, description = &quot;Retorna as informações da peça ou insumo cadastrado&quot;)
+    @ApiResponse(responseCode = &quot;201&quot;, description = &quot;Peça/Insumo cadastrado com sucesso&quot;)
+    @ApiResponse(responseCode = &quot;400&quot;, description = &quot;Peça/Insumo ja foi cadastrado ou dados inválidos&quot;)
+    @ApiResponse(responseCode = &quot;401&quot;, description = &quot;Usuário não autenticado&quot;)
+    @ApiResponse(responseCode = &quot;403&quot;, description = &quot;Usuário sem permissão para executar a operação&quot;)
+    @PostMapping
+    @PreAuthorize(&quot;hasAnyRole('ATENDENTE', 'ADMIN', 'MECANICO')&quot;)
+    public ResponseEntity&lt;PecaInsumoResponse&gt; cadastrar(@Valid @RequestBody PecaInsumoRequest request) {
+<span class="fc" id="L48">        PecaInsumoInput input = pecaInsumoMapper.toInput(request);</span>
+<span class="fc" id="L49">        PecaInsumoOutput pecaInsumo = cadastrarPecaInsumoUseCase.execute(input);</span>
+<span class="fc" id="L50">        return ResponseEntity.status(HttpStatus.CREATED).body(pecaInsumoMapper.toResponse(pecaInsumo));</span>
+
+    }
+
+    @Operation(summary = &quot;Listar uma peça ou insumo pelo ID&quot;, description = &quot;Retorna as informações da peça ou insumo cadastrado&quot;)
+    @ApiResponse(responseCode = &quot;200&quot;, description = &quot;Peça/Insumo encontrado com sucesso&quot;)
+    @ApiResponse(responseCode = &quot;404&quot;, description = &quot;Peça/Insumo não encontrado&quot;)
+    @ApiResponse(responseCode = &quot;401&quot;, description = &quot;Usuário não autenticado&quot;)
+    @ApiResponse(responseCode = &quot;403&quot;, description = &quot;Usuário sem permissão para executar a operação&quot;)
+    @GetMapping(&quot;/{id}&quot;)
+    @PreAuthorize(&quot;hasAnyRole('ATENDENTE', 'ADMIN', 'MECANICO')&quot;)
+    public ResponseEntity&lt;PecaInsumoResponse&gt; listar(@PathVariable Long id) {
+<span class="fc" id="L62">        PecaInsumoOutput pecasInsumos = buscarPecaInsumoPorIdUseCase.execute(id);</span>
+<span class="fc" id="L63">        return ResponseEntity.ok(pecaInsumoMapper.toResponse(pecasInsumos));</span>
+    }
+
+    @Operation(summary = &quot;Listar todas peças e insumos cadastrados&quot;, description = &quot;Retorna as informações das peças e insumos cadastrados de forma paginada&quot;)
+    @ApiResponse(responseCode = &quot;200&quot;, description = &quot;Peça/Insumos encontrados com sucesso&quot;)
+    @ApiResponse(responseCode = &quot;401&quot;, description = &quot;Usuário não autenticado&quot;)
+    @ApiResponse(responseCode = &quot;403&quot;, description = &quot;Usuário sem permissão para executar a operação&quot;)
+    @GetMapping
+    @PreAuthorize(&quot;hasAnyRole('ATENDENTE', 'ADMIN', 'MECANICO')&quot;)
+    public ResponseEntity&lt;Page&lt;PecaInsumoResponse&gt;&gt; listarTodasPecasEInsumos(
+            @RequestParam(defaultValue = &quot;0&quot;) int page,
+            @RequestParam(defaultValue = &quot;10&quot;) int size,
+            @RequestParam(required = false) String nome,
+            @RequestParam(required = false) CategoriaPecaInsumo tipo) {
+<span class="fc" id="L77">        var pageable = PageRequest.of(page, size, Sort.by(&quot;nome&quot;).ascending());</span>
+<span class="fc" id="L78">        var todasPecas = listarPecaInsumoPaginadoUseCase.execute(new PageQuery(page, size), nome, tipo);</span>
+
+<span class="fc" id="L80">        return ResponseEntity.ok(new PageImpl&lt;&gt;(todasPecas.content().stream()</span>
+<span class="fc" id="L81">                .map(pecaInsumoMapper::toResponse).toList(), pageable, todasPecas.totalElements()));</span>
+    }
+
+    @Operation(summary = &quot;Atualizar uma peça ou insumo&quot;, description = &quot;Atualiza as informações de uma peça ou insumo&quot;)
+    @ApiResponse(responseCode = &quot;200&quot;, description = &quot;Peça/Insumo atualizado com sucesso&quot;)
+    @ApiResponse(responseCode = &quot;404&quot;, description = &quot;Peça/Insumo não encontrado&quot;)
+    @ApiResponse(responseCode = &quot;401&quot;, description = &quot;Usuário não autenticado&quot;)
+    @ApiResponse(responseCode = &quot;403&quot;, description = &quot;Usuário sem permissão para executar a operação&quot;)
+    @PatchMapping(&quot;/{id}/atualizacao&quot;)
+    @PreAuthorize(&quot;hasAnyRole('ATENDENTE', 'ADMIN', 'MECANICO')&quot;)
+    public ResponseEntity&lt;PecaInsumoResponse&gt; atualizar(@Valid @RequestBody PecaInsumoRequest request, @PathVariable Long id) {
+<span class="fc" id="L92">        PecaInsumoInput input = pecaInsumoMapper.toInput(request);</span>
+<span class="fc" id="L93">        PecaInsumoOutput pecaInsumoAtualizado = atualizarPecaInsumoUseCase.execute(id, input);</span>
+<span class="fc" id="L94">        return ResponseEntity.ok(pecaInsumoMapper.toResponse(pecaInsumoAtualizado));</span>
+
+    }
+
+    @Operation(summary = &quot;Deletar uma peça ou um insumo&quot;, description = &quot;Deleta uma peça ou um insumo pelo ID&quot;)
+    @ApiResponse(responseCode = &quot;200&quot;, description = &quot;Peça/Insumo deletado com sucesso&quot;)
+    @ApiResponse(responseCode = &quot;404&quot;, description = &quot;Peça/Insumo não encontrado&quot;)
+    @ApiResponse(responseCode = &quot;401&quot;, description = &quot;Usuário não autenticado&quot;)
+    @ApiResponse(responseCode = &quot;403&quot;, description = &quot;Usuário sem permissão para executar a operação&quot;)
+    @DeleteMapping(&quot;/{id}&quot;)
+    @PreAuthorize(&quot;hasAnyRole('ATENDENTE', 'ADMIN')&quot;)
+    public ResponseEntity&lt;String&gt; deletar(@PathVariable Long id) {
+<span class="fc" id="L106">        deletarPecaInsumoUseCase.execute(id);</span>
+<span class="fc" id="L107">        return ResponseEntity.ok().body(&quot;peca/insumo deletado com sucesso&quot;);</span>
+
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.13.202504020838</span></div></body></html>

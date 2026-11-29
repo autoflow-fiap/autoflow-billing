@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="pt"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>ReparoAdicionalController.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">autoflow-billing</a> &gt; <a href="index.source.html" class="el_package">com.autoflowbilling.presentation.ordemservico.reparoadicional</a> &gt; <span class="el_source">ReparoAdicionalController.java</span></div><h1>ReparoAdicionalController.java</h1><pre class="source lang-java linenums">package com.autoflowbilling.presentation.ordemservico.reparoadicional;
+
+import com.autoflowbilling.application.port.in.ordemservico.reparoadicional.CriarReparoAdicionalUseCase;
+import com.autoflowbilling.presentation.ordemservico.reparoadicional.request.CriarReparoAdicionalRequest;
+import com.autoflowbilling.presentation.ordemservico.reparoadicional.response.CriarReparoAdicionalResponse;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.security.SecurityRequirement;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.validation.Valid;
+import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpStatus;
+import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.security.core.userdetails.UserDetails;
+import org.springframework.web.bind.annotation.*;
+
+@RestController
+@RequestMapping(&quot;/ordens-servico/{numeroOs}/reparos-adicionais&quot;)
+@RequiredArgsConstructor
+@Tag(name = &quot;reparos adicionais&quot;, description = &quot;Endpoints para gerenciamento dos reparos adicionais da ordem de serviço&quot;)
+@SecurityRequirement(name = &quot;bearerAuth&quot;)
+public class ReparoAdicionalController {
+
+    private final CriarReparoAdicionalUseCase criarReparoAdicionalUseCase;
+    private final ReparoAdicionalRestMapper reparoAdicionalRestMapper;
+
+    @Operation(summary = &quot;Criar os reparos adicionais&quot;, description = &quot;Cria os reparos adicionais da ordem de serviço&quot;)
+    @ApiResponse(responseCode = &quot;201&quot;, description = &quot;Reparo adicional criado com sucesso&quot;)
+    @ApiResponse(responseCode = &quot;400&quot;, description = &quot;Dados obrigatórios não informados ou inválidos&quot;)
+    @ApiResponse(responseCode = &quot;404&quot;, description = &quot;Ordem de serviço não encontrada&quot;)
+    @ApiResponse(responseCode = &quot;401&quot;, description = &quot;Usuário não autenticado&quot;)
+    @ApiResponse(responseCode = &quot;403&quot;, description = &quot;Usuário sem permissão para executar a operação&quot;)
+    @PostMapping
+    @ResponseStatus(HttpStatus.CREATED)
+    @PreAuthorize(&quot;hasAnyRole('MECANICO', 'ADMIN')&quot;)
+    public CriarReparoAdicionalResponse criar(
+            @PathVariable String numeroOs,
+            @AuthenticationPrincipal UserDetails userDetails,
+            @Valid @RequestBody CriarReparoAdicionalRequest request
+    ) {
+<span class="fc" id="L42">        var command = reparoAdicionalRestMapper.toCommand(</span>
+                numeroOs,
+<span class="fc" id="L44">                userDetails.getUsername(),</span>
+                request
+        );
+
+<span class="fc" id="L48">        return reparoAdicionalRestMapper.toResponse(criarReparoAdicionalUseCase.execute(command));</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.13.202504020838</span></div></body></html>

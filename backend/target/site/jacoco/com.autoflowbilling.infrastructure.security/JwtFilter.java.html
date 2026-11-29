@@ -1,0 +1,104 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="pt"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>JwtFilter.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">autoflow-billing</a> &gt; <a href="index.source.html" class="el_package">com.autoflowbilling.infrastructure.security</a> &gt; <span class="el_source">JwtFilter.java</span></div><h1>JwtFilter.java</h1><pre class="source lang-java linenums">package com.autoflowbilling.infrastructure.security;
+
+import com.autoflowbilling.application.policy.ClienteAtivoPolicy;
+import com.autoflowbilling.infrastructure.security.service.CustomUserDetailsService;
+import com.autoflowbilling.infrastructure.security.service.JwtService;
+import jakarta.servlet.FilterChain;
+import jakarta.servlet.ServletException;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
+import lombok.RequiredArgsConstructor;
+import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.security.core.userdetails.UserDetails;
+import org.springframework.security.core.userdetails.UsernameNotFoundException;
+import org.springframework.security.web.authentication.WebAuthenticationDetailsSource;
+import org.springframework.stereotype.Component;
+import org.springframework.web.filter.OncePerRequestFilter;
+
+import java.io.IOException;
+
+@Component
+@RequiredArgsConstructor
+public class JwtFilter extends OncePerRequestFilter {
+
+    private final JwtService jwtService;
+    private final CustomUserDetailsService userDetailsService;
+    private final ClienteAtivoPolicy clienteAtivoPolicy;
+
+    @Override
+    public void doFilterInternal(
+            HttpServletRequest request,
+            HttpServletResponse response,
+            FilterChain filterChain
+    ) throws ServletException, IOException {
+
+<span class="fc" id="L36">        String authHeader = request.getHeader(&quot;Authorization&quot;);</span>
+
+<span class="fc bfc" id="L38" title="All 4 branches covered.">        if (authHeader == null || !authHeader.startsWith(&quot;Bearer &quot;)) {</span>
+<span class="fc" id="L39">            filterChain.doFilter(request, response);</span>
+<span class="fc" id="L40">            return;</span>
+        }
+
+<span class="fc" id="L43">        String token = authHeader.substring(7);</span>
+
+<span class="fc bfc" id="L45" title="All 2 branches covered.">        if (SecurityContextHolder.getContext().getAuthentication() == null</span>
+<span class="fc bfc" id="L46" title="All 2 branches covered.">                &amp;&amp; jwtService.tokenValido(token)) {</span>
+<span class="fc" id="L47">            String cpfCnpj = jwtService.extrairCpfCnpj(token);</span>
+
+<span class="fc bfc" id="L49" title="All 2 branches covered.">            if (cpfCnpj != null) {</span>
+                UserDetails userDetails;
+                try {
+<span class="fc" id="L52">                    userDetails = userDetailsService.loadUserByCpfCnpj(cpfCnpj);</span>
+<span class="fc" id="L53">                } catch (UsernameNotFoundException exception) {</span>
+<span class="fc" id="L54">                    filterChain.doFilter(request, response);</span>
+<span class="fc" id="L55">                    return;</span>
+<span class="fc" id="L56">                }</span>
+
+<span class="fc" id="L58">                boolean usuarioCliente = userDetails.getAuthorities().stream()</span>
+<span class="fc" id="L59">                        .anyMatch(authority -&gt; &quot;ROLE_CLIENTE&quot;.equals(authority.getAuthority()));</span>
+<span class="fc bfc" id="L60" title="All 2 branches covered.">                if (!clienteAtivoPolicy.podeAutenticar(cpfCnpj, usuarioCliente)</span>
+<span class="pc bpc" id="L61" title="1 of 2 branches missed.">                        || !userDetails.isEnabled()) {</span>
+<span class="fc" id="L62">                    response.sendError(HttpServletResponse.SC_FORBIDDEN);</span>
+<span class="fc" id="L63">                    return;</span>
+                }
+
+<span class="fc" id="L66">                UsernamePasswordAuthenticationToken authToken =</span>
+                        new UsernamePasswordAuthenticationToken(
+                                userDetails,
+                                null,
+<span class="fc" id="L70">                                userDetails.getAuthorities()</span>
+                        );
+
+<span class="fc" id="L73">                authToken.setDetails(</span>
+                        new WebAuthenticationDetailsSource()
+<span class="fc" id="L75">                                .buildDetails(request)</span>
+                );
+
+<span class="fc" id="L78">                SecurityContextHolder.getContext()</span>
+<span class="fc" id="L79">                        .setAuthentication(authToken);</span>
+            }
+        }
+
+<span class="fc" id="L83">        filterChain.doFilter(request, response);</span>
+<span class="fc" id="L84">    }</span>
+
+    @Override
+    public boolean shouldNotFilter(HttpServletRequest request) {
+<span class="fc" id="L88">        String path = request.getRequestURI();</span>
+
+<span class="pc bpc" id="L90" title="1 of 2 branches missed.">        return &quot;OPTIONS&quot;.equalsIgnoreCase(request.getMethod())</span>
+<span class="fc bfc" id="L91" title="All 2 branches covered.">                || path.startsWith(&quot;/public/&quot;)</span>
+<span class="pc bpc" id="L92" title="1 of 2 branches missed.">                || path.equals(&quot;/auth/cadastro&quot;)</span>
+<span class="fc bfc" id="L93" title="All 2 branches covered.">                || path.equals(&quot;/auth/login&quot;)</span>
+<span class="fc bfc" id="L94" title="All 2 branches covered.">                || path.equals(&quot;/actuator/health&quot;)</span>
+<span class="fc bfc" id="L95" title="All 2 branches covered.">                || path.equals(&quot;/actuator/health/liveness&quot;)</span>
+<span class="fc bfc" id="L96" title="All 2 branches covered.">                || path.equals(&quot;/actuator/health/readiness&quot;)</span>
+<span class="fc bfc" id="L97" title="All 2 branches covered.">                || path.startsWith(&quot;/v3/api-docs&quot;)</span>
+<span class="fc bfc" id="L98" title="All 2 branches covered.">                || path.startsWith(&quot;/swagger-ui&quot;)</span>
+<span class="pc bpc" id="L99" title="1 of 2 branches missed.">                || path.startsWith(&quot;/swagger-ui.html&quot;)</span>
+<span class="pc bpc" id="L100" title="1 of 2 branches missed.">                || path.startsWith(&quot;/public/orcamentos&quot;)</span>
+<span class="pc bpc" id="L101" title="1 of 2 branches missed.">                || path.equals(&quot;/swagger-ui.html&quot;);</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.13.202504020838</span></div></body></html>

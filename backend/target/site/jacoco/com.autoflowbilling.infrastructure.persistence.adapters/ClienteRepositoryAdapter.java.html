@@ -1,0 +1,142 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="pt"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>ClienteRepositoryAdapter.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">autoflow-billing</a> &gt; <a href="index.source.html" class="el_package">com.autoflowbilling.infrastructure.persistence.adapters</a> &gt; <span class="el_source">ClienteRepositoryAdapter.java</span></div><h1>ClienteRepositoryAdapter.java</h1><pre class="source lang-java linenums">package com.autoflowbilling.infrastructure.persistence.adapters;
+
+import com.autoflowbilling.application.exception.ClienteNaoEncontradoException;
+import com.autoflowbilling.application.gateway.ClienteGateway;
+import com.autoflowbilling.application.gateway.UserAuthGateway;
+import com.autoflowbilling.application.input.cliente.ClienteInput;
+import com.autoflowbilling.application.output.cliente.ClienteOutput;
+import com.autoflowbilling.domain.cliente.ClienteStatus;
+import com.autoflowbilling.infrastructure.persistence.mapper.UsuarioPersistenceMapper;
+import com.autoflowbilling.infrastructure.persistence.entity.cliente.ClienteEntity;
+import com.autoflowbilling.infrastructure.persistence.entity.usuario.UsuarioEntity;
+import com.autoflowbilling.infrastructure.persistence.mapper.ClienteMapper;
+import com.autoflowbilling.infrastructure.persistence.repository.ClienteRepository;
+import com.autoflowbilling.infrastructure.persistence.repository.UsuarioRepository;
+import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Component;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.util.List;
+import java.util.Optional;
+
+@Component
+@RequiredArgsConstructor
+public class ClienteRepositoryAdapter implements ClienteGateway {
+
+    private final ClienteRepository clienteRepository;
+    private final UsuarioRepository usuarioRepository;
+    private final ClienteMapper clienteMapper;
+    private final UsuarioPersistenceMapper usuarioPersistenceMapper;
+    private final UserAuthGateway userAuthGateway;
+
+    @Override
+    @Transactional
+    public ClienteOutput save(ClienteInput input) {
+<span class="fc" id="L35">        ClienteEntity cliente = clienteMapper.mapToEntity(input);</span>
+<span class="fc" id="L36">        associarUsuario(input, cliente);</span>
+<span class="fc" id="L37">        ClienteEntity saved = clienteRepository.save(cliente);</span>
+<span class="fc bfc" id="L38" title="All 2 branches covered.">        if (saved.getUsuario() != null) {</span>
+<span class="fc" id="L39">            userAuthGateway.save(usuarioPersistenceMapper.toDomain(saved.getUsuario()), saved.getStatus());</span>
+        }
+<span class="fc" id="L41">        return clienteMapper.mapToOutput(saved);</span>
+    }
+
+    @Override
+    @Transactional
+    public ClienteOutput update(Long id, ClienteInput input) {
+<span class="fc" id="L47">        ClienteEntity cliente = clienteRepository.findById(id)</span>
+<span class="pc" id="L48">                .orElseThrow(() -&gt; new ClienteNaoEncontradoException(&quot;Cliente não encontrado com o ID: &quot; + id));</span>
+<span class="fc" id="L49">        clienteMapper.updateEntity(input, cliente);</span>
+<span class="fc" id="L50">        String previousCpfCnpj = null;</span>
+<span class="fc bfc" id="L51" title="All 2 branches covered.">        if (cliente.getUsuario() != null) {</span>
+<span class="fc" id="L52">            previousCpfCnpj = cliente.getUsuario().getCpfCnpj();</span>
+<span class="fc" id="L53">            cliente.getUsuario().setNome(input.nome());</span>
+<span class="fc" id="L54">            cliente.getUsuario().setEmail(input.email());</span>
+<span class="fc" id="L55">            cliente.getUsuario().setCpfCnpj(input.cpfCnpj());</span>
+<span class="fc" id="L56">            usuarioRepository.save(cliente.getUsuario());</span>
+        }
+<span class="fc" id="L58">        ClienteEntity saved = clienteRepository.save(cliente);</span>
+<span class="fc bfc" id="L59" title="All 2 branches covered.">        if (saved.getUsuario() != null) {</span>
+<span class="fc" id="L60">            userAuthGateway.save(</span>
+<span class="fc" id="L61">                    usuarioPersistenceMapper.toDomain(saved.getUsuario()), saved.getStatus(), previousCpfCnpj);</span>
+        }
+<span class="fc" id="L63">        return clienteMapper.mapToOutput(saved);</span>
+    }
+
+    @Override
+    @Transactional
+    public ClienteOutput updateStatus(Long id, ClienteStatus status) {
+<span class="fc" id="L69">        ClienteEntity cliente = clienteRepository.findById(id)</span>
+<span class="pc" id="L70">                .orElseThrow(() -&gt; new ClienteNaoEncontradoException(&quot;Cliente não encontrado com o ID: &quot; + id));</span>
+<span class="fc" id="L71">        cliente.setStatus(status);</span>
+<span class="fc" id="L72">        ClienteEntity saved = clienteRepository.save(cliente);</span>
+<span class="pc bpc" id="L73" title="1 of 2 branches missed.">        if (saved.getUsuario() != null) {</span>
+<span class="fc" id="L74">            userAuthGateway.save(usuarioPersistenceMapper.toDomain(saved.getUsuario()), saved.getStatus());</span>
+        }
+<span class="fc" id="L76">        return clienteMapper.mapToOutput(saved);</span>
+    }
+
+    @Override
+    public Optional&lt;ClienteOutput&gt; findById(Long id) {
+<span class="fc" id="L81">        return clienteRepository.findById(id).map(clienteMapper::mapToOutput);</span>
+    }
+
+    @Override
+    public Optional&lt;ClienteOutput&gt; findByCpfCnpj(String cpfCnpj) {
+<span class="fc" id="L86">        return clienteRepository.findByCpfCnpj(cpfCnpj).map(clienteMapper::mapToOutput);</span>
+    }
+
+    @Override
+    public boolean existsByCpfCnpj(String cpfCnpj) {
+<span class="nc" id="L91">        return clienteRepository.existsByCpfCnpj(cpfCnpj);</span>
+    }
+
+    @Override
+    public boolean existsByCpfCnpjAndIdNot(String cpfCnpj, Long id) {
+<span class="nc" id="L96">        return clienteRepository.existsByCpfCnpjAndIdNot(cpfCnpj, id);</span>
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public Optional&lt;ClienteOutput&gt; findByUsuarioEmail(String usuarioEmail) {
+<span class="fc" id="L102">        return clienteRepository.findByUsuarioEmail(usuarioEmail).map(clienteMapper::mapToOutput);</span>
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public Optional&lt;ClienteOutput&gt; findByUsuarioCpfCnpj(String usuarioCpfCnpj) {
+<span class="nc" id="L108">        return clienteRepository.findByUsuarioCpfCnpj(usuarioCpfCnpj).map(clienteMapper::mapToOutput);</span>
+    }
+
+    @Override
+    public List&lt;ClienteOutput&gt; findAll() {
+<span class="fc" id="L113">        return clienteMapper.mapToListOutput(clienteRepository.findAll());</span>
+    }
+
+    @Transactional
+    @Override
+    public void deleteById(Long id) {
+<span class="fc" id="L119">        ClienteEntity cliente = clienteRepository.findById(id)</span>
+<span class="pc" id="L120">                .orElseThrow(() -&gt; new ClienteNaoEncontradoException(&quot;Cliente não encontrado com o ID: &quot; + id));</span>
+<span class="fc" id="L121">        clienteRepository.deleteById(id);</span>
+<span class="fc bfc" id="L122" title="All 2 branches covered.">        if (cliente.getUsuario() != null) {</span>
+<span class="fc" id="L123">            userAuthGateway.delete(usuarioPersistenceMapper.toDomain(cliente.getUsuario()));</span>
+        }
+<span class="fc" id="L125">    }</span>
+
+    @Override
+    public boolean existsById(Long id) {
+<span class="nc" id="L129">        return clienteRepository.existsById(id);</span>
+    }
+
+    private void associarUsuario(ClienteInput input, ClienteEntity cliente) {
+<span class="fc bfc" id="L133" title="All 2 branches covered.">        if (input.usuarioId() == null) {</span>
+<span class="fc" id="L134">            return;</span>
+        }
+
+<span class="fc" id="L137">        UsuarioEntity usuario = usuarioRepository.findById(input.usuarioId())</span>
+<span class="pc" id="L138">                .orElseThrow(() -&gt; new IllegalStateException(&quot;Usuário não encontrado durante o cadastro do cliente&quot;));</span>
+<span class="fc" id="L139">        cliente.setUsuario(usuario);</span>
+<span class="fc" id="L140">    }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.13.202504020838</span></div></body></html>

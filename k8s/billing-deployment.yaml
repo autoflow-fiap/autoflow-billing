@@ -1,0 +1,82 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: autoflow-billing
+  labels:
+    app: autoflow-billing
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: autoflow-billing
+  template:
+    metadata:
+      annotations:
+        checksum/gateway-origin: "${gateway_origin_hash}"
+      labels:
+        app: autoflow-billing
+    spec:
+      containers:
+        - name: autoflow-billing-container
+          image: ${dockerhub_username}/autoflow-billing:${image_tag}
+          imagePullPolicy: Always
+          resources:
+            requests:
+              memory: "512Mi"
+              cpu: "250m"
+            limits:
+              memory: "1Gi"
+              cpu: "500m"
+          ports:
+            - containerPort: 8082
+          envFrom:
+            - configMapRef:
+                name: autoflow-config
+            - secretRef:
+                name: autoflow-secrets
+          env:
+            - name: NEW_RELIC_REQUIRED
+              value: "${newrelic_apm_required}"
+%{ if newrelic_apm_required ~}
+            - name: NEW_RELIC_LICENSE_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: newrelic-license
+                  key: licenseKey
+                  optional: true
+%{ endif ~}
+            - name: NEW_RELIC_APP_NAME
+              value: "autoflow-billing"
+            - name: NEW_RELIC_DISTRIBUTED_TRACING_ENABLED
+              value: "true"
+            - name: NEW_RELIC_APPLICATION_LOGGING_ENABLED
+              value: "true"
+            - name: NEW_RELIC_APPLICATION_LOGGING_FORWARDING_ENABLED
+              value: "false"
+            - name: NEW_RELIC_APPLICATION_LOGGING_LOCAL_DECORATING_ENABLED
+              value: "true"
+            - name: NEW_RELIC_LABELS
+              valueFrom:
+                configMapKeyRef:
+                  name: autoflow-config
+                  key: NEW_RELIC_LABELS
+                  optional: true
+          startupProbe:
+            httpGet:
+              path: /actuator/health/liveness
+              port: 8082
+            failureThreshold: 20
+            periodSeconds: 20
+          readinessProbe:
+            httpGet:
+              path: /actuator/health/readiness
+              port: 8082
+            failureThreshold: 3
+            timeoutSeconds: 5
+            periodSeconds: 20
+          livenessProbe:
+            httpGet:
+              path: /actuator/health/liveness
+              port: 8082
+            timeoutSeconds: 5
+            periodSeconds: 30

@@ -1,0 +1,128 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="pt"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>VeiculoOrcamentoSnapshot.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">autoflow-billing</a> &gt; <a href="index.source.html" class="el_package">com.autoflowbilling.domain.orcamento</a> &gt; <span class="el_source">VeiculoOrcamentoSnapshot.java</span></div><h1>VeiculoOrcamentoSnapshot.java</h1><pre class="source lang-java linenums">package com.autoflowbilling.domain.orcamento;
+
+import com.autoflowbilling.domain.veiculo.Veiculo;
+
+import java.util.Objects;
+
+public class VeiculoOrcamentoSnapshot {
+
+    private String placa;
+
+    private String marca;
+
+    private String modelo;
+
+    private Integer ano;
+
+<span class="fc" id="L17">    public VeiculoOrcamentoSnapshot() {</span>
+<span class="fc" id="L18">    }</span>
+
+<span class="fc" id="L20">    public VeiculoOrcamentoSnapshot(String placa, String marca, String modelo, Integer ano) {</span>
+<span class="fc" id="L21">        this.placa = placa;</span>
+<span class="fc" id="L22">        this.marca = marca;</span>
+<span class="fc" id="L23">        this.modelo = modelo;</span>
+<span class="fc" id="L24">        this.ano = ano;</span>
+<span class="fc" id="L25">    }</span>
+
+    public static Builder builder() {
+<span class="fc" id="L28">        return new Builder();</span>
+    }
+
+    public static VeiculoOrcamentoSnapshot from(Veiculo veiculo) {
+<span class="fc" id="L32">        return VeiculoOrcamentoSnapshot.builder()</span>
+<span class="fc" id="L33">                .placa(veiculo.placa())</span>
+<span class="fc" id="L34">                .marca(veiculo.marca())</span>
+<span class="fc" id="L35">                .modelo(veiculo.modelo())</span>
+<span class="fc" id="L36">                .ano(veiculo.ano())</span>
+<span class="fc" id="L37">                .build();</span>
+    }
+
+    public String getPlaca() {
+<span class="fc" id="L41">        return placa;</span>
+    }
+
+    public void setPlaca(String placa) {
+<span class="fc" id="L45">        this.placa = placa;</span>
+<span class="fc" id="L46">    }</span>
+
+    public String getMarca() {
+<span class="fc" id="L49">        return marca;</span>
+    }
+
+    public void setMarca(String marca) {
+<span class="fc" id="L53">        this.marca = marca;</span>
+<span class="fc" id="L54">    }</span>
+
+    public String getModelo() {
+<span class="fc" id="L57">        return modelo;</span>
+    }
+
+    public void setModelo(String modelo) {
+<span class="nc" id="L61">        this.modelo = modelo;</span>
+<span class="nc" id="L62">    }</span>
+
+    public Integer getAno() {
+<span class="fc" id="L65">        return ano;</span>
+    }
+
+    public void setAno(Integer ano) {
+<span class="nc" id="L69">        this.ano = ano;</span>
+<span class="nc" id="L70">    }</span>
+
+    @Override
+    public boolean equals(Object other) {
+<span class="nc bnc" id="L74" title="All 2 branches missed.">        if (this == other) return true;</span>
+<span class="nc bnc" id="L75" title="All 2 branches missed.">        if (!(other instanceof VeiculoOrcamentoSnapshot that)) return false;</span>
+<span class="nc bnc" id="L76" title="All 2 branches missed.">        return Objects.equals(placa, that.placa)</span>
+<span class="nc bnc" id="L77" title="All 2 branches missed.">                &amp;&amp; Objects.equals(marca, that.marca)</span>
+<span class="nc bnc" id="L78" title="All 2 branches missed.">                &amp;&amp; Objects.equals(modelo, that.modelo)</span>
+<span class="nc bnc" id="L79" title="All 2 branches missed.">                &amp;&amp; Objects.equals(ano, that.ano);</span>
+    }
+
+    @Override
+    public int hashCode() {
+<span class="nc" id="L84">        return Objects.hash(placa, marca, modelo, ano);</span>
+    }
+
+    @Override
+    public String toString() {
+<span class="nc" id="L89">        return &quot;VeiculoOrcamentoSnapshot{&quot; +</span>
+                &quot;placa='&quot; + placa + '\'' +
+                &quot;, marca='&quot; + marca + '\'' +
+                &quot;, modelo='&quot; + modelo + '\'' +
+                &quot;, ano=&quot; + ano +
+                '}';
+    }
+
+<span class="fc" id="L97">    public static final class Builder {</span>
+        private String placa;
+        private String marca;
+        private String modelo;
+        private Integer ano;
+
+        public Builder placa(String placa) {
+<span class="fc" id="L104">            this.placa = placa;</span>
+<span class="fc" id="L105">            return this;</span>
+        }
+
+        public Builder marca(String marca) {
+<span class="fc" id="L109">            this.marca = marca;</span>
+<span class="fc" id="L110">            return this;</span>
+        }
+
+        public Builder modelo(String modelo) {
+<span class="fc" id="L114">            this.modelo = modelo;</span>
+<span class="fc" id="L115">            return this;</span>
+        }
+
+        public Builder ano(Integer ano) {
+<span class="fc" id="L119">            this.ano = ano;</span>
+<span class="fc" id="L120">            return this;</span>
+        }
+
+        public VeiculoOrcamentoSnapshot build() {
+<span class="fc" id="L124">            return new VeiculoOrcamentoSnapshot(placa, marca, modelo, ano);</span>
+        }
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.13.202504020838</span></div></body></html>

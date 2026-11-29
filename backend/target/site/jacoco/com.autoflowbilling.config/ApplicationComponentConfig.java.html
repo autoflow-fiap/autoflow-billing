@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="pt"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>ApplicationComponentConfig.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">autoflow-billing</a> &gt; <a href="index.source.html" class="el_package">com.autoflowbilling.config</a> &gt; <span class="el_source">ApplicationComponentConfig.java</span></div><h1>ApplicationComponentConfig.java</h1><pre class="source lang-java linenums">package com.autoflowbilling.config;
+
+import com.autoflowbilling.application.gateway.NotificacaoGateway;
+import com.autoflowbilling.application.port.in.ordemservico.acompanhamento.EnviarLinkAcompanhamentoUseCase;
+import com.autoflowbilling.application.usecases.ordemservico.acompanhamento.EnviarLinkAcompanhamentoUseCaseImpl;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.ComponentScan;
+import org.springframework.context.annotation.Configuration;
+import org.springframework.context.annotation.FilterType;
+
+@Configuration
+@ComponentScan(
+        basePackages = &quot;com.autoflow.application&quot;,
+        useDefaultFilters = false,
+        includeFilters = @ComponentScan.Filter(
+                type = FilterType.REGEX,
+                pattern = &quot;com\\.autoflow\\.application\\.(usecases|security|policy)\\..*(UseCase|Service|Factory|Policy).*&quot;
+        ),
+        excludeFilters = @ComponentScan.Filter(
+                type = FilterType.ASSIGNABLE_TYPE,
+                classes = EnviarLinkAcompanhamentoUseCaseImpl.class
+        )
+)
+<span class="nc" id="L25">public class ApplicationComponentConfig {</span>
+    @Bean
+    public EnviarLinkAcompanhamentoUseCase enviarLinkAcompanhamentoUseCase(
+            NotificacaoGateway notificacaoGateway,
+            @Value(&quot;${app.frontend-public-base-url}&quot;) String frontendPublicBaseUrl) {
+<span class="nc" id="L30">        return new EnviarLinkAcompanhamentoUseCaseImpl(notificacaoGateway, frontendPublicBaseUrl);</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.13.202504020838</span></div></body></html>

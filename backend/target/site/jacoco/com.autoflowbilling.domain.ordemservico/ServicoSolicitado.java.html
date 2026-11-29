@@ -1,0 +1,128 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="pt"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>ServicoSolicitado.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">autoflow-billing</a> &gt; <a href="index.source.html" class="el_package">com.autoflowbilling.domain.ordemservico</a> &gt; <span class="el_source">ServicoSolicitado.java</span></div><h1>ServicoSolicitado.java</h1><pre class="source lang-java linenums">package com.autoflowbilling.domain.ordemservico;
+
+import java.math.BigDecimal;
+import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.List;
+
+public class ServicoSolicitado {
+
+    private Long id;
+    private Long servicoId;
+    private String nome;
+    private BigDecimal valor;
+<span class="fc" id="L14">    private StatusServicoOs status = StatusServicoOs.AGUARDANDO;</span>
+    private LocalDateTime iniciadoEm;
+    private LocalDateTime finalizadoEm;
+<span class="fc" id="L17">    private List&lt;ItemNecessario&gt; itensNecessarios = new ArrayList&lt;&gt;();</span>
+
+<span class="fc" id="L19">    public ServicoSolicitado() {</span>
+<span class="fc" id="L20">    }</span>
+
+<span class="fc" id="L22">    public ServicoSolicitado(Long servicoId) {</span>
+<span class="fc" id="L23">        validarServicoId(servicoId);</span>
+<span class="fc" id="L24">        this.servicoId = servicoId;</span>
+<span class="fc" id="L25">    }</span>
+
+<span class="fc" id="L27">    public ServicoSolicitado(Long servicoId, String nome) {</span>
+<span class="fc" id="L28">        validarServicoId(servicoId);</span>
+<span class="fc" id="L29">        validarNome(nome);</span>
+<span class="fc" id="L30">        this.servicoId = servicoId;</span>
+<span class="fc" id="L31">        this.nome = nome;</span>
+<span class="fc" id="L32">    }</span>
+
+<span class="fc" id="L34">    public ServicoSolicitado(Long servicoId, String nome, BigDecimal valor) {</span>
+<span class="fc" id="L35">        validarServicoId(servicoId);</span>
+<span class="fc" id="L36">        validarNome(nome);</span>
+<span class="fc" id="L37">        validarValor(valor);</span>
+<span class="fc" id="L38">        this.servicoId = servicoId;</span>
+<span class="fc" id="L39">        this.nome = nome;</span>
+<span class="fc" id="L40">        this.valor = valor;</span>
+<span class="fc" id="L41">    }</span>
+
+    public static ServicoSolicitado criar(Long servicoId, String nome, BigDecimal valor) {
+<span class="fc" id="L44">        return new ServicoSolicitado(servicoId, nome, valor);</span>
+    }
+
+    public void registrarItensNecessarios(List&lt;ItemNecessario&gt; itens) {
+<span class="fc bfc" id="L48" title="All 2 branches covered.">        if (status != StatusServicoOs.AGUARDANDO) {</span>
+<span class="fc" id="L49">            throw new IllegalStateException(&quot;Não é permitido modificar itens de um serviço que já foi iniciado ou finalizado. &quot;</span>
+                    + &quot;Para novos itens após o início, utilize o fluxo de reparo adicional para gerar um novo orçamento.&quot;);
+        }
+<span class="fc" id="L52">        itensNecessarios.clear();</span>
+<span class="fc" id="L53">        itensNecessarios.addAll(itens);</span>
+<span class="fc" id="L54">    }</span>
+
+    public void iniciar(List&lt;ItemNecessario&gt; itensAtualizados, LocalDateTime dataHora) {
+<span class="fc" id="L57">        validarStatusParaInicio();</span>
+<span class="fc" id="L58">        atualizarExecucao(itensAtualizados, dataHora);</span>
+<span class="fc" id="L59">    }</span>
+
+    public void iniciar(List&lt;ItemNecessario&gt; itensAtualizados, StatusOrdemServico statusOrdemServico,
+                        LocalDateTime dataHora) {
+<span class="fc" id="L63">        validarPodeIniciar(statusOrdemServico);</span>
+<span class="fc" id="L64">        atualizarExecucao(itensAtualizados, dataHora);</span>
+<span class="fc" id="L65">    }</span>
+
+    private void atualizarExecucao(List&lt;ItemNecessario&gt; itensAtualizados, LocalDateTime dataHora) {
+<span class="pc bpc" id="L68" title="1 of 2 branches missed.">        if (dataHora == null) throw new IllegalArgumentException(&quot;Data e hora sao obrigatorias.&quot;);</span>
+<span class="fc" id="L69">        itensNecessarios.clear();</span>
+<span class="fc" id="L70">        itensNecessarios.addAll(itensAtualizados);</span>
+<span class="fc" id="L71">        status = StatusServicoOs.EM_EXECUCAO;</span>
+<span class="fc" id="L72">        iniciadoEm = dataHora;</span>
+<span class="fc" id="L73">    }</span>
+
+    public void validarPodeIniciar(StatusOrdemServico statusOrdemServico) {
+<span class="fc" id="L76">        validarStatusParaInicio();</span>
+<span class="fc bfc" id="L77" title="All 2 branches covered.">        if (statusOrdemServico != StatusOrdemServico.EM_EXECUCAO) {</span>
+<span class="fc" id="L78">            throw new IllegalStateException(&quot;Um serviço só pode ser iniciado se a Ordem de Serviço estiver em execução (após a aprovação do orçamento).&quot;);</span>
+        }
+<span class="fc" id="L80">    }</span>
+
+    private void validarStatusParaInicio() {
+<span class="fc bfc" id="L83" title="All 2 branches covered.">        if (status != StatusServicoOs.AGUARDANDO) {</span>
+<span class="fc" id="L84">            throw new IllegalStateException(&quot;O serviço só pode ser iniciado se estiver no status AGUARDANDO. Status atual: &quot; + status);</span>
+        }
+<span class="fc" id="L86">    }</span>
+
+    public void finalizar(LocalDateTime dataHora) {
+<span class="fc bfc" id="L89" title="All 2 branches covered.">        if (status != StatusServicoOs.EM_EXECUCAO) {</span>
+<span class="fc" id="L90">            throw new IllegalStateException(&quot;Servico deve estar em execucao para finalizar.&quot;);</span>
+        }
+<span class="fc" id="L92">        status = StatusServicoOs.FINALIZADO;</span>
+<span class="pc bpc" id="L93" title="1 of 2 branches missed.">        if (dataHora == null) throw new IllegalArgumentException(&quot;Data e hora sao obrigatorias.&quot;);</span>
+<span class="fc" id="L94">        finalizadoEm = dataHora;</span>
+<span class="fc" id="L95">    }</span>
+
+    private static void validarServicoId(Long servicoId) {
+<span class="fc bfc" id="L98" title="All 2 branches covered.">        if (servicoId == null) throw new IllegalArgumentException(&quot;Servico e obrigatorio.&quot;);</span>
+<span class="fc" id="L99">    }</span>
+
+    private static void validarNome(String nome) {
+<span class="fc bfc" id="L102" title="All 4 branches covered.">        if (nome == null || nome.isBlank()) throw new IllegalArgumentException(&quot;Nome do servico e obrigatorio.&quot;);</span>
+<span class="fc" id="L103">    }</span>
+
+    private static void validarValor(BigDecimal valor) {
+<span class="fc bfc" id="L106" title="All 2 branches covered.">        if (valor == null) throw new IllegalArgumentException(&quot;Valor do servico e obrigatorio.&quot;);</span>
+<span class="fc" id="L107">    }</span>
+
+<span class="fc" id="L109">    public Long getId() { return id; }</span>
+<span class="fc" id="L110">    public void setId(Long value) { this.id = value; }</span>
+<span class="fc" id="L111">    public Long getServicoId() { return servicoId; }</span>
+<span class="fc" id="L112">    public void setServicoId(Long value) { this.servicoId = value; }</span>
+<span class="fc" id="L113">    public String getNome() { return nome; }</span>
+<span class="fc" id="L114">    public void setNome(String value) { this.nome = value; }</span>
+<span class="fc" id="L115">    public BigDecimal getValor() { return valor; }</span>
+<span class="fc" id="L116">    public void setValor(BigDecimal value) { this.valor = value; }</span>
+<span class="fc" id="L117">    public StatusServicoOs getStatus() { return status; }</span>
+<span class="fc" id="L118">    public void setStatus(StatusServicoOs value) { this.status = value; }</span>
+<span class="fc" id="L119">    public LocalDateTime getIniciadoEm() { return iniciadoEm; }</span>
+<span class="fc" id="L120">    public void setIniciadoEm(LocalDateTime value) { this.iniciadoEm = value; }</span>
+<span class="fc" id="L121">    public LocalDateTime getFinalizadoEm() { return finalizadoEm; }</span>
+<span class="nc" id="L122">    public void setFinalizadoEm(LocalDateTime value) { this.finalizadoEm = value; }</span>
+<span class="fc" id="L123">    public List&lt;ItemNecessario&gt; getItensNecessarios() { return itensNecessarios; }</span>
+    public void setItensNecessarios(List&lt;ItemNecessario&gt; value) {
+<span class="pc bpc" id="L125" title="1 of 2 branches missed.">        this.itensNecessarios = value == null ? new ArrayList&lt;&gt;() : new ArrayList&lt;&gt;(value);</span>
+<span class="fc" id="L126">    }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.13.202504020838</span></div></body></html>

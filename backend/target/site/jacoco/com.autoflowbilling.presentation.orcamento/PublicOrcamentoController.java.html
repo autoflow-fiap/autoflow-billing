@@ -1,0 +1,124 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="pt"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>PublicOrcamentoController.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">autoflow-billing</a> &gt; <a href="index.source.html" class="el_package">com.autoflowbilling.presentation.orcamento</a> &gt; <span class="el_source">PublicOrcamentoController.java</span></div><h1>PublicOrcamentoController.java</h1><pre class="source lang-java linenums">package com.autoflowbilling.presentation.orcamento;
+
+import com.autoflowbilling.application.gateway.OrcamentoDocumentoGateway;
+import com.autoflowbilling.application.port.in.orcamento.ConsultarOrcamentoPorTokenUseCase;
+import com.autoflowbilling.application.port.in.orcamento.DecidirOrcamentoUseCase;
+import com.autoflowbilling.application.port.in.ordemservico.acompanhamento.AcessarOrcamentoAcompanhamentoUseCase;
+import com.autoflowbilling.domain.orcamento.Orcamento;
+import com.autoflowbilling.presentation.orcamento.request.AprovarOrcamentoRequest;
+import com.autoflowbilling.presentation.orcamento.request.RecusarOrcamentoRequest;
+import com.autoflowbilling.presentation.orcamento.response.OrcamentoResponse;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.validation.Valid;
+import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
+
+@RestController
+@RequestMapping(&quot;/public/orcamentos&quot;)
+@RequiredArgsConstructor
+@Tag(name = &quot;orçamentos públicos&quot;, description = &quot;Endpoints para consulta e decisão de orçamentos pelo link público&quot;)
+public class PublicOrcamentoController {
+
+
+    private final OrcamentoDocumentoGateway orcamentoDocumentoGateway;
+    private final ConsultarOrcamentoPorTokenUseCase consultarOrcamentoPorTokenUseCase;
+    private final DecidirOrcamentoUseCase decidirOrcamentoUseCase;
+    private final AcessarOrcamentoAcompanhamentoUseCase acessarOrcamentoAcompanhamentoUseCase;
+
+    @Operation(summary = &quot;Consultar orçamento pelo link público&quot;, description = &quot;Retorna os dados não sensíveis do orçamento usando o token público&quot;)
+    @ApiResponse(responseCode = &quot;200&quot;, description = &quot;Orçamento encontrado com sucesso&quot;)
+    @ApiResponse(responseCode = &quot;401&quot;, description = &quot;Token inválido ou expirado&quot;)
+    @ApiResponse(responseCode = &quot;404&quot;, description = &quot;Orçamento não encontrado&quot;)
+    @GetMapping(&quot;/{orcamentoId}&quot;)
+    public OrcamentoResponse consultar(
+            @PathVariable Long orcamentoId,
+            @RequestParam(required = false) String token
+    ) {
+<span class="fc" id="L42">        return OrcamentoResponse.from(consultarOrcamentoPorTokenUseCase.execute(orcamentoId, token));</span>
+    }
+
+    @Operation(summary = &quot;Baixar o pdf com orçamento do cliente&quot;, description = &quot;Retorna o pdf com as informações do orçamento do cliente&quot;)
+    @ApiResponse(responseCode = &quot;200&quot;, description = &quot;Orçamento encontrado com sucesso&quot;)
+    @ApiResponse(responseCode = &quot;404&quot;, description = &quot;Orçamento não encontrado&quot;)
+    @ApiResponse(responseCode = &quot;401&quot;, description = &quot;Token inválido ou expirado&quot;)
+    @GetMapping(value = &quot;/{orcamentoId}/pdf&quot;, produces = MediaType.APPLICATION_PDF_VALUE)
+    public ResponseEntity&lt;byte[]&gt; baixarPdf(
+            @PathVariable Long orcamentoId,
+            @RequestParam String token
+    ) {
+<span class="fc" id="L54">        Orcamento orcamento = consultarOrcamentoPorTokenUseCase.execute(orcamentoId, token);</span>
+
+<span class="fc" id="L56">        byte[] pdf = orcamentoDocumentoGateway.gerarPdf(orcamento);</span>
+
+<span class="fc" id="L58">        return ResponseEntity.ok()</span>
+<span class="fc" id="L59">                .contentType(MediaType.APPLICATION_PDF)</span>
+<span class="fc" id="L60">                .header(</span>
+                        HttpHeaders.CONTENT_DISPOSITION,
+                        &quot;attachment; filename=\&quot;orcamento-&quot; + orcamentoId + &quot;.pdf\&quot;&quot;
+                )
+<span class="fc" id="L64">                .body(pdf);</span>
+    }
+
+    @Operation(summary = &quot;Aprovar orçamento pelo link público&quot;, description = &quot;Registra a aprovação usando o token público, sem autenticação&quot;)
+    @ApiResponse(responseCode = &quot;200&quot;, description = &quot;Orçamento aprovado ou aprovação já registrada&quot;)
+    @ApiResponse(responseCode = &quot;400&quot;, description = &quot;Orçamento não está disponível ou decisão conflitante&quot;)
+    @ApiResponse(responseCode = &quot;401&quot;, description = &quot;Token inválido ou expirado&quot;)
+    @ApiResponse(responseCode = &quot;404&quot;, description = &quot;Orçamento não encontrado&quot;)
+    @PostMapping(&quot;/{orcamentoId}/aprovar&quot;)
+    public OrcamentoResponse aprovar(
+            @PathVariable Long orcamentoId,
+            @RequestParam(required = false) String token,
+            @RequestBody(required = false) @Valid AprovarOrcamentoRequest req
+    ) {
+<span class="pc bpc" id="L78" title="1 of 2 branches missed.">        String nome = req == null ? null : req.nome();</span>
+<span class="fc" id="L79">        return OrcamentoResponse.from(</span>
+<span class="fc" id="L80">                decidirOrcamentoUseCase.aprovarComoToken(orcamentoId, token, nome));</span>
+    }
+
+    @Operation(summary = &quot;Recusar orçamento pelo link público&quot;, description = &quot;Registra a recusa usando o token público, sem autenticação&quot;)
+    @ApiResponse(responseCode = &quot;200&quot;, description = &quot;Orçamento recusado ou recusa já registrada&quot;)
+    @ApiResponse(responseCode = &quot;400&quot;, description = &quot;Orçamento não está disponível ou decisão conflitante&quot;)
+    @ApiResponse(responseCode = &quot;401&quot;, description = &quot;Token inválido ou expirado&quot;)
+    @ApiResponse(responseCode = &quot;404&quot;, description = &quot;Orçamento não encontrado&quot;)
+    @PostMapping(&quot;/{orcamentoId}/recusar&quot;)
+    public OrcamentoResponse recusar(
+            @PathVariable Long orcamentoId,
+            @RequestParam(required = false) String token,
+            @RequestBody(required = false) @Valid RecusarOrcamentoRequest req
+    ) {
+<span class="fc bfc" id="L94" title="All 2 branches covered.">        String motivo = req == null ? null : req.motivo();</span>
+<span class="fc bfc" id="L95" title="All 2 branches covered.">        String nome = req == null ? null : req.nome();</span>
+<span class="fc" id="L96">        return OrcamentoResponse.from(</span>
+<span class="fc" id="L97">                decidirOrcamentoUseCase.recusarComoToken(orcamentoId, token, motivo, nome));</span>
+    }
+
+    @Operation(summary = &quot;Baixar o PDF do orçamento pelo acompanhamento&quot;,
+            description = &quot;Retorna o PDF do orçamento usando o token de acompanhamento público&quot;)
+    @GetMapping(value = &quot;/{orcamentoId}/pdf/acompanhamento&quot;, produces = MediaType.APPLICATION_PDF_VALUE)
+    public ResponseEntity&lt;byte[]&gt; baixarPdfPorAcompanhamento(
+            @PathVariable Long orcamentoId,
+            @RequestParam String token
+    ) {
+<span class="fc" id="L107">        Orcamento orcamento = acessarOrcamentoAcompanhamentoUseCase.consultar(orcamentoId, token);</span>
+<span class="fc" id="L108">        return ResponseEntity.ok()</span>
+<span class="fc" id="L109">                .contentType(MediaType.APPLICATION_PDF)</span>
+<span class="fc" id="L110">                .header(HttpHeaders.CONTENT_DISPOSITION, &quot;attachment; filename=\&quot;orcamento-&quot; + orcamentoId + &quot;.pdf\&quot;&quot;)</span>
+<span class="fc" id="L111">                .body(orcamentoDocumentoGateway.gerarPdf(orcamento));</span>
+    }
+
+    @Operation(summary = &quot;Aprovar orçamento pelo acompanhamento&quot;,
+            description = &quot;Registra a aprovação do orçamento usando o token de acompanhamento público&quot;)
+    @PostMapping(&quot;/{orcamentoId}/aprovar/acompanhamento&quot;)
+    public OrcamentoResponse aprovarPorAcompanhamento(
+            @PathVariable Long orcamentoId,
+            @RequestParam String token
+    ) {
+<span class="fc" id="L121">        return OrcamentoResponse.from(acessarOrcamentoAcompanhamentoUseCase.aprovar(orcamentoId, token));</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.13.202504020838</span></div></body></html>
