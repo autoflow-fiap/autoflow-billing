@@ -1,8 +1,8 @@
 -------------------------------------------------------------------------------
 Test set: com.autoflowbilling.integration.SeedDemoDocumentsIT
 -------------------------------------------------------------------------------
-Tests run: 1, Failures: 0, Errors: 1, Skipped: 0, Time elapsed: 0.030 s <<< FAILURE! -- in com.autoflowbilling.integration.SeedDemoDocumentsIT
-com.autoflowbilling.integration.SeedDemoDocumentsIT.flywayAppliesV49AndV50OnceAndKeepsDemoDocumentsConsistentForAuthentication -- Time elapsed: 0.026 s <<< ERROR!
+Tests run: 1, Failures: 0, Errors: 1, Skipped: 0, Time elapsed: 0.031 s <<< FAILURE! -- in com.autoflowbilling.integration.SeedDemoDocumentsIT
+com.autoflowbilling.integration.SeedDemoDocumentsIT.flywayAppliesV49AndV50OnceAndKeepsDemoDocumentsConsistentForAuthentication -- Time elapsed: 0.025 s <<< ERROR!
 java.lang.IllegalStateException: Previous attempts to find a Docker environment failed. Will not retry. Please see logs and check configuration
 	at org.testcontainers.dockerclient.DockerClientProviderStrategy.getFirstValidStrategy(DockerClientProviderStrategy.java:229)
 	at org.testcontainers.DockerClientFactory.getOrInitializeStrategy(DockerClientFactory.java:154)
@@ -12,6 +12,6 @@ java.lang.IllegalStateException: Previous attempts to find a Docker environment 
 	at org.testcontainers.containers.GenericContainer.start(GenericContainer.java:321)
 	at com.autoflowbilling.integration.SeedDemoDocumentsIT.flywayAppliesV49AndV50OnceAndKeepsDemoDocumentsConsistentForAuthentication(SeedDemoDocumentsIT.java:49)
 	at java.base/java.lang.reflect.Method.invoke(Method.java:580)
-	at java.base/java.util.ArrayList.forEach(ArrayList.java:1597)
-	at java.base/java.util.ArrayList.forEach(ArrayList.java:1597)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
 

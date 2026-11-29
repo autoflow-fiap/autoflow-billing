@@ -1,4 +1,4 @@
 -------------------------------------------------------------------------------
 Test set: com.autoflowbilling.application.usecases.ordemservico.acompanhamento.AcessarOrcamentoAcompanhamentoUseCaseTest
 -------------------------------------------------------------------------------
-Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.358 s -- in com.autoflowbilling.application.usecases.ordemservico.acompanhamento.AcessarOrcamentoAcompanhamentoUseCaseTest
+Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.543 s -- in com.autoflowbilling.application.usecases.ordemservico.acompanhamento.AcessarOrcamentoAcompanhamentoUseCaseTest

@@ -1,7 +1,7 @@
 -------------------------------------------------------------------------------
 Test set: com.autoflowbilling.integration.ServicoIT
 -------------------------------------------------------------------------------
-Tests run: 11, Failures: 0, Errors: 11, Skipped: 0, Time elapsed: 0.025 s <<< FAILURE! -- in com.autoflowbilling.integration.ServicoIT
+Tests run: 11, Failures: 0, Errors: 11, Skipped: 0, Time elapsed: 0.024 s <<< FAILURE! -- in com.autoflowbilling.integration.ServicoIT
 com.autoflowbilling.integration.ServicoIT.deveRetornar409NomeDuplicado -- Time elapsed: 0.001 s <<< ERROR!
 java.lang.NoClassDefFoundError: Could not initialize class com.autoflowbilling.integration.config.AbstractIT
 	at java.base/jdk.internal.misc.Unsafe.ensureClassInitialized0(Native Method)
@@ -10,8 +10,8 @@ java.lang.NoClassDefFoundError: Could not initialize class com.autoflowbilling.i
 	at java.base/java.lang.reflect.Constructor.newInstanceWithCaller(Constructor.java:499)
 	at java.base/java.lang.reflect.Constructor.newInstance(Constructor.java:486)
 	at java.base/java.util.Optional.orElseGet(Optional.java:364)
-	at java.base/java.util.ArrayList.forEach(ArrayList.java:1597)
-	at java.base/java.util.ArrayList.forEach(ArrayList.java:1597)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
 Caused by: java.lang.ExceptionInInitializerError: Exception java.lang.IllegalStateException: Could not find a valid Docker environment. Please see logs and check configuration [in thread "main"]
 	at org.testcontainers.dockerclient.DockerClientProviderStrategy.lambda$getFirstValidStrategy$7(DockerClientProviderStrategy.java:274)
 	at java.base/java.util.Optional.orElseThrow(Optional.java:403)
@@ -24,7 +24,7 @@ Caused by: java.lang.ExceptionInInitializerError: Exception java.lang.IllegalSta
 	at com.autoflowbilling.integration.config.AbstractIT.<clinit>(AbstractIT.java:30)
 	... 8 more
 
-com.autoflowbilling.integration.ServicoIT.deveAtualizarServico -- Time elapsed: 0 s <<< ERROR!
+com.autoflowbilling.integration.ServicoIT.deveAtualizarServico -- Time elapsed: 0.001 s <<< ERROR!
 java.lang.NoClassDefFoundError: Could not initialize class com.autoflowbilling.integration.ServicoIT
 	at java.base/jdk.internal.misc.Unsafe.ensureClassInitialized0(Native Method)
 	at java.base/jdk.internal.misc.Unsafe.ensureClassInitialized(Unsafe.java:1160)
@@ -32,8 +32,8 @@ java.lang.NoClassDefFoundError: Could not initialize class com.autoflowbilling.i
 	at java.base/java.lang.reflect.Constructor.newInstanceWithCaller(Constructor.java:499)
 	at java.base/java.lang.reflect.Constructor.newInstance(Constructor.java:486)
 	at java.base/java.util.Optional.orElseGet(Optional.java:364)
-	at java.base/java.util.ArrayList.forEach(ArrayList.java:1597)
-	at java.base/java.util.ArrayList.forEach(ArrayList.java:1597)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
 Caused by: java.lang.ExceptionInInitializerError: Exception java.lang.NoClassDefFoundError: Could not initialize class com.autoflowbilling.integration.config.AbstractIT [in thread "main"]
 	... 8 more
 
@@ -45,8 +45,8 @@ java.lang.NoClassDefFoundError: Could not initialize class com.autoflowbilling.i
 	at java.base/java.lang.reflect.Constructor.newInstanceWithCaller(Constructor.java:499)
 	at java.base/java.lang.reflect.Constructor.newInstance(Constructor.java:486)
 	at java.base/java.util.Optional.orElseGet(Optional.java:364)
-	at java.base/java.util.ArrayList.forEach(ArrayList.java:1597)
-	at java.base/java.util.ArrayList.forEach(ArrayList.java:1597)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
 Caused by: java.lang.ExceptionInInitializerError: Exception java.lang.NoClassDefFoundError: Could not initialize class com.autoflowbilling.integration.config.AbstractIT [in thread "main"]
 	... 8 more
 
@@ -58,8 +58,8 @@ java.lang.NoClassDefFoundError: Could not initialize class com.autoflowbilling.i
 	at java.base/java.lang.reflect.Constructor.newInstanceWithCaller(Constructor.java:499)
 	at java.base/java.lang.reflect.Constructor.newInstance(Constructor.java:486)
 	at java.base/java.util.Optional.orElseGet(Optional.java:364)
-	at java.base/java.util.ArrayList.forEach(ArrayList.java:1597)
-	at java.base/java.util.ArrayList.forEach(ArrayList.java:1597)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
 Caused by: java.lang.ExceptionInInitializerError: Exception java.lang.NoClassDefFoundError: Could not initialize class com.autoflowbilling.integration.config.AbstractIT [in thread "main"]
 	... 8 more
 
@@ -71,8 +71,8 @@ java.lang.NoClassDefFoundError: Could not initialize class com.autoflowbilling.i
 	at java.base/java.lang.reflect.Constructor.newInstanceWithCaller(Constructor.java:499)
 	at java.base/java.lang.reflect.Constructor.newInstance(Constructor.java:486)
 	at java.base/java.util.Optional.orElseGet(Optional.java:364)
-	at java.base/java.util.ArrayList.forEach(ArrayList.java:1597)
-	at java.base/java.util.ArrayList.forEach(ArrayList.java:1597)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
 Caused by: java.lang.ExceptionInInitializerError: Exception java.lang.NoClassDefFoundError: Could not initialize class com.autoflowbilling.integration.config.AbstractIT [in thread "main"]
 	... 8 more
 
@@ -84,8 +84,8 @@ java.lang.NoClassDefFoundError: Could not initialize class com.autoflowbilling.i
 	at java.base/java.lang.reflect.Constructor.newInstanceWithCaller(Constructor.java:499)
 	at java.base/java.lang.reflect.Constructor.newInstance(Constructor.java:486)
 	at java.base/java.util.Optional.orElseGet(Optional.java:364)
-	at java.base/java.util.ArrayList.forEach(ArrayList.java:1597)
-	at java.base/java.util.ArrayList.forEach(ArrayList.java:1597)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
 Caused by: java.lang.ExceptionInInitializerError: Exception java.lang.NoClassDefFoundError: Could not initialize class com.autoflowbilling.integration.config.AbstractIT [in thread "main"]
 	... 8 more
 
@@ -97,8 +97,8 @@ java.lang.NoClassDefFoundError: Could not initialize class com.autoflowbilling.i
 	at java.base/java.lang.reflect.Constructor.newInstanceWithCaller(Constructor.java:499)
 	at java.base/java.lang.reflect.Constructor.newInstance(Constructor.java:486)
 	at java.base/java.util.Optional.orElseGet(Optional.java:364)
-	at java.base/java.util.ArrayList.forEach(ArrayList.java:1597)
-	at java.base/java.util.ArrayList.forEach(ArrayList.java:1597)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
 Caused by: java.lang.ExceptionInInitializerError: Exception java.lang.NoClassDefFoundError: Could not initialize class com.autoflowbilling.integration.config.AbstractIT [in thread "main"]
 	... 8 more
 
@@ -110,8 +110,8 @@ java.lang.NoClassDefFoundError: Could not initialize class com.autoflowbilling.i
 	at java.base/java.lang.reflect.Constructor.newInstanceWithCaller(Constructor.java:499)
 	at java.base/java.lang.reflect.Constructor.newInstance(Constructor.java:486)
 	at java.base/java.util.Optional.orElseGet(Optional.java:364)
-	at java.base/java.util.ArrayList.forEach(ArrayList.java:1597)
-	at java.base/java.util.ArrayList.forEach(ArrayList.java:1597)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
 Caused by: java.lang.ExceptionInInitializerError: Exception java.lang.NoClassDefFoundError: Could not initialize class com.autoflowbilling.integration.config.AbstractIT [in thread "main"]
 	... 8 more
 
@@ -123,8 +123,8 @@ java.lang.NoClassDefFoundError: Could not initialize class com.autoflowbilling.i
 	at java.base/java.lang.reflect.Constructor.newInstanceWithCaller(Constructor.java:499)
 	at java.base/java.lang.reflect.Constructor.newInstance(Constructor.java:486)
 	at java.base/java.util.Optional.orElseGet(Optional.java:364)
-	at java.base/java.util.ArrayList.forEach(ArrayList.java:1597)
-	at java.base/java.util.ArrayList.forEach(ArrayList.java:1597)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
 Caused by: java.lang.ExceptionInInitializerError: Exception java.lang.NoClassDefFoundError: Could not initialize class com.autoflowbilling.integration.config.AbstractIT [in thread "main"]
 	... 8 more
 
@@ -136,12 +136,12 @@ java.lang.NoClassDefFoundError: Could not initialize class com.autoflowbilling.i
 	at java.base/java.lang.reflect.Constructor.newInstanceWithCaller(Constructor.java:499)
 	at java.base/java.lang.reflect.Constructor.newInstance(Constructor.java:486)
 	at java.base/java.util.Optional.orElseGet(Optional.java:364)
-	at java.base/java.util.ArrayList.forEach(ArrayList.java:1597)
-	at java.base/java.util.ArrayList.forEach(ArrayList.java:1597)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
 Caused by: java.lang.ExceptionInInitializerError: Exception java.lang.NoClassDefFoundError: Could not initialize class com.autoflowbilling.integration.config.AbstractIT [in thread "main"]
 	... 8 more
 
-com.autoflowbilling.integration.ServicoIT.deveRetornar404ServicoInexistente -- Time elapsed: 0 s <<< ERROR!
+com.autoflowbilling.integration.ServicoIT.deveRetornar404ServicoInexistente -- Time elapsed: 0.001 s <<< ERROR!
 java.lang.NoClassDefFoundError: Could not initialize class com.autoflowbilling.integration.ServicoIT
 	at java.base/jdk.internal.misc.Unsafe.ensureClassInitialized0(Native Method)
 	at java.base/jdk.internal.misc.Unsafe.ensureClassInitialized(Unsafe.java:1160)
@@ -149,8 +149,8 @@ java.lang.NoClassDefFoundError: Could not initialize class com.autoflowbilling.i
 	at java.base/java.lang.reflect.Constructor.newInstanceWithCaller(Constructor.java:499)
 	at java.base/java.lang.reflect.Constructor.newInstance(Constructor.java:486)
 	at java.base/java.util.Optional.orElseGet(Optional.java:364)
-	at java.base/java.util.ArrayList.forEach(ArrayList.java:1597)
-	at java.base/java.util.ArrayList.forEach(ArrayList.java:1597)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
 Caused by: java.lang.ExceptionInInitializerError: Exception java.lang.NoClassDefFoundError: Could not initialize class com.autoflowbilling.integration.config.AbstractIT [in thread "main"]
 	... 8 more
 

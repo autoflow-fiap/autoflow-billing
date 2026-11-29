@@ -1,24 +1,75 @@
-# Compiled class file
-*.class
+HELP.md
+target/
+/backend/target/*
+*/backend/target/*
+backend/.mvn/wrapper/maven-wrapper.jar
+!**/src/main/**/target/
+!**/src/test/**/target/
+.env
 
-# Log file
-*.log
+### STS ###
+.apt_generated
+.classpath
+.factorypath
+.project
+.settings
+.springBeans
+.sts4-cache
 
-# BlueJ files
-*.ctxt
 
-# Mobile Tools for Java (J2ME)
-.mtj.tmp/
+### IntelliJ IDEA ###
+.idea
+*.iws
+*.iml
+*.ipr
 
-# Package Files #
-*.jar
-*.war
-*.nar
-*.ear
-*.zip
-*.tar.gz
-*.rar
+### NetBeans ###
+/nbproject/private/
+/nbbuild/
+/dist/
+/nbdist/
+/.nb-gradle/
+build/
+!**/src/main/**/build/
+!**/src/test/**/build/
 
-# virtual machine crash logs, see http://www.java.com/en/download/help/error_hotspot.xml
-hs_err_pid*
-replay_pid*
+### VS Code ###
+.vscode/
+/docs/trello
+backend/.m2
+
+###Terraform###
+*.terraform
+*.terraform*
+*.terraform/
+*terraform/
+*/terraform*
+!infra/.terraform.lock.hcl
+!docs/terraform.md
+
+/docs/*
+!/docs/variables-and-secrets.md
+!/docs/variables-changelog.md
+!/docs/validacao-autenticacao-serverless.md
+!/docs/manual-configuracao-aws-ci-cd.md
+!/docs/kong-gateway-operations.md
+!/docs/plano-implementacao-microsservicos-saga.md
+.agent/*
+
+### Terraform: state, planos e configuração local sensível ###
+*.tfstate*
+*.tfvars*
+backend.*.hcl
+*.tfplan*
+*.plan*
+__pycache__/
+*.py[cod]
+crash.log
+crash.*.log
+.terraform.tfstate.lock.info
+.aws/
+credentials
+.env.*
+# Manifests Secret com conteúdo sensível não devem ser versionados
+/k8s/secret.yaml
+/k8s-local/secret.yaml

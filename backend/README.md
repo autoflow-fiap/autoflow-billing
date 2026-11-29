@@ -26,13 +26,13 @@ cd backend
 mvn spring-boot:run
 ```
 
-A API usa a porta `8081`.
+A API usa a porta `8082`.
 
 Para construir uma imagem isolada:
 
 ```bash
 docker build -t autoflow-backend .
-docker run --rm --env-file ../.env -p 8081:8081 autoflow-backend
+docker run --rm --env-file ../.env -p 8082:8082 autoflow-billing
 ```
 
 ## Configuração
@@ -94,8 +94,8 @@ Para a demonstração ponta a ponta do login serverless por CPF/CNPJ, use a
 [coleção Postman](postman/autoflow-serverless-auth.postman_collection.json) e o
 [roteiro de autenticação](../docs/openapi/README.md#demonstração-ponta-a-ponta-da-autenticação-serverless).
 
-- Swagger UI: <http://localhost:8081/swagger-ui.html>;
-- OpenAPI: <http://localhost:8081/v3/api-docs>;
+- Swagger UI: <http://localhost:8082/swagger-ui.html>;
+- OpenAPI: <http://localhost:8082/v3/api-docs>;
 - [OpenAPI versionado](../docs/openapi/autoflow-api.json);
 - [Guia de execução da API](../docs/openapi/README.md);
 - [Diagrama de sequência da abertura de OS](../docs/diagramas-sequencia/fluxo_principal.md);

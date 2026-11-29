@@ -29,7 +29,7 @@ public class OrcamentoPublicacaoAdapter implements OrcamentoPublicacaoGateway {
     private final Clock clock;
     @Value("${app.public-token-secret:CHANGE_ME}")
     private String tokenSecret;
-    @Value("${app.public-base-url:http://localhost:8081}")
+    @Value("${app.public-base-url:http://localhost:8082}")
     private String publicBaseUrl;
     @Value("${app.public-token-expiration-days:7}")
     private long tokenExpirationDays = 7;
