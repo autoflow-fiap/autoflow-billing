@@ -223,7 +223,7 @@ class PublicAcompanhamentoIT extends AbstractIT {
                 ) VALUES (
                     ?, 'OS-PUBLICA-1', 'PRINCIPAL', 1, 'DISPONIVEL', NOW(), NOW(),
                     100, 20, 120, 'Cliente IT', '12345678901',
-                    'cliente.it@autoflowbilling.com', '11999999999', 'ABC1D23',
+                    'cliente.it@autoflow.com', '11999999999', 'ABC1D23',
                     'Honda', 'Civic', 2020
                 ) RETURNING id
                 """, Long.class, ordemServicoId);
@@ -246,7 +246,7 @@ class PublicAcompanhamentoIT extends AbstractIT {
     ) {
         Long clienteId = jdbcTemplate.queryForObject("""
                 INSERT INTO clientes (nome, cpf_cnpj, telefone, email)
-                VALUES ('Cliente IT', '12345678901', '11999999999', 'cliente.it@autoflowbilling.com')
+                VALUES ('Cliente IT', '12345678901', '11999999999', 'cliente.it@autoflow.com')
                 RETURNING id
                 """, Long.class);
         Long veiculoId = jdbcTemplate.queryForObject("""
@@ -265,7 +265,7 @@ class PublicAcompanhamentoIT extends AbstractIT {
                     acompanhamento_token_expira_em
                 ) VALUES (
                     'OS-PUBLICA-1', ?, ?, ?, NOW() - INTERVAL '1 day',
-                    'Cliente IT', '12345678901', 'cliente.it@autoflowbilling.com', '11999999999',
+                    'Cliente IT', '12345678901', 'cliente.it@autoflow.com', '11999999999',
                     ?, NOW(), ?, ?, ?
                 ) RETURNING id
                 """, Long.class, clienteId, veiculoId, status, execucaoIniciadaEm,
