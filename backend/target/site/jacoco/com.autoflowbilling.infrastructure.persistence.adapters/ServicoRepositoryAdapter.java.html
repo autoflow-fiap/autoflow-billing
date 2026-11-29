@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="pt"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>ServicoRepositoryAdapter.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">autoflow-billing</a> &gt; <a href="index.source.html" class="el_package">com.autoflowbilling.infrastructure.persistence.adapters</a> &gt; <span class="el_source">ServicoRepositoryAdapter.java</span></div><h1>ServicoRepositoryAdapter.java</h1><pre class="source lang-java linenums">package com.autoflowbilling.infrastructure.persistence.adapters;
+
+import com.autoflowbilling.application.gateway.ServicoGateway;
+import com.autoflowbilling.application.input.servico.PageInput;
+import com.autoflowbilling.application.output.servico.PageOutput;
+import com.autoflowbilling.domain.servico.Servico;
+import com.autoflowbilling.infrastructure.persistence.entity.servico.ServicoEntity;
+import com.autoflowbilling.infrastructure.persistence.mapper.ServicoPersistenceMapper;
+import com.autoflowbilling.infrastructure.persistence.repository.ServicoRepository;
+import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Sort;
+import org.springframework.stereotype.Component;
+
+import java.util.Optional;
+
+@Component
+@RequiredArgsConstructor
+public class ServicoRepositoryAdapter implements ServicoGateway {
+
+    private final ServicoRepository servicoRepository;
+    private final ServicoPersistenceMapper servicoMapper;
+
+    @Override
+    public Servico save(Servico servico) {
+<span class="fc" id="L27">        ServicoEntity entity = servicoMapper.mapToEntity(servico);</span>
+<span class="fc" id="L28">        return servicoMapper.mapToDomain(servicoRepository.save(entity));</span>
+    }
+
+    @Override
+    public Servico update(Servico servico) {
+<span class="fc" id="L33">        ServicoEntity entity = servicoRepository.findById(servico.id()).orElseThrow();</span>
+<span class="fc" id="L34">        servicoMapper.updateEntity(servico, entity);</span>
+<span class="fc" id="L35">        return servicoMapper.mapToDomain(servicoRepository.save(entity));</span>
+    }
+
+    @Override
+    public Optional&lt;Servico&gt; findById(Long id) {
+<span class="fc" id="L40">        return servicoRepository.findById(id).map(servicoMapper::mapToDomain);</span>
+    }
+
+    @Override
+    public boolean existsByNomeIgnoreCase(String nome) {
+<span class="fc" id="L45">        return servicoRepository.findByNomeIgnoreCase(nome).isPresent();</span>
+    }
+
+    @Override
+    public PageOutput&lt;Servico&gt; findAllByAtivoTrue(PageInput page) {
+<span class="fc" id="L50">        PageRequest pageable = PageRequest.of(page.page(), page.size(), Sort.by(&quot;id&quot;).descending());</span>
+<span class="fc" id="L51">        Page&lt;Servico&gt; result = servicoRepository.findAllByAtivoTrue(pageable)</span>
+<span class="fc" id="L52">                .map(servicoMapper::mapToDomain);</span>
+<span class="fc" id="L53">        return new PageOutput&lt;&gt;(result.getContent(), result.getNumber(), result.getSize(), result.getTotalElements());</span>
+    }
+
+    @Override
+    public void inativar(Long id) {
+<span class="fc" id="L58">        ServicoEntity entity = servicoRepository.findById(id).orElseThrow();</span>
+<span class="fc" id="L59">        entity.setAtivo(false);</span>
+<span class="fc" id="L60">        servicoRepository.save(entity);</span>
+<span class="fc" id="L61">    }</span>
+
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.13.202504020838</span></div></body></html>

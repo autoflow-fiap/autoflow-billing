@@ -1,0 +1,87 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="pt"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>AcompanhamentoPublicoRepositoryAdapter.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">autoflow-billing</a> &gt; <a href="index.source.html" class="el_package">com.autoflowbilling.infrastructure.persistence.adapters</a> &gt; <span class="el_source">AcompanhamentoPublicoRepositoryAdapter.java</span></div><h1>AcompanhamentoPublicoRepositoryAdapter.java</h1><pre class="source lang-java linenums">package com.autoflowbilling.infrastructure.persistence.adapters;
+
+import com.autoflowbilling.application.exception.OrdemServicoNaoEncontradaException;
+import com.autoflowbilling.application.gateway.AcompanhamentoPublicoGateway;
+import com.autoflowbilling.domain.orcamento.StatusOrcamento;
+import com.autoflowbilling.domain.ordemservico.OrdemServico;
+import com.autoflowbilling.domain.ordemservico.acompanhamento.AcessoAcompanhamento;
+import com.autoflowbilling.infrastructure.persistence.entity.orcamento.OrcamentoPersistenceEntity;
+import com.autoflowbilling.infrastructure.persistence.entity.ordemservico.OrdemServicoEntity;
+import com.autoflowbilling.infrastructure.persistence.mapper.ordemservico.OrdemServicoPersistenceMapper;
+import com.autoflowbilling.infrastructure.persistence.repository.OrcamentoRepository;
+import com.autoflowbilling.infrastructure.persistence.repository.OrdemServicoRepository;
+import jakarta.transaction.Transactional;
+import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Component;
+
+import java.util.Optional;
+
+@Component
+@RequiredArgsConstructor
+public class AcompanhamentoPublicoRepositoryAdapter
+        implements AcompanhamentoPublicoGateway {
+
+    private final OrdemServicoRepository repository;
+    private final OrcamentoRepository orcamentoRepository;
+    private final OrdemServicoPersistenceMapper ordemServicoMapper;
+
+    @Override
+    @Transactional
+    public void salvar(
+            Long ordemServicoId,
+            AcessoAcompanhamento acesso
+    ) {
+<span class="fc" id="L34">        OrdemServicoEntity ordemServicoEntity = repository</span>
+<span class="fc" id="L35">                .findById(ordemServicoId)</span>
+<span class="fc" id="L36">                .orElseThrow(</span>
+<span class="fc" id="L37">                        () -&gt; new OrdemServicoNaoEncontradaException(</span>
+                                ordemServicoId
+                        )
+                );
+<span class="fc" id="L41">        OrdemServico ordemServico = ordemServicoMapper.toDomain(ordemServicoEntity);</span>
+<span class="fc" id="L42">        ordemServico.configurarAcompanhamentoPublico(</span>
+<span class="fc" id="L43">                acesso.tokenHash(),</span>
+<span class="fc" id="L44">                acesso.criadoEm(),</span>
+<span class="fc" id="L45">                acesso.expiraEm()</span>
+        );
+
+<span class="fc" id="L48">        repository.save(ordemServicoMapper.toEntity(ordemServico));</span>
+<span class="fc" id="L49">    }</span>
+
+    @Override
+    @Transactional
+    public Optional&lt;DadosAcompanhamentoPublico&gt;
+    buscarPorTokenHash(String tokenHash) {
+<span class="fc" id="L55">        return repository</span>
+<span class="fc" id="L56">                .findByAcompanhamentoTokenHash(tokenHash)</span>
+<span class="fc" id="L57">                .map(this::toDados);</span>
+    }
+
+    private DadosAcompanhamentoPublico toDados(
+            OrdemServicoEntity ordemServicoEntity
+    ) {
+<span class="fc" id="L63">        OrdemServico ordemServico = ordemServicoMapper.toDomain(ordemServicoEntity);</span>
+<span class="fc" id="L64">        AcessoAcompanhamento acesso =</span>
+                new AcessoAcompanhamento(
+<span class="fc" id="L66">                        ordemServico.getAcompanhamentoTokenHash(),</span>
+<span class="fc" id="L67">                        ordemServico.getAcompanhamentoTokenCriadoEm(),</span>
+<span class="fc" id="L68">                        ordemServico.getAcompanhamentoTokenExpiraEm(),</span>
+<span class="fc" id="L69">                        ordemServico.getAcompanhamentoTokenRevogadoEm()</span>
+                );
+
+<span class="fc" id="L72">        return new DadosAcompanhamentoPublico(</span>
+<span class="fc" id="L73">                ordemServico.getNumeroOs(),</span>
+<span class="fc" id="L74">                ordemServico.getStatus(),</span>
+<span class="fc" id="L75">                ordemServico.getDataAbertura(),</span>
+<span class="fc" id="L76">                ordemServico.getExecucaoIniciadaEm(),</span>
+<span class="fc" id="L77">                ordemServico.getFinalizadaEm(),</span>
+<span class="fc" id="L78">                ordemServico.getEntregueEm(),</span>
+<span class="fc" id="L79">                orcamentoRepository.findTopByNumeroOsOrderByVersaoDesc(ordemServico.getNumeroOs())</span>
+<span class="fc bfc" id="L80" title="All 2 branches covered.">                        .filter(orcamento -&gt; orcamento.getStatus() == StatusOrcamento.DISPONIVEL)</span>
+<span class="fc" id="L81">                        .map(OrcamentoPersistenceEntity::getId)</span>
+<span class="fc" id="L82">                        .orElse(null),</span>
+                acesso
+        );
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.13.202504020838</span></div></body></html>

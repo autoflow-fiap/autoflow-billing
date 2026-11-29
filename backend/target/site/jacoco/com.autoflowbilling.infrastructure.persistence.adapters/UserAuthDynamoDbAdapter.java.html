@@ -1,0 +1,135 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="pt"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>UserAuthDynamoDbAdapter.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">autoflow-billing</a> &gt; <a href="index.source.html" class="el_package">com.autoflowbilling.infrastructure.persistence.adapters</a> &gt; <span class="el_source">UserAuthDynamoDbAdapter.java</span></div><h1>UserAuthDynamoDbAdapter.java</h1><pre class="source lang-java linenums">package com.autoflowbilling.infrastructure.persistence.adapters;
+
+import com.autoflowbilling.application.gateway.UserAuthGateway;
+import com.autoflowbilling.domain.cliente.ClienteStatus;
+import com.autoflowbilling.domain.usuario.Usuario;
+import com.autoflowbilling.infrastructure.persistence.entity.usuario.UserAuthEntity;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.stereotype.Component;
+import software.amazon.awssdk.services.dynamodb.DynamoDbClient;
+import software.amazon.awssdk.services.dynamodb.model.AttributeValue;
+import software.amazon.awssdk.services.dynamodb.model.DeleteItemRequest;
+import software.amazon.awssdk.services.dynamodb.model.PutItemRequest;
+
+import javax.crypto.Mac;
+import javax.crypto.spec.SecretKeySpec;
+import java.nio.charset.StandardCharsets;
+import java.security.GeneralSecurityException;
+import java.util.HexFormat;
+import java.util.Map;
+import java.util.Objects;
+
+@Component
+public class UserAuthDynamoDbAdapter implements UserAuthGateway {
+
+    private static final String HMAC_ALGORITHM = &quot;HmacSHA256&quot;;
+    private static final String ACTIVE = &quot;ACTIVE&quot;;
+    private static final String INACTIVE = &quot;INACTIVE&quot;;
+
+    private final DynamoDbClient dynamoDbClient;
+    private final String tableName;
+    private final SecretKeySpec hmacKey;
+
+    public UserAuthDynamoDbAdapter(
+            DynamoDbClient dynamoDbClient,
+            @Value(&quot;${app.auth-dynamodb.table-name}&quot;) String tableName,
+<span class="fc" id="L36">            @Value(&quot;${app.auth-dynamodb.cpf-hmac-secret}&quot;) String cpfHmacSecret) {</span>
+<span class="pc bpc" id="L37" title="1 of 2 branches missed.">        if (tableName.isBlank()) {</span>
+<span class="nc" id="L38">            throw new IllegalArgumentException(&quot;AUTH_DYNAMODB_TABLE não pode estar vazio&quot;);</span>
+        }
+<span class="pc bpc" id="L40" title="1 of 2 branches missed.">        if (cpfHmacSecret.isBlank()) {</span>
+<span class="nc" id="L41">            throw new IllegalArgumentException(&quot;AUTH_CPF_HMAC_SECRET não pode estar vazio&quot;);</span>
+        }
+<span class="fc" id="L43">        this.dynamoDbClient = dynamoDbClient;</span>
+<span class="fc" id="L44">        this.tableName = tableName;</span>
+<span class="fc" id="L45">        this.hmacKey = new SecretKeySpec(cpfHmacSecret.getBytes(StandardCharsets.UTF_8), HMAC_ALGORITHM);</span>
+<span class="fc" id="L46">    }</span>
+
+    @Override
+    public void save(Usuario usuario) {
+<span class="fc" id="L50">        save(usuario, ACTIVE);</span>
+<span class="fc" id="L51">    }</span>
+
+    @Override
+    public void save(Usuario usuario, ClienteStatus clienteStatus) {
+<span class="fc" id="L55">        save(usuario, toCredentialStatus(clienteStatus));</span>
+<span class="fc" id="L56">    }</span>
+
+    @Override
+    public void save(Usuario usuario, ClienteStatus clienteStatus, String previousCpfCnpj) {
+<span class="fc" id="L60">        save(usuario, clienteStatus);</span>
+<span class="pc bpc" id="L61" title="2 of 4 branches missed.">        if (previousCpfCnpj != null &amp;&amp; !sameCpf(previousCpfCnpj, usuario.getCpfCnpj())) {</span>
+<span class="fc" id="L62">            deleteByCpfCnpj(previousCpfCnpj);</span>
+        }
+<span class="fc" id="L64">    }</span>
+
+    @Override
+    public void delete(Usuario usuario) {
+<span class="fc" id="L68">        deleteByCpfCnpj(usuario.getCpfCnpj());</span>
+<span class="fc" id="L69">    }</span>
+
+    private void save(Usuario usuario, String status) {
+<span class="fc" id="L72">        Objects.requireNonNull(usuario.getId(), &quot;O usuário precisa estar persistido antes da sincronização&quot;);</span>
+<span class="pc bpc" id="L73" title="2 of 4 branches missed.">        if (usuario.getSenha() == null || usuario.getSenha().isBlank()) {</span>
+<span class="nc" id="L74">            throw new IllegalStateException(&quot;O usuário não possui passwordHash para sincronizar&quot;);</span>
+        }
+<span class="pc bpc" id="L76" title="1 of 2 branches missed.">        if (usuario.getRole() == null) {</span>
+<span class="nc" id="L77">            throw new IllegalStateException(&quot;O usuário não possui role para sincronizar&quot;);</span>
+        }
+
+<span class="fc" id="L80">        UserAuthEntity item = new UserAuthEntity();</span>
+<span class="fc" id="L81">        item.setCpfCnpj(&quot;CPF#&quot; + hmacCpf(usuario.getCpfCnpj()));</span>
+<span class="fc" id="L82">        item.setUserId(&quot;usr-&quot; + usuario.getId());</span>
+<span class="fc" id="L83">        item.setPasswordHash(usuario.getSenha());</span>
+<span class="fc" id="L84">        item.setRole(usuario.getRole().name());</span>
+<span class="fc" id="L85">        item.setStatus(status);</span>
+
+<span class="fc" id="L87">        dynamoDbClient.putItem(PutItemRequest.builder()</span>
+<span class="fc" id="L88">                .tableName(tableName)</span>
+<span class="fc" id="L89">                .item(Map.of(</span>
+<span class="fc" id="L90">                        &quot;cpfCnpj&quot;, stringAttribute(item.getCpfCnpj()),</span>
+<span class="fc" id="L91">                        &quot;userId&quot;, stringAttribute(item.getUserId()),</span>
+<span class="fc" id="L92">                        &quot;passwordHash&quot;, stringAttribute(item.getPasswordHash()),</span>
+<span class="fc" id="L93">                        &quot;role&quot;, stringAttribute(item.getRole()),</span>
+<span class="fc" id="L94">                        &quot;status&quot;, stringAttribute(item.getStatus())))</span>
+<span class="fc" id="L95">                .build());</span>
+<span class="fc" id="L96">    }</span>
+
+    private void deleteByCpfCnpj(String cpfCnpj) {
+<span class="fc" id="L99">        dynamoDbClient.deleteItem(DeleteItemRequest.builder()</span>
+<span class="fc" id="L100">                .tableName(tableName)</span>
+<span class="fc" id="L101">                .key(Map.of(&quot;cpfCnpj&quot;, stringAttribute(&quot;CPF#&quot; + hmacCpf(cpfCnpj))))</span>
+<span class="fc" id="L102">                .build());</span>
+<span class="fc" id="L103">    }</span>
+
+    private String hmacCpf(String cpfCnpj) {
+<span class="pc bpc" id="L106" title="1 of 2 branches missed.">        String normalizedCpf = cpfCnpj == null ? &quot;&quot; : cpfCnpj.replaceAll(&quot;\\D&quot;, &quot;&quot;);</span>
+<span class="pc bpc" id="L107" title="1 of 2 branches missed.">        if (normalizedCpf.isBlank()) {</span>
+<span class="nc" id="L108">            throw new IllegalArgumentException(&quot;CPF/CNPJ inválido para gerar a chave de autenticação&quot;);</span>
+        }
+        try {
+<span class="fc" id="L111">            Mac mac = Mac.getInstance(HMAC_ALGORITHM);</span>
+<span class="fc" id="L112">            mac.init(hmacKey);</span>
+<span class="fc" id="L113">            return HexFormat.of().formatHex(mac.doFinal(normalizedCpf.getBytes(StandardCharsets.UTF_8)));</span>
+<span class="nc" id="L114">        } catch (GeneralSecurityException exception) {</span>
+<span class="nc" id="L115">            throw new IllegalStateException(&quot;Não foi possível gerar HMAC-SHA256 para o CPF/CNPJ&quot;, exception);</span>
+        }
+    }
+
+    private boolean sameCpf(String first, String second) {
+<span class="fc" id="L120">        return Objects.equals(normalizeCpf(first), normalizeCpf(second));</span>
+    }
+
+    private String normalizeCpf(String cpfCnpj) {
+<span class="pc bpc" id="L124" title="1 of 2 branches missed.">        return cpfCnpj == null ? &quot;&quot; : cpfCnpj.replaceAll(&quot;\\D&quot;, &quot;&quot;);</span>
+    }
+
+    private String toCredentialStatus(ClienteStatus status) {
+<span class="fc bfc" id="L128" title="All 2 branches covered.">        return status == ClienteStatus.INATIVO ? INACTIVE : ACTIVE;</span>
+    }
+
+    private AttributeValue stringAttribute(String value) {
+<span class="fc" id="L132">        return AttributeValue.builder().s(value).build();</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.13.202504020838</span></div></body></html>

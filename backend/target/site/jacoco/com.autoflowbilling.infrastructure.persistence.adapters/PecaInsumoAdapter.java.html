@@ -1,0 +1,127 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="pt"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>PecaInsumoAdapter.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">autoflow-billing</a> &gt; <a href="index.source.html" class="el_package">com.autoflowbilling.infrastructure.persistence.adapters</a> &gt; <span class="el_source">PecaInsumoAdapter.java</span></div><h1>PecaInsumoAdapter.java</h1><pre class="source lang-java linenums">package com.autoflowbilling.infrastructure.persistence.adapters;
+
+import com.autoflowbilling.application.gateway.EstoqueGateway;
+import com.autoflowbilling.application.gateway.PecaInsumoGateway;
+import com.autoflowbilling.application.input.PageQuery;
+import com.autoflowbilling.application.input.pecainsumo.PecaInsumoFiltro;
+import com.autoflowbilling.application.input.pecainsumo.PecaInsumoInput;
+import com.autoflowbilling.application.output.PageResult;
+import com.autoflowbilling.application.output.pecainsumo.EstoqueItemOutput;
+import com.autoflowbilling.application.output.pecainsumo.PecaInsumoOutput;
+import com.autoflowbilling.infrastructure.persistence.entity.pecainsumo.PecaInsumoEntity;
+import com.autoflowbilling.infrastructure.persistence.mapper.PecaInsumoPersistenceMapper;
+import com.autoflowbilling.infrastructure.persistence.repository.PecaInsumoRepository;
+import com.autoflowbilling.infrastructure.persistence.repository.PecaInsumoSpecifications;
+import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Sort;
+import org.springframework.stereotype.Component;
+
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.function.Function;
+import java.util.stream.Collectors;
+
+@Component
+@RequiredArgsConstructor
+public class PecaInsumoAdapter implements PecaInsumoGateway, EstoqueGateway {
+
+    private final PecaInsumoRepository pecaInsumoRepository;
+    private final PecaInsumoPersistenceMapper mapper;
+
+    @Override
+    public Optional&lt;PecaInsumoOutput&gt; findById(Long id) {
+<span class="fc" id="L36">        return pecaInsumoRepository.findById(id).map(mapper::toOutput);</span>
+    }
+
+    @Override
+    public Optional&lt;PecaInsumoOutput&gt; findByNomeIgnoreCase(String nome) {
+<span class="fc" id="L41">        return pecaInsumoRepository.findByNomeIgnoreCase(nome).map(mapper::toOutput);</span>
+    }
+
+    @Override
+    public PecaInsumoOutput save(PecaInsumoInput input) {
+<span class="fc" id="L46">        return mapper.toOutput(pecaInsumoRepository.save(mapper.toEntity(input)));</span>
+    }
+
+    @Override
+    public PecaInsumoOutput update(Long id, PecaInsumoInput input) {
+<span class="nc" id="L51">        PecaInsumoEntity entity = pecaInsumoRepository.findById(id)</span>
+<span class="nc" id="L52">                .orElseThrow(() -&gt; new IllegalStateException(&quot;Peça/Insumo não encontrado: &quot; + id));</span>
+<span class="nc" id="L53">        mapper.updateEntity(input, entity);</span>
+<span class="nc" id="L54">        return mapper.toOutput(pecaInsumoRepository.save(entity));</span>
+    }
+
+    @Override
+    public List&lt;PecaInsumoOutput&gt; findAll() {
+<span class="fc" id="L59">        return pecaInsumoRepository.findAll().stream().map(mapper::toOutput).toList();</span>
+    }
+
+    @Override
+    public PageResult&lt;PecaInsumoOutput&gt; findAll(PecaInsumoFiltro filtro, PageQuery pageQuery) {
+<span class="fc" id="L64">        Page&lt;PecaInsumoEntity&gt; page = pecaInsumoRepository.findAll(</span>
+<span class="fc" id="L65">                PecaInsumoSpecifications.comFiltros(filtro.nome(), filtro.tipo()),</span>
+<span class="fc" id="L66">                PageRequest.of(pageQuery.page(), pageQuery.size(), Sort.by(&quot;nome&quot;).ascending()));</span>
+<span class="fc" id="L67">        return new PageResult&lt;&gt;(page.getContent().stream().map(mapper::toOutput).toList(), page.getTotalElements(),</span>
+<span class="fc" id="L68">                pageQuery.page(), pageQuery.size());</span>
+    }
+
+    @Override
+    public boolean existsById(Long id) {
+<span class="fc" id="L73">        return pecaInsumoRepository.existsById(id);</span>
+    }
+
+    @Override
+    public void deleteById(Long id) {
+<span class="fc" id="L78">        pecaInsumoRepository.deleteById(id);</span>
+<span class="fc" id="L79">    }</span>
+
+    @Override
+    public List&lt;EstoqueItemOutput&gt; findAllById(List&lt;Long&gt; ids) {
+<span class="fc" id="L83">        return toEstoqueOutput(pecaInsumoRepository.findAllById(ids));</span>
+    }
+
+    @Override
+    public List&lt;EstoqueItemOutput&gt; findAllByIdForUpdate(List&lt;Long&gt; ids) {
+<span class="fc" id="L88">        return toEstoqueOutput(pecaInsumoRepository.findAllByIdForUpdate(ids));</span>
+    }
+
+    @Override
+    public void saveAll(List&lt;EstoqueItemOutput&gt; alterados) {
+<span class="fc bfc" id="L93" title="All 2 branches covered.">        if (alterados.isEmpty()) {</span>
+<span class="fc" id="L94">            return;</span>
+        }
+
+<span class="fc" id="L97">        List&lt;Long&gt; ids = alterados.stream().map(EstoqueItemOutput::id).toList();</span>
+<span class="fc" id="L98">        Map&lt;Long, PecaInsumoEntity&gt; entidades = pecaInsumoRepository.findAllById(ids).stream()</span>
+<span class="fc" id="L99">                .collect(Collectors.toMap(PecaInsumoEntity::getId, Function.identity()));</span>
+
+<span class="fc" id="L101">        List&lt;PecaInsumoEntity&gt; entidadesAlteradas = alterados.stream()</span>
+<span class="fc" id="L102">                .map(item -&gt; {</span>
+<span class="fc" id="L103">                    PecaInsumoEntity entidade = entidades.get(item.id());</span>
+<span class="fc bfc" id="L104" title="All 2 branches covered.">                    if (entidade == null) {</span>
+<span class="fc" id="L105">                        throw new IllegalStateException(&quot;Peça/Insumo não encontrado com o ID: &quot; + item.id());</span>
+                    }
+<span class="fc" id="L107">                    entidade.setQuantidade(item.quantidade());</span>
+<span class="fc" id="L108">                    return entidade;</span>
+                })
+<span class="fc" id="L110">                .toList();</span>
+
+<span class="fc" id="L112">        pecaInsumoRepository.saveAll(entidadesAlteradas);</span>
+<span class="fc" id="L113">    }</span>
+
+    private List&lt;EstoqueItemOutput&gt; toEstoqueOutput(List&lt;PecaInsumoEntity&gt; itens) {
+<span class="fc" id="L116">        return itens.stream()</span>
+<span class="fc" id="L117">                .map(item -&gt; new EstoqueItemOutput(</span>
+<span class="fc" id="L118">                        item.getId(),</span>
+<span class="fc" id="L119">                        item.getNome(),</span>
+<span class="fc" id="L120">                        item.getTipo(),</span>
+<span class="fc" id="L121">                        item.getValor(),</span>
+<span class="fc" id="L122">                        item.getQuantidade()</span>
+                ))
+<span class="fc" id="L124">                .toList();</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.13.202504020838</span></div></body></html>

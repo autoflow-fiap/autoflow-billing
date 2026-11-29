@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="pt"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>OrcamentoNotificacaoAdapter.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">autoflow-billing</a> &gt; <a href="index.source.html" class="el_package">com.autoflowbilling.infrastructure.orcamento</a> &gt; <span class="el_source">OrcamentoNotificacaoAdapter.java</span></div><h1>OrcamentoNotificacaoAdapter.java</h1><pre class="source lang-java linenums">package com.autoflowbilling.infrastructure.orcamento;
+
+import com.autoflowbilling.application.gateway.NotificacaoGateway;
+import com.autoflowbilling.application.gateway.OrcamentoNotificacaoGateway;
+import com.autoflowbilling.application.input.notificacao.MensagemNotificacao;
+import com.autoflowbilling.application.input.notificacao.OrcamentoNotificacao;
+import com.autoflowbilling.domain.orcamento.TipoOrcamento;
+import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Component;
+import org.springframework.util.StringUtils;
+
+@Component
+@RequiredArgsConstructor
+public class OrcamentoNotificacaoAdapter implements OrcamentoNotificacaoGateway {
+
+    private final NotificacaoGateway notificacaoGateway;
+
+    @Override
+    public void notificar(OrcamentoNotificacao notificacao) {
+<span class="pc bpc" id="L20" title="1 of 4 branches missed.">        if (notificacao == null || !StringUtils.hasText(notificacao.clienteEmail())) {</span>
+<span class="fc" id="L21">            return;</span>
+        }
+
+<span class="fc bfc" id="L24" title="All 2 branches covered.">        String assunto = TipoOrcamento.COMPLEMENTAR.equals(notificacao.tipo())</span>
+<span class="fc" id="L25">                ? &quot;Orçamento complementar aguardando aprovação - AutoFlow&quot;</span>
+<span class="fc" id="L26">                : &quot;Orçamento disponível - AutoFlow&quot;;</span>
+<span class="fc bfc" id="L27" title="All 2 branches covered.">        String corpo = TipoOrcamento.COMPLEMENTAR.equals(notificacao.tipo())</span>
+<span class="fc" id="L28">                ? mensagemComplementar(notificacao)</span>
+<span class="fc" id="L29">                : mensagemPrincipal(notificacao);</span>
+<span class="fc" id="L30">        notificacaoGateway.enviar(new MensagemNotificacao(notificacao.clienteEmail(), assunto, corpo));</span>
+<span class="fc" id="L31">    }</span>
+
+    private String mensagemPrincipal(OrcamentoNotificacao notificacao) {
+<span class="fc" id="L34">        return &quot;&quot;&quot;</span>
+                Olá, %s.
+                
+                O orçamento #%d da sua ordem de serviço %s está disponível.
+                
+                Para baixar o PDF do orçamento, acesse o link abaixo:
+                
+                %s%s
+                
+                Atenciosamente,
+                AutoFlow
+<span class="fc" id="L45">                &quot;&quot;&quot;.formatted(</span>
+<span class="fc" id="L46">                notificacao.clienteNome(), notificacao.orcamentoId(), notificacao.numeroOs(),</span>
+<span class="fc" id="L47">                notificacao.urlPublica(), trechoLinkDecisao(notificacao, &quot;Para aprovar ou recusar o orçamento, acesse:&quot;));</span>
+    }
+
+    private String mensagemComplementar(OrcamentoNotificacao notificacao) {
+<span class="fc" id="L51">        return &quot;&quot;&quot;</span>
+                Olá, %s.
+                
+                Durante a execução da ordem de serviço %s, identificamos a necessidade de um orçamento complementar.
+                
+                O orçamento complementar #%d está disponível para sua análise e aprovação.
+                
+                Para baixar o PDF do orçamento complementar, acesse o link abaixo:
+                
+                %s%s
+                
+                Importante: este orçamento é complementar ao orçamento principal já aprovado.
+                
+                Atenciosamente,
+                AutoFlow
+<span class="fc" id="L66">                &quot;&quot;&quot;.formatted(</span>
+<span class="fc" id="L67">                notificacao.clienteNome(), notificacao.numeroOs(), notificacao.orcamentoId(),</span>
+<span class="fc" id="L68">                notificacao.urlPublica(), trechoLinkDecisao(</span>
+                        notificacao,
+                        &quot;Para aprovar ou recusar o orçamento complementar, acesse:&quot;));
+    }
+
+    private String trechoLinkDecisao(OrcamentoNotificacao notificacao, String label) {
+<span class="fc bfc" id="L74" title="All 2 branches covered.">        return StringUtils.hasText(notificacao.urlDecisao())</span>
+<span class="fc" id="L75">                ? &quot;\n\n&quot; + label + &quot;\n\n&quot; + notificacao.urlDecisao() + &quot;\n&quot;</span>
+<span class="fc" id="L76">                : &quot;&quot;;</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.13.202504020838</span></div></body></html>

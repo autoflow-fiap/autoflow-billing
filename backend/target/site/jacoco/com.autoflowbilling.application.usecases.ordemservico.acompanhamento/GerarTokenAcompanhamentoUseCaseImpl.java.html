@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="pt"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>GerarTokenAcompanhamentoUseCaseImpl.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">autoflow-billing</a> &gt; <a href="index.source.html" class="el_package">com.autoflowbilling.application.usecases.ordemservico.acompanhamento</a> &gt; <span class="el_source">GerarTokenAcompanhamentoUseCaseImpl.java</span></div><h1>GerarTokenAcompanhamentoUseCaseImpl.java</h1><pre class="source lang-java linenums">package com.autoflowbilling.application.usecases.ordemservico.acompanhamento;
+
+import com.autoflowbilling.application.gateway.AcompanhamentoPublicoGateway;
+import com.autoflowbilling.application.gateway.TokenAcompanhamentoGateway;
+import com.autoflowbilling.application.output.ordemservico.acompanhamento.TokenAcompanhamentoOutput;
+import com.autoflowbilling.application.port.in.ordemservico.acompanhamento.GerarTokenAcompanhamentoUseCase;
+import com.autoflowbilling.domain.ordemservico.acompanhamento.AcessoAcompanhamento;
+import lombok.RequiredArgsConstructor;
+
+import java.time.Clock;
+import java.time.LocalDateTime;
+
+
+@RequiredArgsConstructor
+public class GerarTokenAcompanhamentoUseCaseImpl implements GerarTokenAcompanhamentoUseCase {
+
+    private static final long VALIDADE_TOKEN_EM_DIAS = 30;
+
+    private final TokenAcompanhamentoGateway tokenGateway;
+    private final AcompanhamentoPublicoGateway acompanhamentoGateway;
+    private final Clock clock;
+
+    @Override
+    public TokenAcompanhamentoOutput execute(
+            Long ordemServicoId
+    ) {
+<span class="fc" id="L27">        validarOrdemServicoId(ordemServicoId);</span>
+
+<span class="fc" id="L29">        TokenAcompanhamentoOutput tokenGerado =</span>
+<span class="fc" id="L30">                tokenGateway.gerar();</span>
+
+<span class="fc" id="L32">        LocalDateTime criadoEm =</span>
+<span class="fc" id="L33">                LocalDateTime.now(clock);</span>
+
+<span class="fc" id="L35">        AcessoAcompanhamento acesso =</span>
+                new AcessoAcompanhamento(
+<span class="fc" id="L37">                        tokenGerado.hash(),</span>
+                        criadoEm,
+<span class="fc" id="L39">                        criadoEm.plusDays(</span>
+                                VALIDADE_TOKEN_EM_DIAS
+                        ),
+                        null
+                );
+
+<span class="fc" id="L45">        acompanhamentoGateway.salvar(</span>
+                ordemServicoId,
+                acesso
+        );
+
+<span class="fc" id="L50">        return tokenGerado;</span>
+    }
+
+    private void validarOrdemServicoId(
+            Long ordemServicoId
+    ) {
+<span class="fc bfc" id="L56" title="All 2 branches covered.">        if (ordemServicoId == null) {</span>
+<span class="fc" id="L57">            throw new IllegalArgumentException(</span>
+                    &quot;ID da ordem de serviço é obrigatório&quot;
+            );
+        }
+
+<span class="fc bfc" id="L62" title="All 2 branches covered.">        if (ordemServicoId &lt;= 0) {</span>
+<span class="fc" id="L63">            throw new IllegalArgumentException(</span>
+                    &quot;ID da ordem de serviço deve ser positivo&quot;
+            );
+        }
+<span class="fc" id="L67">    }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.13.202504020838</span></div></body></html>

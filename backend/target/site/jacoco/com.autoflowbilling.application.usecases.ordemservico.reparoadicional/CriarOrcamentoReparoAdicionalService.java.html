@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="pt"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>CriarOrcamentoReparoAdicionalService.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">autoflow-billing</a> &gt; <a href="index.source.html" class="el_package">com.autoflowbilling.application.usecases.ordemservico.reparoadicional</a> &gt; <span class="el_source">CriarOrcamentoReparoAdicionalService.java</span></div><h1>CriarOrcamentoReparoAdicionalService.java</h1><pre class="source lang-java linenums">package com.autoflowbilling.application.usecases.ordemservico.reparoadicional;
+
+import com.autoflowbilling.application.gateway.OrcamentoComplementarGateway;
+import com.autoflowbilling.domain.orcamento.Orcamento;
+import com.autoflowbilling.domain.ordemservico.OrdemServico;
+import com.autoflowbilling.domain.ordemservico.reparoadicional.ReparoAdicional;
+import org.springframework.stereotype.Service;
+
+import java.time.LocalDateTime;
+
+@Service
+public class CriarOrcamentoReparoAdicionalService {
+
+    private final OrcamentoComplementarGateway gateway;
+
+<span class="fc" id="L16">    public CriarOrcamentoReparoAdicionalService(OrcamentoComplementarGateway gateway) {</span>
+<span class="fc" id="L17">        this.gateway = gateway;</span>
+<span class="fc" id="L18">    }</span>
+
+    public Orcamento criar(OrdemServico ordemServico, ReparoAdicional reparo, LocalDateTime dataHora) {
+<span class="fc" id="L21">        return gateway.criarESalvar(ordemServico, reparo, dataHora);</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.13.202504020838</span></div></body></html>

@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="pt"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>IniciarDiagnosticoUseCaseImpl.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">autoflow-billing</a> &gt; <a href="index.source.html" class="el_package">com.autoflowbilling.application.usecases.ordemservico</a> &gt; <span class="el_source">IniciarDiagnosticoUseCaseImpl.java</span></div><h1>IniciarDiagnosticoUseCaseImpl.java</h1><pre class="source lang-java linenums">package com.autoflowbilling.application.usecases.ordemservico;
+
+import com.autoflowbilling.application.exception.ApplicationException;
+import com.autoflowbilling.application.gateway.OrdemServicoGateway;
+import com.autoflowbilling.application.gateway.UsuarioGateway;
+import com.autoflowbilling.application.policy.OrdemServicoAccessPolicy;
+import com.autoflowbilling.application.port.in.ordemservico.IniciarDiagnosticoUseCase;
+import com.autoflowbilling.application.transaction.TransactionalUseCase;
+import com.autoflowbilling.domain.ordemservico.OrdemServico;
+import com.autoflowbilling.domain.usuario.RoleEnum;
+import com.autoflowbilling.domain.usuario.Usuario;
+import lombok.RequiredArgsConstructor;
+
+import java.time.Clock;
+import java.time.LocalDateTime;
+
+
+@RequiredArgsConstructor
+public class IniciarDiagnosticoUseCaseImpl implements IniciarDiagnosticoUseCase {
+    private final OrdemServicoGateway ordemServicoGateway;
+    private final UsuarioGateway usuarioGateway;
+    private final RegistrarHistoricoStatusOsService registrarHistoricoStatusOs;
+    private final OrdemServicoAccessPolicy accessPolicy;
+    private final Clock clock;
+
+    @TransactionalUseCase
+    @Override
+    public OrdemServico execute(String numeroOs, String emailUsuarioLogado) {
+<span class="fc" id="L29">        OrdemServico ordemServico = buscar(numeroOs);</span>
+<span class="fc" id="L30">        Usuario usuario = usuarioGateway.findByEmail(emailUsuarioLogado)</span>
+<span class="pc" id="L31">                .orElseThrow(() -&gt; ApplicationException.notFound(&quot;Usuário autenticado não encontrado.&quot;));</span>
+<span class="fc bfc" id="L32" title="All 2 branches covered.">        if (!RoleEnum.ADMIN.equals(usuario.getRole())) {</span>
+<span class="fc" id="L33">            accessPolicy.validarPodeAlterarDiagnostico(ordemServico, usuario);</span>
+        }
+<span class="fc" id="L35">        ordemServico.iniciarDiagnostico(LocalDateTime.now(clock));</span>
+<span class="fc" id="L36">        OrdemServico salva = ordemServicoGateway.save(ordemServico);</span>
+<span class="fc" id="L37">        registrarHistoricoStatusOs.registrar(salva);</span>
+<span class="fc" id="L38">        return salva;</span>
+    }
+
+    private OrdemServico buscar(String numeroOs) {
+<span class="fc" id="L42">        return ordemServicoGateway.findByNumeroOs(numeroOs)</span>
+<span class="pc" id="L43">                .orElseThrow(() -&gt; ApplicationException.notFound(&quot;Ordem de serviço não encontrada.&quot;));</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.13.202504020838</span></div></body></html>

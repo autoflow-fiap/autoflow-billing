@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="pt"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>OrdemServicoExecucaoController.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">autoflow-billing</a> &gt; <a href="index.source.html" class="el_package">com.autoflowbilling.presentation.ordemservico</a> &gt; <span class="el_source">OrdemServicoExecucaoController.java</span></div><h1>OrdemServicoExecucaoController.java</h1><pre class="source lang-java linenums">package com.autoflowbilling.presentation.ordemservico;
+
+import com.autoflowbilling.application.port.in.ordemservico.EntregarOrdemServicoUseCase;
+import com.autoflowbilling.application.port.in.ordemservico.FinalizarServicoUseCase;
+import com.autoflowbilling.application.port.in.ordemservico.IniciarServicoUseCase;
+import com.autoflowbilling.presentation.ordemservico.response.OrdemServicoResponse;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.security.SecurityRequirement;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import org.springframework.http.HttpStatus;
+import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.web.bind.annotation.*;
+
+@RestController
+@RequestMapping(&quot;/ordens-servico&quot;)
+@Tag(name = &quot;execução&quot;, description = &quot;Endpoints para execução e entrega das ordens de serviço&quot;)
+@SecurityRequirement(name = &quot;bearerAuth&quot;)
+public class OrdemServicoExecucaoController {
+
+    private final IniciarServicoUseCase iniciarServico;
+    private final FinalizarServicoUseCase finalizarServico;
+    private final EntregarOrdemServicoUseCase entregar;
+
+    public OrdemServicoExecucaoController(
+            IniciarServicoUseCase iniciarServico,
+            FinalizarServicoUseCase finalizarServico,
+<span class="fc" id="L27">            EntregarOrdemServicoUseCase entregar) {</span>
+<span class="fc" id="L28">        this.iniciarServico = iniciarServico;</span>
+<span class="fc" id="L29">        this.finalizarServico = finalizarServico;</span>
+<span class="fc" id="L30">        this.entregar = entregar;</span>
+<span class="fc" id="L31">    }</span>
+
+    @Operation(summary = &quot;Iniciar serviço da ordem de serviço&quot;,
+            description = &quot;Inicia a execução de um serviço da ordem de serviço&quot;)
+    @PatchMapping(&quot;/{numeroOs}/servicos/{servicoId}/iniciar&quot;)
+    @ResponseStatus(HttpStatus.ACCEPTED)
+    @PreAuthorize(&quot;hasAnyRole('ADMIN', 'MECANICO')&quot;)
+    public OrdemServicoResponse iniciar(@PathVariable String numeroOs, @PathVariable Long servicoId) {
+<span class="fc" id="L39">        return OrdemServicoResponse.fromDomain(iniciarServico.execute(numeroOs, servicoId));</span>
+    }
+
+    @Operation(summary = &quot;Finalizar serviço da ordem de serviço&quot;,
+            description = &quot;Finaliza a execução de um serviço da ordem de serviço&quot;)
+    @PatchMapping(&quot;/{numeroOs}/servicos/{servicoId}/finalizar&quot;)
+    @ResponseStatus(HttpStatus.ACCEPTED)
+    @PreAuthorize(&quot;hasAnyRole('ADMIN', 'MECANICO')&quot;)
+    public OrdemServicoResponse finalizar(@PathVariable String numeroOs, @PathVariable Long servicoId) {
+<span class="fc" id="L48">        return OrdemServicoResponse.fromDomain(finalizarServico.execute(numeroOs, servicoId));</span>
+    }
+
+    @Operation(summary = &quot;Entregar veículo ao cliente&quot;,
+            description = &quot;Conclui a ordem de serviço e registra a entrega do veículo ao cliente&quot;)
+    @PatchMapping(&quot;/{numeroOs}/entregar&quot;)
+    @ResponseStatus(HttpStatus.ACCEPTED)
+    @PreAuthorize(&quot;hasAnyRole('ADMIN', 'ATENDENTE')&quot;)
+    public OrdemServicoResponse entregar(@PathVariable String numeroOs) {
+<span class="fc" id="L57">        return OrdemServicoResponse.fromDomain(entregar.execute(numeroOs));</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.13.202504020838</span></div></body></html>

@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="pt"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>OrcamentoResumoOutput.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">autoflow-billing</a> &gt; <a href="index.source.html" class="el_package">com.autoflowbilling.application.output.ordemservico.acompanhamento</a> &gt; <span class="el_source">OrcamentoResumoOutput.java</span></div><h1>OrcamentoResumoOutput.java</h1><pre class="source lang-java linenums">package com.autoflowbilling.application.output.ordemservico.acompanhamento;
+
+import com.autoflowbilling.domain.orcamento.Orcamento;
+import com.autoflowbilling.domain.orcamento.StatusOrcamento;
+import com.autoflowbilling.domain.orcamento.TipoOrcamento;
+
+import java.math.BigDecimal;
+import java.time.LocalDateTime;
+
+<span class="fc" id="L10">public record OrcamentoResumoOutput(</span>
+        Long id,
+        TipoOrcamento tipo,
+        Integer versao,
+        StatusOrcamento status,
+        BigDecimal totalServicos,
+        BigDecimal totalItens,
+        BigDecimal totalGeral,
+        LocalDateTime criadoEm,
+        LocalDateTime disponibilizadoEm,
+        LocalDateTime aprovadoEm,
+        LocalDateTime reprovadoEm,
+        String mensagem
+) {
+    public static OrcamentoResumoOutput from(Orcamento orcamento) {
+<span class="fc" id="L25">        return new OrcamentoResumoOutput(</span>
+<span class="fc" id="L26">                orcamento.getId(), orcamento.getTipo(), orcamento.getVersao(),</span>
+<span class="fc" id="L27">                orcamento.getStatus(), orcamento.getTotalServicos(), orcamento.getTotalItens(),</span>
+<span class="fc" id="L28">                orcamento.getTotalGeral(), orcamento.getCriadoEm(), orcamento.getDisponibilizadoEm(),</span>
+<span class="fc" id="L29">                orcamento.getAprovadoEm(), orcamento.getReprovadoEm(), mensagem(orcamento.getStatus())</span>
+        );
+    }
+
+    private static String mensagem(StatusOrcamento status) {
+<span class="pc bpc" id="L34" title="3 of 4 branches missed.">        return switch (status) {</span>
+<span class="fc" id="L35">            case DISPONIVEL -&gt; &quot;Orçamento disponível para aprovação.&quot;;</span>
+<span class="nc" id="L36">            case APROVADO -&gt; &quot;Orçamento aprovado.&quot;;</span>
+<span class="nc" id="L37">            case REPROVADO -&gt; &quot;Orçamento recusado.&quot;;</span>
+<span class="nc" id="L38">            case SUBSTITUIDO -&gt; &quot;Este orçamento foi substituído por uma versão mais recente.&quot;;</span>
+        };
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.13.202504020838</span></div></body></html>

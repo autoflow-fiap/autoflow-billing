@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="pt"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>AtribuirMecanicoUseCaseImpl.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">autoflow-billing</a> &gt; <a href="index.source.html" class="el_package">com.autoflowbilling.application.usecases.ordemservico</a> &gt; <span class="el_source">AtribuirMecanicoUseCaseImpl.java</span></div><h1>AtribuirMecanicoUseCaseImpl.java</h1><pre class="source lang-java linenums">package com.autoflowbilling.application.usecases.ordemservico;
+
+import com.autoflowbilling.application.exception.ApplicationException;
+import com.autoflowbilling.application.gateway.OrdemServicoGateway;
+import com.autoflowbilling.application.gateway.UsuarioGateway;
+import com.autoflowbilling.application.port.in.ordemservico.AtribuirMecanicoUseCase;
+import com.autoflowbilling.application.transaction.TransactionalUseCase;
+import com.autoflowbilling.domain.ordemservico.Diagnostico;
+import com.autoflowbilling.domain.ordemservico.OrdemServico;
+import com.autoflowbilling.domain.usuario.RoleEnum;
+import com.autoflowbilling.domain.usuario.Usuario;
+import lombok.RequiredArgsConstructor;
+
+@RequiredArgsConstructor
+public class AtribuirMecanicoUseCaseImpl implements AtribuirMecanicoUseCase {
+    private final OrdemServicoGateway ordemServicoGateway;
+    private final UsuarioGateway usuarioGateway;
+
+    @TransactionalUseCase
+    @Override
+    public OrdemServico execute(String numeroOs, Long mecanicoId, String mecanicoEmail) {
+<span class="fc" id="L22">        OrdemServico os = ordemServicoGateway.findByNumeroOs(numeroOs)</span>
+<span class="fc" id="L23">                .orElseThrow(() -&gt; ApplicationException.notFound(&quot;Ordem de serviço não encontrada.&quot;));</span>
+<span class="fc" id="L24">        Usuario mecanico = buscarMecanico(mecanicoId, mecanicoEmail);</span>
+<span class="fc bfc" id="L25" title="All 2 branches covered.">        if (os.getDiagnostico() == null) os.setDiagnostico(new Diagnostico());</span>
+<span class="fc" id="L26">        os.getDiagnostico().setMecanico(mecanico);</span>
+<span class="fc" id="L27">        return ordemServicoGateway.save(os);</span>
+    }
+
+    private Usuario buscarMecanico(Long id, String email) {
+        Usuario usuario;
+<span class="fc bfc" id="L32" title="All 2 branches covered.">        if (id != null) {</span>
+<span class="fc" id="L33">            usuario = usuarioGateway.findById(id).orElseThrow(() -&gt; ApplicationException.notFound(</span>
+                    &quot;Mecânico não encontrado.&quot;));
+<span class="fc bfc" id="L35" title="All 4 branches covered.">        } else if (email != null &amp;&amp; !email.isBlank()) {</span>
+<span class="fc" id="L36">            usuario = usuarioGateway.findByEmail(email).orElseThrow(() -&gt; ApplicationException.notFound(</span>
+                    &quot;Usuário autenticado não encontrado.&quot;));
+        } else {
+<span class="fc" id="L39">            throw ApplicationException.badRequest(&quot;Informe mecanicoId ou mecanicoEmail.&quot;);</span>
+        }
+<span class="fc bfc" id="L41" title="All 2 branches covered.">        if (!RoleEnum.MECANICO.equals(usuario.getRole())) {</span>
+<span class="fc" id="L42">            throw ApplicationException.badRequest(&quot;Usuário informado não é mecânico.&quot;);</span>
+        }
+<span class="fc" id="L44">        return usuario;</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.13.202504020838</span></div></body></html>

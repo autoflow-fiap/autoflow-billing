@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="pt"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>ConsultarOrcamentosUseCaseImpl.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">autoflow-billing</a> &gt; <a href="index.source.html" class="el_package">com.autoflowbilling.application.usecases.orcamento</a> &gt; <span class="el_source">ConsultarOrcamentosUseCaseImpl.java</span></div><h1>ConsultarOrcamentosUseCaseImpl.java</h1><pre class="source lang-java linenums">package com.autoflowbilling.application.usecases.orcamento;
+
+import com.autoflowbilling.application.exception.ApplicationException;
+import com.autoflowbilling.application.gateway.OrcamentoGateway;
+import com.autoflowbilling.application.gateway.UsuarioGateway;
+import com.autoflowbilling.application.input.orcamento.OrcamentoFiltro;
+import com.autoflowbilling.application.port.in.orcamento.ConsultarOrcamentosUseCase;
+import com.autoflowbilling.domain.orcamento.Orcamento;
+import com.autoflowbilling.domain.usuario.RoleEnum;
+import lombok.RequiredArgsConstructor;
+
+import java.util.List;
+
+
+@RequiredArgsConstructor
+public class ConsultarOrcamentosUseCaseImpl implements ConsultarOrcamentosUseCase {
+    private final OrcamentoGateway orcamentoGateway;
+    private final UsuarioGateway usuarioGateway;
+
+    @Override
+    public List&lt;Orcamento&gt; execute(String emailUsuario, OrcamentoFiltro filtro) {
+<span class="fc" id="L22">        var usuario = usuarioGateway.findByEmail(emailUsuario)</span>
+<span class="pc" id="L23">                .orElseThrow(() -&gt; ApplicationException.notFound(&quot;Usuário autenticado não encontrado&quot;));</span>
+<span class="fc" id="L24">        OrcamentoFiltro filtroEfetivo = normalizar(filtro);</span>
+<span class="pc bpc" id="L25" title="1 of 2 branches missed.">        if (usuario.getRole() == RoleEnum.CLIENTE) {</span>
+<span class="pc bpc" id="L26" title="1 of 4 branches missed.">            if (filtroEfetivo.clienteEmail() != null &amp;&amp; !filtroEfetivo.clienteEmail().isBlank()</span>
+<span class="pc bpc" id="L27" title="1 of 2 branches missed.">                    &amp;&amp; !filtroEfetivo.clienteEmail().equalsIgnoreCase(usuario.getEmail())) {</span>
+<span class="fc" id="L28">                throw ApplicationException.forbidden();</span>
+            }
+<span class="fc" id="L30">            filtroEfetivo = new OrcamentoFiltro(filtroEfetivo.status(), filtroEfetivo.numeroOs(),</span>
+<span class="fc" id="L31">                    filtroEfetivo.placa(), usuario.getEmail(), filtroEfetivo.clienteDocumento(), filtroEfetivo.tipo());</span>
+        }
+<span class="fc" id="L33">        return orcamentoGateway.findAll(filtroEfetivo);</span>
+    }
+
+    private OrcamentoFiltro normalizar(OrcamentoFiltro filtro) {
+<span class="fc bfc" id="L37" title="All 2 branches covered.">        return filtro != null ? filtro : new OrcamentoFiltro(null, null, null, null, null, null);</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.13.202504020838</span></div></body></html>

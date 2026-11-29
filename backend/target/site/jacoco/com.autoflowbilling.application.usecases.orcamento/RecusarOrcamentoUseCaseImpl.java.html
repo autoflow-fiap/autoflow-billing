@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="pt"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>RecusarOrcamentoUseCaseImpl.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">autoflow-billing</a> &gt; <a href="index.source.html" class="el_package">com.autoflowbilling.application.usecases.orcamento</a> &gt; <span class="el_source">RecusarOrcamentoUseCaseImpl.java</span></div><h1>RecusarOrcamentoUseCaseImpl.java</h1><pre class="source lang-java linenums">package com.autoflowbilling.application.usecases.orcamento;
+
+import com.autoflowbilling.application.exception.ApplicationException;
+import com.autoflowbilling.application.gateway.OrcamentoGateway;
+import com.autoflowbilling.application.gateway.OrdemServicoGateway;
+import com.autoflowbilling.application.port.in.orcamento.RecusarOrcamentoUseCase;
+import com.autoflowbilling.application.port.in.ordemservico.reparoadicional.RecusarReparoAdicionalPorOrcamentoUseCase;
+import com.autoflowbilling.application.transaction.TransactionalUseCase;
+import com.autoflowbilling.application.usecases.ordemservico.RegistrarHistoricoStatusOsService;
+import com.autoflowbilling.domain.orcamento.Orcamento;
+import com.autoflowbilling.domain.orcamento.StatusOrcamento;
+import com.autoflowbilling.domain.ordemservico.OrdemServico;
+import lombok.RequiredArgsConstructor;
+
+import java.time.Clock;
+import java.time.LocalDateTime;
+
+
+@RequiredArgsConstructor
+public class RecusarOrcamentoUseCaseImpl implements RecusarOrcamentoUseCase {
+
+    private final RecusarReparoAdicionalPorOrcamentoUseCase recusarReparoAdicionalPorOrcamentoUseCase;
+    private final OrcamentoGateway orcamentoGateway;
+    private final OrdemServicoGateway ordemServicoGateway;
+    private final RegistrarHistoricoStatusOsService registrarHistoricoStatusOs;
+    private final Clock clock;
+
+    @TransactionalUseCase
+    @Override
+    public Orcamento execute(Orcamento orcamento, String motivo, String assinaturaNome) {
+<span class="fc bfc" id="L31" title="All 2 branches covered.">        if (orcamento.getStatus() == StatusOrcamento.APROVADO) {</span>
+<span class="fc" id="L32">            throw ApplicationException.badRequest(&quot;Orçamento já aprovado, não é possivel recusar&quot;);</span>
+        }
+<span class="fc bfc" id="L34" title="All 2 branches covered.">        if (orcamento.getStatus() == StatusOrcamento.REPROVADO) {</span>
+<span class="fc" id="L35">            return orcamento;</span>
+        }
+
+<span class="pc bpc" id="L38" title="1 of 2 branches missed.">        if (orcamento.getStatus() != StatusOrcamento.DISPONIVEL) {</span>
+<span class="nc" id="L39">            throw ApplicationException.badRequest(&quot;Orçamento não esta disponivel&quot;);</span>
+        }
+
+<span class="fc" id="L42">        String motivoNormalizado = null;</span>
+<span class="fc bfc" id="L43" title="All 2 branches covered.">        if (motivo != null) {</span>
+<span class="fc" id="L44">            motivoNormalizado = motivo.trim();</span>
+<span class="fc bfc" id="L45" title="All 2 branches covered.">            if (motivoNormalizado.length() &gt; 500) {</span>
+<span class="fc" id="L46">                throw ApplicationException.badRequest(</span>
+                        &quot;Motivo da recusa deve ter no máximo 500 caracteres&quot;);
+            }
+<span class="pc bpc" id="L49" title="1 of 2 branches missed.">            motivoNormalizado = motivoNormalizado.isBlank() ? null : motivoNormalizado;</span>
+        }
+<span class="fc" id="L51">        orcamento.recusar(motivoNormalizado, assinaturaNome, LocalDateTime.now(clock));</span>
+
+<span class="fc" id="L53">        Orcamento orcamentoSalvo = orcamentoGateway.save(orcamento);</span>
+
+<span class="fc bfc" id="L55" title="All 2 branches covered.">        if (recusarReparoAdicionalPorOrcamentoUseCase.executeSeExistir(</span>
+<span class="fc" id="L56">                orcamento.getId(), orcamento.getRecusaMotivo())) {</span>
+<span class="fc" id="L57">            return orcamentoSalvo;</span>
+        }
+
+<span class="fc" id="L60">        OrdemServico ordemServico = ordemServicoGateway.findByNumeroOs(orcamento.getNumeroOs())</span>
+<span class="pc" id="L61">                .orElseThrow(() -&gt; ApplicationException.notFound(&quot;OS nao encontrada&quot;));</span>
+<span class="fc" id="L62">        ordemServico.finalizarPorOrcamentoRecusado(LocalDateTime.now(clock));</span>
+<span class="fc" id="L63">        ordemServicoGateway.save(ordemServico);</span>
+<span class="fc" id="L64">        registrarHistoricoStatusOs.registrar(ordemServico);</span>
+<span class="fc" id="L65">        return orcamentoSalvo;</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.13.202504020838</span></div></body></html>

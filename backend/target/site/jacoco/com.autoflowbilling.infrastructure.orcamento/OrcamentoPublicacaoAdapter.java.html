@@ -1,0 +1,106 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="pt"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>OrcamentoPublicacaoAdapter.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">autoflow-billing</a> &gt; <a href="index.source.html" class="el_package">com.autoflowbilling.infrastructure.orcamento</a> &gt; <span class="el_source">OrcamentoPublicacaoAdapter.java</span></div><h1>OrcamentoPublicacaoAdapter.java</h1><pre class="source lang-java linenums">package com.autoflowbilling.infrastructure.orcamento;
+
+import com.autoflowbilling.application.gateway.OrcamentoGateway;
+import com.autoflowbilling.application.gateway.OrcamentoPublicacaoGateway;
+import com.autoflowbilling.application.output.orcamento.OrcamentoPublicacao;
+import com.autoflowbilling.domain.orcamento.Orcamento;
+import com.autoflowbilling.domain.orcamento.StatusOrcamento;
+import lombok.RequiredArgsConstructor;
+import org.apache.logging.log4j.util.InternalException;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.http.HttpStatus;
+import org.springframework.stereotype.Component;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.server.ResponseStatusException;
+
+import java.nio.charset.StandardCharsets;
+import java.security.MessageDigest;
+import java.security.NoSuchAlgorithmException;
+import java.security.SecureRandom;
+import java.time.Clock;
+import java.time.LocalDateTime;
+import java.time.ZoneOffset;
+import java.util.Base64;
+
+@Component
+@RequiredArgsConstructor
+public class OrcamentoPublicacaoAdapter implements OrcamentoPublicacaoGateway {
+
+    private final Clock clock;
+    @Value(&quot;${app.public-token-secret:CHANGE_ME}&quot;)
+    private String tokenSecret;
+    @Value(&quot;${app.public-base-url:http://localhost:8081}&quot;)
+    private String publicBaseUrl;
+    @Value(&quot;${app.public-token-expiration-days:7}&quot;)
+    private long tokenExpirationDays = 7;
+    private final SecureRandom secureRandom = new SecureRandom();
+
+    private final OrcamentoGateway orcamentoGateway;
+    @Value(&quot;${app.frontend-public-base-url:http://localhost:4200}&quot;)
+    private String frontendPublicBaseUrl;
+
+    @Override
+    @Transactional
+    public String publicar(Long orcamentoId) {
+<span class="fc" id="L45">        return publicarComLinks(orcamentoId).urlPdf();</span>
+    }
+
+    @Override
+    @Transactional
+    public OrcamentoPublicacao publicarComLinks(Long orcamentoId) {
+<span class="fc" id="L51">        Orcamento orcamento = orcamentoGateway.findById(orcamentoId)</span>
+<span class="fc" id="L52">                .orElseThrow(() -&gt; new ResponseStatusException(HttpStatus.NOT_FOUND, &quot;Orçamento não encontrado.&quot;));</span>
+
+<span class="fc bfc" id="L54" title="All 2 branches covered.">        if (orcamento.getStatus() != StatusOrcamento.DISPONIVEL) {</span>
+<span class="fc" id="L55">            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, &quot;Orçamento não esta disponivel para publicar.&quot;);</span>
+        }
+
+<span class="fc" id="L58">        String token = gerarTokenUrl();</span>
+<span class="fc" id="L59">        String hash = sha256Hex(token + &quot;:&quot; + tokenSecret);</span>
+
+<span class="fc" id="L61">        LocalDateTime agora = LocalDateTime.ofInstant(clock.instant(), ZoneOffset.UTC);</span>
+<span class="fc" id="L62">        orcamento.publicar(hash, agora.plusDays(tokenExpirationDays), agora);</span>
+
+<span class="fc" id="L64">        orcamentoGateway.save(orcamento);</span>
+
+<span class="fc" id="L66">        String urlPdf = publicBaseUrl + &quot;/public/orcamentos/&quot; + orcamento.getId() + &quot;/pdf?token=&quot; + token;</span>
+<span class="fc" id="L67">        String urlDecisao = frontendPublicBaseUrl + &quot;/public/orcamentos/&quot; + orcamento.getId() + &quot;?token=&quot; + token;</span>
+
+<span class="fc" id="L69">        return new OrcamentoPublicacao(urlPdf, urlDecisao);</span>
+    }
+
+    @Override
+    public boolean validarToken(Orcamento orcamento, String token) {
+<span class="pc bpc" id="L74" title="1 of 4 branches missed.">        if (token == null || orcamento.getPublicTokenHash() == null</span>
+<span class="pc bpc" id="L75" title="1 of 2 branches missed.">                || orcamento.getPublicTokenExpiraEm() == null) return false;</span>
+
+<span class="fc" id="L77">        LocalDateTime agora = LocalDateTime.ofInstant(clock.instant(), ZoneOffset.UTC);</span>
+<span class="fc bfc" id="L78" title="All 2 branches covered.">        if (!orcamento.getPublicTokenExpiraEm().isAfter(agora)) return false;</span>
+
+<span class="fc" id="L80">        String hash = sha256Hex(token + &quot;:&quot; + tokenSecret);</span>
+<span class="fc" id="L81">        return MessageDigest.isEqual(</span>
+<span class="fc" id="L82">                hash.getBytes(StandardCharsets.UTF_8),</span>
+<span class="fc" id="L83">                orcamento.getPublicTokenHash().getBytes(StandardCharsets.UTF_8)</span>
+        );
+    }
+
+    private String sha256Hex(String input) {
+        try {
+<span class="fc" id="L89">            MessageDigest md = MessageDigest.getInstance(&quot;SHA-256&quot;);</span>
+<span class="fc" id="L90">            byte[] digest = md.digest(input.getBytes(StandardCharsets.UTF_8));</span>
+<span class="fc" id="L91">            StringBuilder sb = new StringBuilder(digest.length * 2);</span>
+<span class="fc bfc" id="L92" title="All 2 branches covered.">            for (byte b : digest) sb.append(String.format(&quot;%02x&quot;, b));</span>
+<span class="fc" id="L93">            return sb.toString();</span>
+<span class="nc" id="L94">        } catch (NoSuchAlgorithmException e) {</span>
+<span class="nc" id="L95">            throw new InternalException(e.getMessage());</span>
+        }
+    }
+
+    private String gerarTokenUrl() {
+<span class="fc" id="L100">        byte[] bytes = new byte[32];</span>
+<span class="fc" id="L101">        secureRandom.nextBytes(bytes);</span>
+<span class="fc" id="L102">        return Base64.getUrlEncoder().withoutPadding().encodeToString(bytes);</span>
+    }
+
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.13.202504020838</span></div></body></html>

@@ -1,0 +1,134 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="pt"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>ServicoController.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">autoflow-billing</a> &gt; <a href="index.source.html" class="el_package">com.autoflowbilling.presentation.servico</a> &gt; <span class="el_source">ServicoController.java</span></div><h1>ServicoController.java</h1><pre class="source lang-java linenums">package com.autoflowbilling.presentation.servico;
+
+
+import com.autoflowbilling.application.input.servico.PageInput;
+import com.autoflowbilling.application.input.servico.ServicoInput;
+import com.autoflowbilling.application.output.servico.PageOutput;
+import com.autoflowbilling.application.output.servico.ServicoOutput;
+import com.autoflowbilling.application.output.servico.TempoMedioServicoMetricaOutput;
+import com.autoflowbilling.application.port.in.servico.*;
+import com.autoflowbilling.presentation.servico.request.ServicoRequest;
+import com.autoflowbilling.presentation.servico.response.ServicoResponse;
+import com.autoflowbilling.presentation.servico.response.TempoMedioServicoResponse;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.security.SecurityRequirement;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.validation.Valid;
+import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageImpl;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Sort;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
+
+@RestController
+@RequestMapping(&quot;/servicos&quot;)
+@RequiredArgsConstructor
+@Tag(name = &quot;serviços&quot;, description = &quot;Endpoints para gerenciamento dos serviços&quot;)
+@SecurityRequirement(name = &quot;bearerAuth&quot;)
+public class ServicoController {
+
+    private final CriarServicoUseCase criarServicoUseCase;
+    private final BuscarServicoPorIdUseCase buscarServicoPorIdUseCase;
+    private final ListarServicosUseCase listarServicosUseCase;
+    private final AtualizarServicoUseCase atualizarServicoUseCase;
+    private final InativarServicoUseCase inativarServicoUseCase;
+    private final CalcularTempoMedioServicoUseCase calcularTempoMedioServicoUseCase;
+    private final ServicoControllerMapper servicoMapper;
+
+    @Operation(summary = &quot;Cadastrar um serviço&quot;, description = &quot;Retorna as informações do serviço cadastrado&quot;)
+    @ApiResponse(responseCode = &quot;201&quot;, description = &quot;Serviço cadastrado com sucesso&quot;)
+    @ApiResponse(responseCode = &quot;400&quot;, description = &quot;Dados obrigatórios não informados ou inválidos&quot;)
+    @ApiResponse(responseCode = &quot;409&quot;, description = &quot;Serviço ja foi cadastrado&quot;)
+    @ApiResponse(responseCode = &quot;401&quot;, description = &quot;Usuário não autenticado&quot;)
+    @ApiResponse(responseCode = &quot;403&quot;, description = &quot;Usuário sem permissão para executar a operação&quot;)
+    @PostMapping
+    @PreAuthorize(&quot;hasAnyRole('MECANICO', 'ADMIN')&quot;)
+    public ResponseEntity&lt;ServicoResponse&gt; cadastrar(@Valid @RequestBody ServicoRequest request) {
+<span class="fc" id="L54">        ServicoInput input = servicoMapper.toInput(request);</span>
+<span class="fc" id="L55">        ServicoOutput output = criarServicoUseCase.execute(input);</span>
+<span class="fc" id="L56">        ServicoResponse response = servicoMapper.toResponse(output);</span>
+<span class="fc" id="L57">        return ResponseEntity.status(HttpStatus.CREATED).body(response);</span>
+    }
+
+    @Operation(summary = &quot;Listar serviço pelo ID&quot;, description = &quot;Retorna as informações do serviço&quot;)
+    @ApiResponse(responseCode = &quot;200&quot;, description = &quot;Serviço encontrado com sucesso&quot;)
+    @ApiResponse(responseCode = &quot;404&quot;, description = &quot;Serviço não encontrado&quot;)
+    @ApiResponse(responseCode = &quot;401&quot;, description = &quot;Usuário não autenticado&quot;)
+    @ApiResponse(responseCode = &quot;403&quot;, description = &quot;Usuário sem permissão para executar a operação&quot;)
+    @GetMapping(&quot;/{id}&quot;)
+    @PreAuthorize(&quot;hasAnyRole('ATENDENTE', 'ADMIN', 'MECANICO')&quot;)
+    public ResponseEntity&lt;ServicoResponse&gt; listar(@PathVariable Long id) {
+<span class="fc" id="L68">        ServicoOutput output = buscarServicoPorIdUseCase.execute(id);</span>
+<span class="fc" id="L69">        ServicoResponse response = servicoMapper.toResponse(output);</span>
+<span class="fc" id="L70">        return ResponseEntity.ok(response);</span>
+    }
+
+    @Operation(summary = &quot;Listar todos serviços&quot;, description = &quot;Listar todos serviços cadastrados&quot;)
+    @ApiResponse(responseCode = &quot;200&quot;, description = &quot;Serviços encontrados com sucesso&quot;)
+    @ApiResponse(responseCode = &quot;404&quot;, description = &quot;Serviço não encontrado&quot;)
+    @ApiResponse(responseCode = &quot;401&quot;, description = &quot;Usuário não autenticado&quot;)
+    @ApiResponse(responseCode = &quot;403&quot;, description = &quot;Usuário sem permissão para executar a operação&quot;)
+    @GetMapping
+    @PreAuthorize(&quot;hasAnyRole('ATENDENTE', 'ADMIN', 'MECANICO')&quot;)
+    public ResponseEntity&lt;Page&lt;ServicoResponse&gt;&gt; listarTodosServicos(
+            @RequestParam(defaultValue = &quot;0&quot;) int page,
+            @RequestParam(defaultValue = &quot;20&quot;) int size) {
+<span class="fc" id="L83">        PageOutput&lt;ServicoOutput&gt; outputs = listarServicosUseCase.execute(new PageInput(page, size));</span>
+<span class="fc" id="L84">        Page&lt;ServicoResponse&gt; servicoResponsePage = new PageImpl&lt;&gt;(</span>
+<span class="fc" id="L85">                outputs.content().stream().map(servicoMapper::toResponse).toList(),</span>
+<span class="fc" id="L86">                PageRequest.of(outputs.page(), outputs.size(), Sort.by(&quot;id&quot;).descending()),</span>
+<span class="fc" id="L87">                outputs.totalElements());</span>
+<span class="fc" id="L88">        return ResponseEntity.ok(servicoResponsePage);</span>
+    }
+
+    @Operation(summary = &quot;Atualizar as informações do serviço&quot;, description = &quot;Atualizar as informações do serviço a partir do ID&quot;)
+    @ApiResponse(responseCode = &quot;200&quot;, description = &quot;Serviço atualizado com sucesso&quot;)
+    @ApiResponse(responseCode = &quot;404&quot;, description = &quot;Serviço não encontrado&quot;)
+    @ApiResponse(responseCode = &quot;401&quot;, description = &quot;Usuário não autenticado&quot;)
+    @ApiResponse(responseCode = &quot;403&quot;, description = &quot;Usuário sem permissão para executar a operação&quot;)
+    @PatchMapping(&quot;/{id}/atualizacao&quot;)
+    @PreAuthorize(&quot;hasAnyRole('MECANICO', 'ADMIN')&quot;)
+    public ResponseEntity&lt;ServicoResponse&gt; atualizar(@Valid @RequestBody ServicoRequest request, @PathVariable Long id) {
+<span class="fc" id="L99">        ServicoInput input = servicoMapper.toInput(request);</span>
+<span class="fc" id="L100">        ServicoOutput output = atualizarServicoUseCase.execute(id, input);</span>
+<span class="fc" id="L101">        ServicoResponse response = servicoMapper.toResponse(output);</span>
+<span class="fc" id="L102">        return ResponseEntity.ok(response);</span>
+    }
+
+    @Operation(summary = &quot;Inativar um serviço&quot;, description = &quot;Inativa um serviço pelo ID (soft-delete)&quot;)
+    @ApiResponse(responseCode = &quot;200&quot;, description = &quot;Serviço inativado com sucesso&quot;)
+    @ApiResponse(responseCode = &quot;404&quot;, description = &quot;Serviço não encontrado&quot;)
+    @ApiResponse(responseCode = &quot;401&quot;, description = &quot;Usuário não autenticado&quot;)
+    @ApiResponse(responseCode = &quot;403&quot;, description = &quot;Usuário sem permissão para executar a operação&quot;)
+    @DeleteMapping(&quot;/{id}&quot;)
+    @PreAuthorize(&quot;hasRole('ADMIN')&quot;)
+    public ResponseEntity&lt;String&gt; inativar(@PathVariable Long id) {
+<span class="fc" id="L113">        inativarServicoUseCase.execute(id);</span>
+<span class="fc" id="L114">        return ResponseEntity.ok().body(&quot;Serviço inativado com sucesso&quot;);</span>
+    }
+
+    @Operation(
+            summary = &quot;Consultar tempo médio por serviço&quot;,
+            description = &quot;Retorna o tempo médio de execução agrupado por serviço finalizado.&quot;
+    )
+    @ApiResponse(responseCode = &quot;200&quot;, description = &quot;Tempo médio por serviço consultado com sucesso&quot;)
+    @ApiResponse(responseCode = &quot;401&quot;, description = &quot;Usuário não autenticado&quot;)
+    @ApiResponse(responseCode = &quot;403&quot;, description = &quot;Usuário sem permissão para executar a operação&quot;)
+    @GetMapping(&quot;/metricas/tempo-medio&quot;)
+    @PreAuthorize(&quot;hasRole('ADMIN')&quot;)
+    public ResponseEntity&lt;List&lt;TempoMedioServicoResponse&gt;&gt; listarTempoMedioPorServico() {
+<span class="fc" id="L127">        List&lt;TempoMedioServicoMetricaOutput&gt; metricasOutput = calcularTempoMedioServicoUseCase.execute();</span>
+<span class="fc" id="L128">        List&lt;TempoMedioServicoResponse&gt; responses = metricasOutput.stream()</span>
+<span class="fc" id="L129">                .map(servicoMapper::toResponse)</span>
+<span class="fc" id="L130">                .toList();</span>
+<span class="fc" id="L131">        return ResponseEntity.ok(responses);</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.13.202504020838</span></div></body></html>

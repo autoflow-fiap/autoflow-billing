@@ -1,0 +1,132 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="pt"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>VeiculoController.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">autoflow-billing</a> &gt; <a href="index.source.html" class="el_package">com.autoflowbilling.presentation.veiculo</a> &gt; <span class="el_source">VeiculoController.java</span></div><h1>VeiculoController.java</h1><pre class="source lang-java linenums">package com.autoflowbilling.presentation.veiculo;
+
+
+import com.autoflowbilling.application.input.veiculo.CadastrarVeiculoCommand;
+import com.autoflowbilling.application.input.veiculo.PageInput;
+import com.autoflowbilling.application.input.veiculo.VeiculoInput;
+import com.autoflowbilling.application.output.veiculo.PageOutput;
+import com.autoflowbilling.application.output.veiculo.VeiculoOutput;
+import com.autoflowbilling.application.port.in.veiculo.*;
+import com.autoflowbilling.presentation.veiculo.request.VeiculoRequest;
+import com.autoflowbilling.presentation.veiculo.request.VeiculoUpdateRequest;
+import com.autoflowbilling.presentation.veiculo.response.VeiculoResponse;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.security.SecurityRequirement;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.validation.Valid;
+import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.*;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.web.bind.annotation.*;
+
+
+@RestController
+@RequestMapping(&quot;/veiculos&quot;)
+@RequiredArgsConstructor
+@Tag(name = &quot;veículos&quot;, description = &quot;Endpoints para gerenciamento de veículos&quot;)
+@SecurityRequirement(name = &quot;bearerAuth&quot;)
+public class VeiculoController {
+
+    private final CadastrarVeiculoUseCase cadastrarVeiculoUseCase;
+    private final BuscarVeiculoUseCase buscarVeiculoUseCase;
+    private final ListarVeiculosUseCase listarVeiculosUseCase;
+    private final AtualizarVeiculoUseCase atualizarVeiculoUseCase;
+    private final DeletarVeiculoUseCase deletarVeiculoUseCase;
+
+    private final VeiculoControllerMapper mapper;
+
+    @Operation(summary = &quot;Cadastrar um veículo&quot;)
+    @PostMapping
+    public ResponseEntity&lt;VeiculoResponse&gt; cadastrar(
+            @Valid @RequestBody VeiculoRequest request) {
+
+<span class="fc" id="L45">        CadastrarVeiculoCommand input = mapper.toInput(request);</span>
+
+<span class="fc" id="L47">        VeiculoOutput output =</span>
+<span class="fc" id="L48">                cadastrarVeiculoUseCase.execute(input);</span>
+
+<span class="fc" id="L50">        return ResponseEntity</span>
+<span class="fc" id="L51">                .status(HttpStatus.CREATED)</span>
+<span class="fc" id="L52">                .body(mapper.toResponse(output));</span>
+    }
+
+    @Operation(summary = &quot;Listar veículo por ID&quot;)
+    @GetMapping(&quot;/{id}&quot;)
+    @PreAuthorize(&quot;hasAnyRole('ADMIN', 'ATENDENTE', 'CLIENTE')&quot;)
+    public ResponseEntity&lt;VeiculoResponse&gt; listar(
+            @PathVariable Long id) {
+
+<span class="fc" id="L61">        VeiculoOutput output =</span>
+<span class="fc" id="L62">                buscarVeiculoUseCase.execute(id);</span>
+
+<span class="fc" id="L64">        return ResponseEntity.ok(</span>
+<span class="fc" id="L65">                mapper.toResponse(output));</span>
+    }
+
+    @Operation(summary = &quot;Listar veículos&quot;)
+    @GetMapping
+    @PreAuthorize(&quot;hasAnyRole('ADMIN', 'ATENDENTE', 'CLIENTE')&quot;)
+    public ResponseEntity&lt;Page&lt;VeiculoResponse&gt;&gt; listar(
+
+            @RequestParam(required = false) String placa,
+            @RequestParam(required = false) String marca,
+            @RequestParam(required = false) String modelo,
+            @RequestParam(required = false) Integer ano,
+            @RequestParam(defaultValue = &quot;0&quot;) int page,
+            @RequestParam(defaultValue = &quot;20&quot;) int size) {
+
+<span class="fc" id="L80">        Pageable pageable =</span>
+<span class="fc" id="L81">                PageRequest.of(page, size, Sort.by(&quot;id&quot;).descending());</span>
+
+<span class="fc" id="L83">        VeiculoInput input =</span>
+                new VeiculoInput(
+                        marca,
+                        ano,
+                        placa,
+                        modelo
+                );
+
+<span class="fc" id="L91">        PageOutput&lt;VeiculoOutput&gt; output =</span>
+<span class="fc" id="L92">                listarVeiculosUseCase.execute(input, new PageInput(page, size));</span>
+
+<span class="fc" id="L94">        Page&lt;VeiculoResponse&gt; response = new PageImpl&lt;&gt;(</span>
+<span class="fc" id="L95">                output.content().stream().map(mapper::toResponse).toList(),</span>
+                pageable,
+<span class="fc" id="L97">                output.totalElements());</span>
+
+<span class="fc" id="L99">        return ResponseEntity.ok(response);</span>
+    }
+
+    @Operation(summary = &quot;Atualizar veículo&quot;)
+    @PatchMapping(&quot;/{id}/atualizacao&quot;)
+    @PreAuthorize(&quot;hasAnyRole('ADMIN', 'ATENDENTE', 'CLIENTE')&quot;)
+    public ResponseEntity&lt;VeiculoResponse&gt; atualizar(
+
+            @PathVariable Long id,
+            @Valid @RequestBody VeiculoUpdateRequest request) {
+
+<span class="fc" id="L110">        VeiculoInput input =</span>
+<span class="fc" id="L111">                mapper.toInput(request);</span>
+
+<span class="fc" id="L113">        VeiculoOutput output =</span>
+<span class="fc" id="L114">                atualizarVeiculoUseCase.execute(id, input);</span>
+
+<span class="fc" id="L116">        return ResponseEntity.ok(</span>
+<span class="fc" id="L117">                mapper.toResponse(output));</span>
+    }
+
+    @Operation(summary = &quot;Excluir veículo&quot;)
+    @DeleteMapping(&quot;/{id}&quot;)
+    @PreAuthorize(&quot;hasAnyRole('ADMIN')&quot;)
+    public ResponseEntity&lt;Void&gt; deletar(
+            @PathVariable Long id) {
+
+<span class="fc" id="L126">        deletarVeiculoUseCase.execute(id);</span>
+
+<span class="fc" id="L128">        return ResponseEntity.noContent().build();</span>
+    }
+
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.13.202504020838</span></div></body></html>

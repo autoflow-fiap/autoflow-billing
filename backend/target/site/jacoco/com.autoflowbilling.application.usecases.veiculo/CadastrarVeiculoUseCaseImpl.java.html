@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="pt"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>CadastrarVeiculoUseCaseImpl.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">autoflow-billing</a> &gt; <a href="index.source.html" class="el_package">com.autoflowbilling.application.usecases.veiculo</a> &gt; <span class="el_source">CadastrarVeiculoUseCaseImpl.java</span></div><h1>CadastrarVeiculoUseCaseImpl.java</h1><pre class="source lang-java linenums">package com.autoflowbilling.application.usecases.veiculo;
+
+import com.autoflowbilling.application.exception.ClienteNaoEncontradoException;
+import com.autoflowbilling.application.exception.VeiculoDuplicadoException;
+import com.autoflowbilling.application.gateway.VeiculoClienteGateway;
+import com.autoflowbilling.application.gateway.VeiculoGateway;
+import com.autoflowbilling.application.input.veiculo.CadastrarVeiculoCommand;
+import com.autoflowbilling.application.output.veiculo.VeiculoOutput;
+import com.autoflowbilling.application.policy.PlacaPolicy;
+import com.autoflowbilling.application.port.in.veiculo.CadastrarVeiculoUseCase;
+import lombok.RequiredArgsConstructor;
+
+
+@RequiredArgsConstructor
+public class CadastrarVeiculoUseCaseImpl implements CadastrarVeiculoUseCase {
+
+    private final VeiculoGateway veiculoGateway;
+    private final VeiculoClienteGateway clienteGateway;
+
+    @Override
+    public VeiculoOutput execute(CadastrarVeiculoCommand input) {
+<span class="fc" id="L22">        Long clienteId = clienteGateway.findIdByCpfCnpj(input.cpfCnpj())</span>
+<span class="fc" id="L23">                .orElseThrow(() -&gt; new ClienteNaoEncontradoException(</span>
+<span class="fc" id="L24">                        &quot;Cliente não encontrado com o CPF/CNPJ: &quot; + input.cpfCnpj()));</span>
+
+<span class="fc" id="L26">        String placa = PlacaPolicy.normalizar(input.placa());</span>
+<span class="fc bfc" id="L27" title="All 2 branches covered.">        if (veiculoGateway.existsByPlaca(placa)) {</span>
+<span class="fc" id="L28">            throw new VeiculoDuplicadoException(</span>
+<span class="fc" id="L29">                    &quot;Já existe um veículo cadastrado com a placa: &quot; + input.placa());</span>
+        }
+
+<span class="fc" id="L32">        CadastrarVeiculoCommand inputNormalizado = new CadastrarVeiculoCommand(</span>
+<span class="fc" id="L33">                input.cpfCnpj(),</span>
+                placa,
+<span class="fc" id="L35">                input.marca(),</span>
+<span class="fc" id="L36">                input.modelo(),</span>
+<span class="fc" id="L37">                input.ano());</span>
+
+<span class="fc" id="L39">        return veiculoGateway.save(inputNormalizado, clienteId);</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.13.202504020838</span></div></body></html>

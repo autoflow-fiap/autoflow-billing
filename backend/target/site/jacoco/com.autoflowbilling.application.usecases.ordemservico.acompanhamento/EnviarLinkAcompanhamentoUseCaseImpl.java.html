@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="pt"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>EnviarLinkAcompanhamentoUseCaseImpl.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">autoflow-billing</a> &gt; <a href="index.source.html" class="el_package">com.autoflowbilling.application.usecases.ordemservico.acompanhamento</a> &gt; <span class="el_source">EnviarLinkAcompanhamentoUseCaseImpl.java</span></div><h1>EnviarLinkAcompanhamentoUseCaseImpl.java</h1><pre class="source lang-java linenums">package com.autoflowbilling.application.usecases.ordemservico.acompanhamento;
+
+import com.autoflowbilling.application.gateway.NotificacaoGateway;
+import com.autoflowbilling.application.input.notificacao.MensagemNotificacao;
+import com.autoflowbilling.application.port.in.ordemservico.acompanhamento.EnviarLinkAcompanhamentoUseCase;
+import com.autoflowbilling.domain.ordemservico.OrdemServico;
+import lombok.RequiredArgsConstructor;
+
+@RequiredArgsConstructor
+public class EnviarLinkAcompanhamentoUseCaseImpl implements EnviarLinkAcompanhamentoUseCase {
+
+    private final NotificacaoGateway notificacaoGateway;
+    private final String frontendPublicBaseUrl;
+
+    @Override
+    public void execute(OrdemServico ordemServico, String token) {
+<span class="fc" id="L17">        String emailCliente = ordemServico.getCliente().getEmail();</span>
+<span class="pc bpc" id="L18" title="1 of 4 branches missed.">        if (emailCliente == null || emailCliente.isBlank()) {</span>
+<span class="fc" id="L19">            return;</span>
+        }
+
+<span class="fc" id="L22">        String url = frontendPublicBaseUrl + &quot;/public/acompanhamento?token=&quot; + token;</span>
+<span class="fc" id="L23">        notificacaoGateway.enviar(new MensagemNotificacao(</span>
+                emailCliente,
+<span class="fc" id="L25">                &quot;Acompanhe sua ordem de serviço &quot; + ordemServico.getNumeroOs() + &quot; - AutoFlow&quot;,</span>
+                &quot;&quot;&quot;
+                        Olá, %s.
+                        
+                        Sua ordem de serviço %s foi criada com sucesso.
+                        
+                        Você pode acompanhar o andamento pelo link abaixo:
+                        
+                        %s
+                        
+                        Se preferir, também pode acessar o AutoFlow com seu login e senha e consultar suas ordens em Minha Conta.
+                        
+                        Este link é pessoal. Não o compartilhe com terceiros.
+                        
+                        Atenciosamente,
+                        AutoFlow
+<span class="fc" id="L41">                        &quot;&quot;&quot;.formatted(ordemServico.getCliente().getNome(), ordemServico.getNumeroOs(), url)</span>
+        ));
+<span class="fc" id="L43">    }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.13.202504020838</span></div></body></html>
