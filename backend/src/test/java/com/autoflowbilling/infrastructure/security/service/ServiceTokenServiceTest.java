@@ -39,4 +39,30 @@ class ServiceTokenServiceTest {
         assertTrue(new ServiceTokenService("").validar(
                 token(SECRET, "autoflow-billing", "billing.internal", 60)).isEmpty());
     }
+
+    @Test
+    void rejectsNullBlankMalformedAndMissingClaims() {
+        var service = new ServiceTokenService(SECRET);
+        assertTrue(service.validar(null).isEmpty());
+        assertTrue(service.validar(" ").isEmpty());
+        assertTrue(service.validar("not-a-jwt").isEmpty());
+
+        SecretKey key = Keys.hmacShaKeyFor(SECRET.getBytes(StandardCharsets.UTF_8));
+        Instant now = Instant.now();
+        String missingExpiration = Jwts.builder().subject("subject")
+                .audience().add("autoflow-billing").and()
+                .claim("scope", "billing.internal").signWith(key).compact();
+        assertTrue(service.validar(missingExpiration).isEmpty());
+
+        String missingSubject = Jwts.builder()
+                .audience().add("autoflow-billing").and()
+                .claim("scope", "billing.internal")
+                .expiration(Date.from(now.plusSeconds(60))).signWith(key).compact();
+        assertTrue(service.validar(missingSubject).isEmpty());
+
+        String missingScope = Jwts.builder().subject("subject")
+                .audience().add("autoflow-billing").and()
+                .expiration(Date.from(now.plusSeconds(60))).signWith(key).compact();
+        assertTrue(service.validar(missingScope).isEmpty());
+    }
 }

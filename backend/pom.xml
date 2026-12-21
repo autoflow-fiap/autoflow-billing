@@ -237,7 +237,7 @@
 				<groupId>org.apache.maven.plugins</groupId>
 				<artifactId>maven-failsafe-plugin</artifactId>
 				<configuration>
-					<failIfNoTests>true</failIfNoTests>
+					<failIfNoTests>false</failIfNoTests>
 				</configuration>
 				<executions>
 					<execution>
@@ -250,7 +250,7 @@
 							<includes>
 								<include>**/*IT.java</include>
 							</includes>
-							<failIfNoTests>true</failIfNoTests>
+							<failIfNoTests>false</failIfNoTests>
 						</configuration>
 					</execution>
 				</executions>

@@ -1,5 +1,14 @@
+com\autoflowbilling\infrastructure\messaging\MessagingTest.class
 com\autoflowbilling\application\service\BillingClosureServiceTest.class
-com\autoflowbilling\application\service\BillingInboxServiceTest.class
-com\autoflowbilling\infrastructure\payment\SimulatedMercadoPagoGatewayTest.class
 com\autoflowbilling\infrastructure\security\service\ServiceTokenServiceTest.class
+com\autoflowbilling\infrastructure\persistence\repository\OrcamentoSpecificationsTest.class
 com\autoflowbilling\domain\orcamento\OrcamentoTest.class
+com\autoflowbilling\application\service\OrcamentoServiceTest.class
+com\autoflowbilling\application\service\BillingInboxServiceTest.class
+com\autoflowbilling\infrastructure\security\JwtAuthenticationFilterTest.class
+com\autoflowbilling\infrastructure\persistence\mapper\OrcamentoPersistenceMapperTest.class
+com\autoflowbilling\infrastructure\payment\SimulatedMercadoPagoGatewayTest.class
+com\autoflowbilling\infrastructure\observability\ObservabilityTest.class
+com\autoflowbilling\presentation\ResponseAndControllerTest.class
+com\autoflowbilling\infrastructure\orcamento\OrcamentoDocumentoAdapterTest.class
+com\autoflowbilling\application\service\PaymentServiceTest.class

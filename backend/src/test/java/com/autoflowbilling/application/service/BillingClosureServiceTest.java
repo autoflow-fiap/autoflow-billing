@@ -22,6 +22,9 @@ import java.util.List;
 import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
+import com.autoflowbilling.domain.billing.FinancialState;
+import com.autoflowbilling.domain.billing.AttemptStatus;
+import com.autoflowbilling.infrastructure.persistence.entity.billing.PaymentAttemptEntity;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.any;
@@ -33,6 +36,7 @@ class BillingClosureServiceTest {
     private BillingOutboxRepository outbox;
     private OrcamentoRepository orcamentos;
     private OrcamentoSagaRefRepository sagaRefs;
+    private PaymentAttemptRepository attempts;
     private BillingClosureService service;
 
     @BeforeEach
@@ -42,8 +46,9 @@ class BillingClosureServiceTest {
         outbox = mock(BillingOutboxRepository.class);
         orcamentos = mock(OrcamentoRepository.class);
         sagaRefs = mock(OrcamentoSagaRefRepository.class);
+        attempts = mock(PaymentAttemptRepository.class);
         service = new BillingClosureService(closures, obligations, outbox, orcamentos, sagaRefs,
-                mock(PaymentAttemptRepository.class), new ObjectMapper(),
+                attempts, new ObjectMapper(),
                 Clock.fixed(Instant.parse("2026-01-01T00:00:00Z"), ZoneOffset.UTC));
     }
 
@@ -132,5 +137,33 @@ class BillingClosureServiceTest {
 
         assertEquals(ClosureStatus.CONFLICTED, service.freeze(command("c5", Set.of())));
         verify(obligations, never()).save(any());
+    }
+
+    @Test
+    void financialStateReturnsNotCreatedAndConfirmed() {
+        when(obligations.findByOrdemServicoId(10L)).thenReturn(Optional.empty());
+        var notCreated = service.financialState(10L);
+        assertEquals(PaymentStatus.PENDENTE, notCreated.status());
+        assertNull(notCreated.obligationId());
+
+        var obligation = BillingObligationEntity.builder().id(20L).ordemServicoId(10L)
+                .status(PaymentStatus.CONFIRMED).build();
+        when(obligations.findByOrdemServicoId(10L)).thenReturn(Optional.of(obligation));
+        var state = service.financialState(10L);
+        assertEquals(PaymentStatus.CONFIRMED, state.status());
+        assertEquals("20", state.obligationId());
+    }
+
+    @Test
+    void financialStateElevatesPendingWithUnknownAttempt() {
+        var obligation = BillingObligationEntity.builder().id(21L).ordemServicoId(10L)
+                .status(PaymentStatus.PENDENTE).build();
+        when(obligations.findByOrdemServicoId(10L)).thenReturn(Optional.of(obligation));
+        when(attempts.findByObligationId(21L)).thenReturn(List.of(
+                PaymentAttemptEntity.builder().status(AttemptStatus.DESCONHECIDO).build()));
+
+        var state = service.financialState(10L);
+
+        assertEquals(PaymentStatus.DESCONHECIDO, state.status());
     }
 }

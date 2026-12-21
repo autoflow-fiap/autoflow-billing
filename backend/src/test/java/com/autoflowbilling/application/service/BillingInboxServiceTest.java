@@ -3,6 +3,7 @@ package com.autoflowbilling.application.service;
 import com.autoflowbilling.infrastructure.persistence.entity.integration.BillingInboxEntity;
 import com.autoflowbilling.infrastructure.persistence.entity.integration.BillingOutboxEntity;
 import com.autoflowbilling.infrastructure.persistence.entity.orcamento.OrcamentoPersistenceEntity;
+import com.autoflowbilling.infrastructure.persistence.entity.orcamento.OrcamentoSagaRefEntity;
 import com.autoflowbilling.infrastructure.persistence.mapper.OrcamentoPersistenceMapper;
 import com.autoflowbilling.infrastructure.persistence.repository.*;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -89,5 +90,62 @@ class BillingInboxServiceTest {
                 "billing.additional-quote.publish.v1", "k",
                 publish("billing.additional-quote.publish.v1", "{\"proposta\":{}}")));
         verify(inbox, never()).save(any());
+    }
+
+    @Test
+    void processesAdditionalQuoteAndIgnoresDuplicateAdditionalRequest() {
+        var messageId = UUID.randomUUID();
+        String json = publish("billing.additional-quote.publish.v1", """
+                {"additionalRequestId":"add-1","proposta":{"linhas":[
+                  {"descricao":"Bateria","quantidade":2,"valorUnitarioReferencia":"50"}]},
+                 "cliente":{},"veiculo":{"ano":2020}}""");
+
+        assertTrue(service.process(messageId, "billing.additional-quote.publish.v1", "k", json));
+
+        verify(orcamentos).save(any());
+        verify(sagaRefs).save(any());
+
+        when(sagaRefs.findByAdditionalRequestId("add-1"))
+                .thenReturn(Optional.of(new OrcamentoSagaRefEntity()));
+        assertTrue(service.process(UUID.randomUUID(), "billing.additional-quote.publish.v1", "k2", json));
+    }
+
+    @Test
+    void processesClosureAndRejectsMissingRequiredFields() {
+        assertThrows(IllegalArgumentException.class, () -> service.process(UUID.randomUUID(),
+                "billing.closure.freeze.v1", "k",
+                "{\"ordemServicoId\":\"10\",\"payload\":{\"closureId\":\"\"}}"));
+
+        String json = publish("billing.closure.freeze.v1",
+                "{\"closureId\":\"c-1\",\"numeroOs\":\"OS-10\",\"adicionais\":[{\"additionalRequestId\":\"add-1\"},{}]}");
+        assertTrue(service.process(UUID.randomUUID(), "billing.closure.freeze.v1", "k", json));
+    }
+
+    @Test
+    void rejectsUnsupportedEnvelopeAndMalformedPayload() {
+        assertThrows(IllegalArgumentException.class, () ->
+                service.process(UUID.randomUUID(), "unsupported", "k", "{}"));
+        assertThrows(IllegalArgumentException.class, () ->
+                service.process(UUID.randomUUID(), "billing.quote.publish.v1", "k", "{invalid"));
+        assertThrows(IllegalArgumentException.class, () ->
+                service.process(UUID.randomUUID(), "billing.quote.publish.v1", "k",
+                        "{\"ordemServicoId\":\"0\",\"payload\":{}}"));
+    }
+
+    @Test
+    void principalQuoteUsesServicoIdsAndRejectsDuplicateVersion() {
+        var existing = new OrcamentoPersistenceEntity();
+        existing.setVersao(2);
+        when(orcamentos.findTopByOrdemServicoIdAndTipoOrderByVersaoDesc(10L,
+                com.autoflowbilling.domain.orcamento.TipoOrcamento.PRINCIPAL))
+                .thenReturn(Optional.empty(), Optional.of(existing));
+
+        String json = publish("billing.quote.publish.v1",
+                "{\"numeroOs\":\"OS-10\",\"cliente\":{},\"veiculo\":{\"ano\":\"2020\"}," +
+                        "\"servicoIds\":[7,8]}");
+        assertTrue(service.process(UUID.randomUUID(), "billing.quote.publish.v1", "k", json));
+
+        assertTrue(service.process(UUID.randomUUID(), "billing.quote.publish.v1", "k2", json));
+        verify(orcamentos, times(1)).save(any());
     }
 }

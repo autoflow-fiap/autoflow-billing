@@ -1,5 +1,14 @@
 C:\Users\Bruno\Documents\Autoflow\autoflow-billing\backend\src\test\java\com\autoflowbilling\application\service\BillingClosureServiceTest.java
 C:\Users\Bruno\Documents\Autoflow\autoflow-billing\backend\src\test\java\com\autoflowbilling\application\service\BillingInboxServiceTest.java
+C:\Users\Bruno\Documents\Autoflow\autoflow-billing\backend\src\test\java\com\autoflowbilling\application\service\OrcamentoServiceTest.java
+C:\Users\Bruno\Documents\Autoflow\autoflow-billing\backend\src\test\java\com\autoflowbilling\application\service\PaymentServiceTest.java
 C:\Users\Bruno\Documents\Autoflow\autoflow-billing\backend\src\test\java\com\autoflowbilling\domain\orcamento\OrcamentoTest.java
+C:\Users\Bruno\Documents\Autoflow\autoflow-billing\backend\src\test\java\com\autoflowbilling\infrastructure\messaging\MessagingTest.java
+C:\Users\Bruno\Documents\Autoflow\autoflow-billing\backend\src\test\java\com\autoflowbilling\infrastructure\observability\ObservabilityTest.java
+C:\Users\Bruno\Documents\Autoflow\autoflow-billing\backend\src\test\java\com\autoflowbilling\infrastructure\orcamento\OrcamentoDocumentoAdapterTest.java
 C:\Users\Bruno\Documents\Autoflow\autoflow-billing\backend\src\test\java\com\autoflowbilling\infrastructure\payment\SimulatedMercadoPagoGatewayTest.java
+C:\Users\Bruno\Documents\Autoflow\autoflow-billing\backend\src\test\java\com\autoflowbilling\infrastructure\persistence\mapper\OrcamentoPersistenceMapperTest.java
+C:\Users\Bruno\Documents\Autoflow\autoflow-billing\backend\src\test\java\com\autoflowbilling\infrastructure\persistence\repository\OrcamentoSpecificationsTest.java
+C:\Users\Bruno\Documents\Autoflow\autoflow-billing\backend\src\test\java\com\autoflowbilling\infrastructure\security\JwtAuthenticationFilterTest.java
 C:\Users\Bruno\Documents\Autoflow\autoflow-billing\backend\src\test\java\com\autoflowbilling\infrastructure\security\service\ServiceTokenServiceTest.java
+C:\Users\Bruno\Documents\Autoflow\autoflow-billing\backend\src\test\java\com\autoflowbilling\presentation\ResponseAndControllerTest.java
