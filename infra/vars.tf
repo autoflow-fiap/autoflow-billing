@@ -34,6 +34,22 @@ variable "dockerhub_username" {
   type        = string
 }
 
+variable "enable_sqs_messaging" {
+  description = "Liga consumo de billing-commands e publicacao em atendimento-events (filas criadas no repositorio autoflow-infra)."
+  type        = bool
+  default     = false
+}
+
+variable "sqs_billing_commands_queue" {
+  type    = string
+  default = "billing-commands"
+}
+
+variable "sqs_atendimento_events_queue" {
+  type    = string
+  default = "atendimento-events"
+}
+
 variable "billing_image_tag" {
   description = "Tag aprovada da imagem do microsservico billing fornecida pelo ambiente de deploy."
   type        = string

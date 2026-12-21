@@ -35,4 +35,6 @@ public interface OrcamentoRepository extends JpaRepository<OrcamentoPersistenceE
     Optional<OrcamentoPersistenceEntity> findByNumeroOsAndStatus(String numeroOs, StatusOrcamento status);
 
     Optional<OrcamentoPersistenceEntity> findTopByNumeroOsOrderByVersaoDesc(String numeroOs);
+
+    java.util.List<OrcamentoPersistenceEntity> findAllByOrdemServicoId(Long ordemServicoId);
 }
