@@ -1,18 +1,10 @@
 package com.autoflowbilling.presentation.orcamento;
 
-import com.autoflowbilling.application.gateway.OrcamentoDocumentoGateway;
-import com.autoflowbilling.application.port.in.orcamento.ConsultarOrcamentoPorTokenUseCase;
-import com.autoflowbilling.application.port.in.orcamento.DecidirOrcamentoUseCase;
-import com.autoflowbilling.application.port.in.ordemservico.acompanhamento.AcessarOrcamentoAcompanhamentoUseCase;
-import com.autoflowbilling.domain.orcamento.Orcamento;
+import com.autoflowbilling.application.service.OrcamentoService;
 import com.autoflowbilling.presentation.orcamento.request.AprovarOrcamentoRequest;
 import com.autoflowbilling.presentation.orcamento.request.RecusarOrcamentoRequest;
 import com.autoflowbilling.presentation.orcamento.response.OrcamentoResponse;
-import io.swagger.v3.oas.annotations.Operation;
-import io.swagger.v3.oas.annotations.responses.ApiResponse;
-import io.swagger.v3.oas.annotations.tags.Tag;
-import jakarta.validation.Valid;
-import lombok.RequiredArgsConstructor;
+import com.autoflowbilling.application.gateway.OrcamentoDocumentoGateway;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
@@ -20,104 +12,47 @@ import org.springframework.web.bind.annotation.*;
 
 @RestController
 @RequestMapping("/public/orcamentos")
-@RequiredArgsConstructor
-@Tag(name = "orçamentos públicos", description = "Endpoints para consulta e decisão de orçamentos pelo link público")
 public class PublicOrcamentoController {
+    private final OrcamentoService service;
+    private final OrcamentoDocumentoGateway documentoGateway;
 
-
-    private final OrcamentoDocumentoGateway orcamentoDocumentoGateway;
-    private final ConsultarOrcamentoPorTokenUseCase consultarOrcamentoPorTokenUseCase;
-    private final DecidirOrcamentoUseCase decidirOrcamentoUseCase;
-    private final AcessarOrcamentoAcompanhamentoUseCase acessarOrcamentoAcompanhamentoUseCase;
-
-    @Operation(summary = "Consultar orçamento pelo link público", description = "Retorna os dados não sensíveis do orçamento usando o token público")
-    @ApiResponse(responseCode = "200", description = "Orçamento encontrado com sucesso")
-    @ApiResponse(responseCode = "401", description = "Token inválido ou expirado")
-    @ApiResponse(responseCode = "404", description = "Orçamento não encontrado")
-    @GetMapping("/{orcamentoId}")
-    public OrcamentoResponse consultar(
-            @PathVariable Long orcamentoId,
-            @RequestParam(required = false) String token
-    ) {
-        return OrcamentoResponse.from(consultarOrcamentoPorTokenUseCase.execute(orcamentoId, token));
+    public PublicOrcamentoController(OrcamentoService service, OrcamentoDocumentoGateway documentoGateway) {
+        this.service = service;
+        this.documentoGateway = documentoGateway;
     }
 
-    @Operation(summary = "Baixar o pdf com orçamento do cliente", description = "Retorna o pdf com as informações do orçamento do cliente")
-    @ApiResponse(responseCode = "200", description = "Orçamento encontrado com sucesso")
-    @ApiResponse(responseCode = "404", description = "Orçamento não encontrado")
-    @ApiResponse(responseCode = "401", description = "Token inválido ou expirado")
-    @GetMapping(value = "/{orcamentoId}/pdf", produces = MediaType.APPLICATION_PDF_VALUE)
-    public ResponseEntity<byte[]> baixarPdf(
-            @PathVariable Long orcamentoId,
-            @RequestParam String token
-    ) {
-        Orcamento orcamento = consultarOrcamentoPorTokenUseCase.execute(orcamentoId, token);
+    @GetMapping("/{id}")
+    public OrcamentoResponse consultar(@PathVariable Long id, @RequestParam String token) {
+        return OrcamentoResponse.from(service.buscarPorToken(id, token));
+    }
 
-        byte[] pdf = orcamentoDocumentoGateway.gerarPdf(orcamento);
+    @PostMapping("/{id}/aprovar")
+    public OrcamentoResponse aprovar(@PathVariable Long id,
+                                     @RequestParam String token,
+                                     @RequestHeader(value = "Idempotency-Key", required = false) String key,
+                                     @RequestBody(required = false) AprovarOrcamentoRequest request) {
+        var orcamento = service.buscarPorToken(id, token);
+        String nome = request == null ? null : request.nome();
+        return OrcamentoResponse.from(service.aprovar(orcamento.getId(), nome, key));
+    }
 
+    @PostMapping("/{id}/recusar")
+    public OrcamentoResponse recusar(@PathVariable Long id,
+                                     @RequestParam String token,
+                                     @RequestHeader(value = "Idempotency-Key", required = false) String key,
+                                     @RequestBody(required = false) RecusarOrcamentoRequest request) {
+        var orcamento = service.buscarPorToken(id, token);
+        String motivo = request == null ? null : request.motivo();
+        String nome = request == null ? null : request.nome();
+        return OrcamentoResponse.from(service.recusar(orcamento.getId(), motivo, nome, key));
+    }
+
+    @GetMapping(value = "/{id}/pdf", produces = MediaType.APPLICATION_PDF_VALUE)
+    public ResponseEntity<byte[]> pdf(@PathVariable Long id, @RequestParam String token) {
+        var orcamento = service.buscarPorToken(id, token);
         return ResponseEntity.ok()
+                .header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=\"orcamento-" + id + ".pdf\"")
                 .contentType(MediaType.APPLICATION_PDF)
-                .header(
-                        HttpHeaders.CONTENT_DISPOSITION,
-                        "attachment; filename=\"orcamento-" + orcamentoId + ".pdf\""
-                )
-                .body(pdf);
-    }
-
-    @Operation(summary = "Aprovar orçamento pelo link público", description = "Registra a aprovação usando o token público, sem autenticação")
-    @ApiResponse(responseCode = "200", description = "Orçamento aprovado ou aprovação já registrada")
-    @ApiResponse(responseCode = "400", description = "Orçamento não está disponível ou decisão conflitante")
-    @ApiResponse(responseCode = "401", description = "Token inválido ou expirado")
-    @ApiResponse(responseCode = "404", description = "Orçamento não encontrado")
-    @PostMapping("/{orcamentoId}/aprovar")
-    public OrcamentoResponse aprovar(
-            @PathVariable Long orcamentoId,
-            @RequestParam(required = false) String token,
-            @RequestBody(required = false) @Valid AprovarOrcamentoRequest req
-    ) {
-        String nome = req == null ? null : req.nome();
-        return OrcamentoResponse.from(
-                decidirOrcamentoUseCase.aprovarComoToken(orcamentoId, token, nome));
-    }
-
-    @Operation(summary = "Recusar orçamento pelo link público", description = "Registra a recusa usando o token público, sem autenticação")
-    @ApiResponse(responseCode = "200", description = "Orçamento recusado ou recusa já registrada")
-    @ApiResponse(responseCode = "400", description = "Orçamento não está disponível ou decisão conflitante")
-    @ApiResponse(responseCode = "401", description = "Token inválido ou expirado")
-    @ApiResponse(responseCode = "404", description = "Orçamento não encontrado")
-    @PostMapping("/{orcamentoId}/recusar")
-    public OrcamentoResponse recusar(
-            @PathVariable Long orcamentoId,
-            @RequestParam(required = false) String token,
-            @RequestBody(required = false) @Valid RecusarOrcamentoRequest req
-    ) {
-        String motivo = req == null ? null : req.motivo();
-        String nome = req == null ? null : req.nome();
-        return OrcamentoResponse.from(
-                decidirOrcamentoUseCase.recusarComoToken(orcamentoId, token, motivo, nome));
-    }
-
-    @Operation(summary = "Baixar o PDF do orçamento pelo acompanhamento",
-            description = "Retorna o PDF do orçamento usando o token de acompanhamento público")
-    @GetMapping(value = "/{orcamentoId}/pdf/acompanhamento", produces = MediaType.APPLICATION_PDF_VALUE)
-    public ResponseEntity<byte[]> baixarPdfPorAcompanhamento(
-            @PathVariable Long orcamentoId,
-            @RequestParam String token
-    ) {
-        Orcamento orcamento = acessarOrcamentoAcompanhamentoUseCase.consultar(orcamentoId, token);
-        return ResponseEntity.ok()
-                .contentType(MediaType.APPLICATION_PDF)
-                .header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=\"orcamento-" + orcamentoId + ".pdf\"")
-                .body(orcamentoDocumentoGateway.gerarPdf(orcamento));
-    }
-
-    @Operation(summary = "Aprovar orçamento pelo acompanhamento",
-            description = "Registra a aprovação do orçamento usando o token de acompanhamento público")
-    @PostMapping("/{orcamentoId}/aprovar/acompanhamento")
-    public OrcamentoResponse aprovarPorAcompanhamento(
-            @PathVariable Long orcamentoId,
-            @RequestParam String token
-    ) {
-        return OrcamentoResponse.from(acessarOrcamentoAcompanhamentoUseCase.aprovar(orcamentoId, token));
+                .body(documentoGateway.gerarPdf(orcamento));
     }
 }

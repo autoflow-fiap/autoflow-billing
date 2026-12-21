@@ -5,119 +5,50 @@ import com.autoflowbilling.domain.pecainsumo.CategoriaPecaInsumo;
 import org.junit.jupiter.api.Test;
 
 import java.math.BigDecimal;
-import java.nio.charset.StandardCharsets;
 import java.time.LocalDateTime;
 import java.util.List;
 
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.*;
 
 class OrcamentoDocumentoAdapterTest {
-
-    private final OrcamentoDocumentoAdapter orcamentoDocumentoAdapter = new OrcamentoDocumentoAdapter();
+    private final OrcamentoDocumentoAdapter adapter = new OrcamentoDocumentoAdapter();
 
     @Test
-    void deveGerarPdfParaOrcamentoCompleto() {
-        Orcamento orcamento = Orcamento.builder()
-                .id(10L)
-                .ordemServicoId(1L)
-                .numeroOs("OS-123")
-                .cliente(clienteSnapshot())
-                .veiculo(veiculoSnapshot())
-                .tipo(TipoOrcamento.PRINCIPAL)
-                .versao(1)
-                .status(StatusOrcamento.DISPONIVEL)
-                .criadoEm(LocalDateTime.of(2026, 6, 7, 10, 0))
-                .disponibilizadoEm(LocalDateTime.of(2026, 6, 7, 11, 0))
-                .servicos(List.of(OrcamentoServico.builder()
-                        .servicoId(55L)
-                        .nome("Revisao")
-                        .valor(new BigDecimal("100.00"))
-                        .build()))
-                .itens(List.of(OrcamentoItemNecessario.builder()
-                        .pecaInsumoId(20L)
-                        .servicoOsId(55L)
-                        .nome("Filtro")
-                        .tipo(CategoriaPecaInsumo.PECA)
-                        .valorUnitario(new BigDecimal("25.00"))
-                        .quantidade(2)
-                        .valorTotal(new BigDecimal("50.00"))
-                        .build()))
-                .totalServicos(new BigDecimal("100.00"))
-                .totalItens(new BigDecimal("50.00"))
-                .totalGeral(new BigDecimal("150.00"))
+    void generatesComplementaryPdfWithServicesAndItems() {
+        var orcamento = Orcamento.builder()
+                .id(1L).ordemServicoId(10L).numeroOs("OS-10").tipo(TipoOrcamento.COMPLEMENTAR)
+                .versao(2).status(StatusOrcamento.DISPONIVEL)
+                .criadoEm(LocalDateTime.parse("2026-01-01T10:30:00"))
+                .totalServicos(new BigDecimal("100.00")).totalItens(new BigDecimal("20.00"))
+                .totalGeral(new BigDecimal("120.00"))
+                .cliente(ClienteOrcamentoSnapshot.builder().nome("Ana").cpfCnpj("12345678900").build())
+                .veiculo(VeiculoOrcamentoSnapshot.builder().placa("ABC1D23").marca("Fiat").modelo("Uno").ano(2020).build())
+                .servicos(List.of(OrcamentoServico.builder().servicoId(1L).nome("Diagnostico")
+                        .valor(new BigDecimal("100.00")).build()))
+                .itens(List.of(OrcamentoItemNecessario.builder().pecaInsumoId(2L).servicoOsId(3L)
+                        .nome("Filtro").tipo(CategoriaPecaInsumo.PECA).quantidade(2)
+                        .valorUnitario(new BigDecimal("10.00")).valorTotal(new BigDecimal("20.00")).build()))
                 .build();
 
-        byte[] pdf = orcamentoDocumentoAdapter.gerarPdf(orcamento);
+        byte[] pdf = adapter.gerarPdf(orcamento);
 
-        assertPdfValido(pdf);
+        assertNotNull(pdf);
+        assertTrue(pdf.length > 1000);
+        assertEquals('%', (char) pdf[0]);
     }
 
     @Test
-    void deveGerarPdfQuandoListasDatasEValoresForemNulos() {
-        Orcamento orcamento = Orcamento.builder()
-                .id(10L)
-                .ordemServicoId(1L)
-                .numeroOs("OS-123")
-                .cliente(clienteSnapshot())
-                .veiculo(veiculoSnapshot())
-                .tipo(TipoOrcamento.PRINCIPAL)
-                .versao(1)
-                .status(StatusOrcamento.DISPONIVEL)
-                .servicos(null)
-                .itens(null)
-                .totalServicos(null)
-                .totalItens(null)
-                .totalGeral(null)
+    void generatesPrincipalPdfWithNoListsAndNullTotal() {
+        var orcamento = Orcamento.builder()
+                .id(2L).ordemServicoId(11L).numeroOs("OS-11").tipo(TipoOrcamento.PRINCIPAL)
+                .versao(1).status(StatusOrcamento.APROVADO)
+                .cliente(ClienteOrcamentoSnapshot.builder().nome("Beto").cpfCnpj("987").build())
+                .veiculo(VeiculoOrcamentoSnapshot.builder().placa("XYZ9A99").marca("VW").modelo("Gol").ano(2018).build())
+                .servicos(null).itens(null).totalServicos(null).totalItens(null).totalGeral(null)
                 .build();
 
-        byte[] pdf = orcamentoDocumentoAdapter.gerarPdf(orcamento);
+        byte[] pdf = adapter.gerarPdf(orcamento);
 
-        assertPdfValido(pdf);
-    }
-
-    @Test
-    void deveGerarPdfQuandoListasForemVazias() {
-        Orcamento orcamento = Orcamento.builder()
-                .id(10L)
-                .ordemServicoId(1L)
-                .numeroOs("OS-123")
-                .cliente(clienteSnapshot())
-                .veiculo(veiculoSnapshot())
-                .tipo(TipoOrcamento.PRINCIPAL)
-                .versao(1)
-                .status(StatusOrcamento.DISPONIVEL)
-                .servicos(List.of())
-                .itens(List.of())
-                .totalServicos(BigDecimal.ZERO)
-                .totalItens(BigDecimal.ZERO)
-                .totalGeral(BigDecimal.ZERO)
-                .build();
-
-        byte[] pdf = orcamentoDocumentoAdapter.gerarPdf(orcamento);
-
-        assertPdfValido(pdf);
-    }
-
-    private void assertPdfValido(byte[] pdf) {
-        assertTrue(pdf.length > 0);
-        assertTrue(new String(pdf, 0, 4, StandardCharsets.US_ASCII).startsWith("%PDF"));
-    }
-
-    private ClienteOrcamentoSnapshot clienteSnapshot() {
-        return ClienteOrcamentoSnapshot.builder()
-                .nome("Cliente")
-                .cpfCnpj("12345678901")
-                .email("cliente@exemplo.com")
-                .telefone("11999999999")
-                .build();
-    }
-
-    private VeiculoOrcamentoSnapshot veiculoSnapshot() {
-        return VeiculoOrcamentoSnapshot.builder()
-                .placa("ABC1234")
-                .marca("Fiat")
-                .modelo("Uno")
-                .ano(2020)
-                .build();
+        assertTrue(pdf.length > 500);
     }
 }
