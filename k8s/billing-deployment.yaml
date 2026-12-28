@@ -33,7 +33,7 @@ spec:
             - configMapRef:
                 name: autoflow-billing-config
             - secretRef:
-                name: autoflow-secrets
+                name: autoflow-billing-secrets
           env:
             - name: NEW_RELIC_REQUIRED
               value: "${newrelic_apm_required}"

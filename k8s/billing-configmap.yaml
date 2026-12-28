@@ -3,9 +3,9 @@ kind: ConfigMap
 metadata: 
   name: autoflow-billing-config
 data:
-  SPRING_DATASOURCE_URL: jdbc:postgresql://${rds_address}:5432/autoflow_db
+  SPRING_DATASOURCE_URL: jdbc:postgresql://${rds_address}:5432/autoflow_billing
   SERVER_PORT: "8082"
   MANAGEMENT_SERVER_PORT: "8082"
   MAIL_USERNAME: autoflow.sistema@gmail.com
-  POSTGRES_DB: autoflow_db
+  POSTGRES_DB: autoflow_billing
 

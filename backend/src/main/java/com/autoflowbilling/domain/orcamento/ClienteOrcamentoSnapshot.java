@@ -1,7 +1,5 @@
 package com.autoflowbilling.domain.orcamento;
 
-import com.autoflowbilling.domain.ordemservico.ClienteOs;
-
 import java.util.Objects;
 
 public class ClienteOrcamentoSnapshot {
@@ -26,15 +24,6 @@ public class ClienteOrcamentoSnapshot {
 
     public static Builder builder() {
         return new Builder();
-    }
-
-    public static ClienteOrcamentoSnapshot from(ClienteOs cliente) {
-        return ClienteOrcamentoSnapshot.builder()
-                .nome(cliente.getNome())
-                .cpfCnpj(cliente.getCpfCnpj())
-                .email(cliente.getEmail())
-                .telefone(cliente.getTelefone())
-                .build();
     }
 
     public String getNome() {

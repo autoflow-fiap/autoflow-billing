@@ -11,3 +11,13 @@ Microsserviço dono de orçamentos, versões, decisões, pagamentos, tokens púb
 ## Local
 
 Use PostgreSQL separado em `autoflow_billing` e a porta 8083 no Docker Compose.
+
+## Fase 5 implementada
+
+- Fechamento concorrente por `closureId` com resultados `CONFIRMED`, `CONFLICTED` e `DEFERRED`.
+- Obrigação única por OS e tentativa de pagamento com chave estável.
+- Estados financeiros `PENDENTE`, `DESCONHECIDO`, `CONFIRMED` e `DECLINED`.
+- Reconciliação explícita da mesma tentativa.
+- Gateway `MercadoPagoGateway` com implementação simulada no próprio Billing (`SimulatedMercadoPagoGateway`), sem serviço externo: reproduz `POST /v1/payments` e devolve a resposta no formato da API do Mercado Pago.
+- Outbox/Inbox local de Billing e publicador/consumidor SQS configuráveis.
+- Endpoint autoritativo `GET /billing/ordens-servico/{ordemServicoId}/situacao-financeira`.

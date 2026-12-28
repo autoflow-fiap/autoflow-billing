@@ -1,7 +1,5 @@
 package com.autoflowbilling.domain.orcamento;
 
-import com.autoflowbilling.domain.veiculo.Veiculo;
-
 import java.util.Objects;
 
 public class VeiculoOrcamentoSnapshot {
@@ -26,15 +24,6 @@ public class VeiculoOrcamentoSnapshot {
 
     public static Builder builder() {
         return new Builder();
-    }
-
-    public static VeiculoOrcamentoSnapshot from(Veiculo veiculo) {
-        return VeiculoOrcamentoSnapshot.builder()
-                .placa(veiculo.placa())
-                .marca(veiculo.marca())
-                .modelo(veiculo.modelo())
-                .ano(veiculo.ano())
-                .build();
     }
 
     public String getPlaca() {

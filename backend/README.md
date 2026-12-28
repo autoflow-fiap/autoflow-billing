@@ -50,16 +50,18 @@ documentação.
 | `APP_PUBLIC_TOKEN_SECRET` / `APP_PUBLIC_TOKEN_EXPIRATION_DAYS` | Token público de orçamento                |
 | `FRONTEND_PUBLIC_BASE_URL`                                     | URL pública do frontend                   |
 | `CORS_ALLOWED_ORIGINS`                                         | Origens permitidas pelo CORS              |
-| `AWS_REGION`                                                    | Região da tabela DynamoDB (default: `us-east-1`) |
-| `AUTH_DYNAMODB_TABLE`                                           | Nome da tabela DynamoDB de credenciais |
-| `AUTH_CPF_HMAC_SECRET`                                          | Segredo privado para gerar HMAC-SHA256 do CPF/CNPJ |
+| `INTERNAL_SERVICE_JWT_SECRET`                                    | Segredo (>= 32 bytes) que valida a credencial curta de workload do Atendimento em `/billing/internal/**`; vazio rejeita toda chamada interna |
+| `SQS_ENDPOINT` / `SQS_BILLING_COMMANDS_URL` / `SQS_ATENDIMENTO_EVENTS_URL` | Endpoint opcional (ElasticMQ local) e URLs das filas consumida (`billing-commands`) e publicada (`atendimento-events`) |
+| `SQS_CONSUMER_ENABLED` / `SQS_PUBLISHER_ENABLED`                | Habilitam o consumo de comandos e a publicação do Outbox (default `false`) |
+| `MERCADOPAGO_NOTIFICATION_URL`                                  | `notification_url` enviada no pagamento (opcional) |
+| `MERCADOPAGO_DEFAULT_CARD_TOKEN`                                | Token de cartão padrão; `TOKEN-REJECTED`, `TOKEN-PENDING` e `TOKEN-UNKNOWN` simulam recusa, análise e timeout |
+| `AWS_REGION`                                                    | Região da AWS (default: `us-east-1`) |
 
 Os defaults e a porta estão em [`application.properties`](src/main/resources/application.properties). As migrações
 Flyway ficam em `src/main/resources/db/migration`.
 
-A tabela DynamoDB deve existir previamente, com `cpfCnpj` como chave de partição do tipo String. O backend usa a cadeia
-padrão de credenciais da AWS. Clientes sem usuário associado não geram item de autenticação; atualizações e mudanças de
-status sincronizam os clientes associados, e a exclusão do cliente remove sua credencial do DynamoDB.
+O Billing possui banco PostgreSQL próprio e não acessa bancos de outros serviços nem tabelas de credenciais. O
+Atendimento consulta `GET /billing/internal/v1/ordens-servico/{id}/situacao-pagamento` (REST) e troca comandos/fatos pelo SQS.
 
 ## Arquitetura
 

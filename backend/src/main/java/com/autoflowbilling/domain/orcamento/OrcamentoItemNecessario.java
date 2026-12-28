@@ -1,7 +1,6 @@
 package com.autoflowbilling.domain.orcamento;
 
 import com.autoflowbilling.domain.pecainsumo.CategoriaPecaInsumo;
-
 import java.math.BigDecimal;
 
 public class OrcamentoItemNecessario {

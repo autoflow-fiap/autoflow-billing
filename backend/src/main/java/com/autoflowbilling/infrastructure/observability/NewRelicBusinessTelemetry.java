@@ -1,9 +1,5 @@
 package com.autoflowbilling.infrastructure.observability;
 
-import com.autoflowbilling.application.output.ordemservico.OrdemServicoCriadaOutput;
-import com.autoflowbilling.application.output.ordemservico.FinalizarDiagnosticoOutput;
-import com.autoflowbilling.domain.ordemservico.Diagnostico;
-import com.autoflowbilling.domain.ordemservico.OrdemServico;
 import com.newrelic.api.agent.NewRelic;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -35,35 +31,10 @@ public class NewRelicBusinessTelemetry {
     }
 
     public void recordSuccessfulUseCase(String operation, Object result) {
-        if (result instanceof OrdemServicoCriadaOutput created) {
-            OrdemServico os = created.ordemServico();
-            emit("AutoFlowOrderCreated", Map.of(
-                    "environment", environment,
-                    "service", serviceName,
-                    "createdAt", os.getDataAbertura().toString()));
-            return;
-        }
-        if (result instanceof FinalizarDiagnosticoOutput completed) {
-            OrdemServico os = completed.ordemServico();
-            if (os != null && os.getDiagnostico() != null) {
-                Diagnostico diagnostico = os.getDiagnostico();
-                recordStage("DIAGNOSTICO", diagnostico.getIniciadoEm(), diagnostico.getConcluidoEm());
-            }
-            return;
-        }
-        if (!(result instanceof OrdemServico os)) return;
-
-        if ("FinalizarDiagnosticoUseCaseImpl".equals(operation)) {
-            Diagnostico diagnostico = os.getDiagnostico();
-            if (diagnostico != null) {
-                recordStage("DIAGNOSTICO", diagnostico.getIniciadoEm(), diagnostico.getConcluidoEm());
-            }
-        } else if ("FinalizarServicoUseCaseImpl".equals(operation)
-                && os.getFinalizadaEm() != null) {
-            recordStage("EXECUCAO", os.getExecucaoIniciadaEm(), os.getFinalizadaEm());
-        } else if ("EntregarOrdemServicoUseCaseImpl".equals(operation)) {
-            recordStage("FINALIZACAO", os.getFinalizadaEm(), os.getEntregueEm());
-        }
+        emit("AutoFlowBillingUseCaseSucceeded", Map.of(
+                "environment", environment,
+                "service", serviceName,
+                "operation", operationName(operation)));
     }
 
     public void recordIntegrationFailure(String integration, String operation, Throwable failure) {
@@ -118,6 +89,6 @@ public class NewRelicBusinessTelemetry {
     }
 
     private static String safeFailureType(Throwable failure) {
-        return failure == null ? "UnknownFailure" : failure.getClass().getSimpleName();
+        return failure == null ? "DESCONHECIDOFailure" : failure.getClass().getSimpleName();
     }
 }

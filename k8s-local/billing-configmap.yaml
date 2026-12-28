@@ -4,8 +4,8 @@ metadata:
   name: autoflow-billing-config
 data:
   BACKEND_URL: http://autoflow-billing-service
-  SPRING_DATASOURCE_URL: jdbc:postgresql://postgresql-service:5432/autoflow_db
+  SPRING_DATASOURCE_URL: jdbc:postgresql://postgresql-service:5432/autoflow_billing
   JWT_EXPIRATION: "3600000"
   MAIL_USERNAME: autoflow.sistema@gmail.com
-  POSTGRES_DB: autoflow_db
+  POSTGRES_DB: autoflow_billing
 

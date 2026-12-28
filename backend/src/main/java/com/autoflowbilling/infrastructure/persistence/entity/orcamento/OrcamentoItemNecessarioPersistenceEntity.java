@@ -1,6 +1,8 @@
 package com.autoflowbilling.infrastructure.persistence.entity.orcamento;
 
 import com.autoflowbilling.domain.pecainsumo.CategoriaPecaInsumo;
+
+import com.autoflowbilling.domain.pecainsumo.CategoriaPecaInsumo;
 import jakarta.persistence.Column;
 import jakarta.persistence.Embeddable;
 import jakarta.persistence.EnumType;
