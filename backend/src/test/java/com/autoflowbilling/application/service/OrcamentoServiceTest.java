@@ -7,6 +7,7 @@ import com.autoflowbilling.domain.orcamento.TipoOrcamento;
 import com.autoflowbilling.infrastructure.persistence.entity.integration.BillingOutboxEntity;
 import com.autoflowbilling.infrastructure.persistence.entity.orcamento.ClienteOrcamentoSnapshotPersistenceEntity;
 import com.autoflowbilling.infrastructure.persistence.entity.orcamento.OrcamentoPersistenceEntity;
+import com.autoflowbilling.infrastructure.persistence.entity.orcamento.OrcamentoSagaRefEntity;
 import com.autoflowbilling.infrastructure.persistence.entity.orcamento.VeiculoOrcamentoSnapshotPersistenceEntity;
 import com.autoflowbilling.infrastructure.persistence.mapper.OrcamentoPersistenceMapper;
 import com.autoflowbilling.infrastructure.persistence.repository.BillingOutboxRepository;
@@ -26,6 +27,7 @@ import java.time.ZoneOffset;
 import java.util.HexFormat;
 import java.util.List;
 import java.util.Optional;
+import java.util.UUID;
 import org.springframework.data.jpa.domain.Specification;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -125,6 +127,35 @@ class OrcamentoServiceTest {
         when(repository.findByIdForUpdate(3L)).thenReturn(Optional.of(available));
         assertThrows(ApplicationException.class,
                 () -> service.recusar(3L, "x".repeat(501), "Ana", null));
+    }
+
+    @Test
+    void decisaoF4PublicaCompromissoCanonicoParaAtendimento() throws Exception {
+        var quote = entity(StatusOrcamento.DISPONIVEL);
+        UUID osId = UUID.randomUUID();
+        UUID branchId = UUID.randomUUID();
+        UUID quoteId = UUID.randomUUID();
+        quote.setOsId(osId);
+        quote.setFilialId(branchId);
+        quote.setIdOrcamento(quoteId);
+        when(repository.findByIdForUpdate(1L)).thenReturn(Optional.of(quote));
+        when(repository.save(any())).thenAnswer(invocation -> invocation.getArgument(0));
+        when(sagaRefs.findById(1L)).thenReturn(Optional.of(OrcamentoSagaRefEntity.builder()
+                .orcamentoId(1L).sagaId(UUID.randomUUID().toString()).correlationId(UUID.randomUUID().toString()).build()));
+
+        service.aprovar(1L, "Ana", "approval-f4-key-001");
+
+        ArgumentCaptor<BillingOutboxEntity> captor = ArgumentCaptor.forClass(BillingOutboxEntity.class);
+        verify(outbox).save(captor.capture());
+        var event = new ObjectMapper().readTree(captor.getValue().getPayloadJson());
+        assertEquals("event", event.path("naturezaMensagem").asText());
+        assertEquals("billing.quote.decision-recorded.v1", event.path("tipoMensagem").asText());
+        assertEquals(osId.toString(), event.path("ordemServicoId").asText());
+        assertEquals(branchId.toString(), event.path("filialId").asText());
+        assertEquals(quoteId.toString(), event.path("dados").path("idOrcamento").asText());
+        assertEquals("APPROVE", event.path("dados").path("decisao").asText());
+        UUID.fromString(event.path("dados").path("idCompromisso").asText());
+        assertEquals(event.path("dados").path("idOrcamento").asText(), event.path("idAgregado").asText());
     }
 
     @Test
