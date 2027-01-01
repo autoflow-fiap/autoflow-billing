@@ -6,7 +6,9 @@ import com.autoflowbilling.infrastructure.persistence.entity.orcamento.Orcamento
 import com.autoflowbilling.infrastructure.persistence.entity.orcamento.OrcamentoSagaRefEntity;
 import com.autoflowbilling.infrastructure.persistence.mapper.OrcamentoPersistenceMapper;
 import com.autoflowbilling.infrastructure.persistence.repository.*;
+import com.autoflowbilling.infrastructure.persistence.entity.orcamento.BillingOrderIdentityEntity;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.databind.node.ObjectNode;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
@@ -15,6 +17,9 @@ import java.time.Clock;
 import java.time.Instant;
 import java.time.ZoneOffset;
 import java.util.Optional;
+import java.util.List;
+import java.util.LinkedHashMap;
+import java.util.Map;
 import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -26,6 +31,8 @@ class BillingInboxServiceTest {
     private OrcamentoRepository orcamentos;
     private OrcamentoSagaRefRepository sagaRefs;
     private BillingOutboxRepository outbox;
+    private BillingOrderIdentityRepository identities;
+    private BillingClosureService closureService;
     private BillingInboxService service;
 
     @BeforeEach
@@ -34,10 +41,12 @@ class BillingInboxServiceTest {
         orcamentos = mock(OrcamentoRepository.class);
         sagaRefs = mock(OrcamentoSagaRefRepository.class);
         outbox = mock(BillingOutboxRepository.class);
+        identities = mock(BillingOrderIdentityRepository.class);
+        closureService = mock(BillingClosureService.class);
         service = new BillingInboxService(inbox, new ObjectMapper(),
                 Clock.fixed(Instant.parse("2026-01-01T00:00:00Z"), ZoneOffset.UTC),
-                mock(BillingClosureService.class), orcamentos, new OrcamentoPersistenceMapper(),
-                sagaRefs, outbox);
+                closureService, orcamentos, new OrcamentoPersistenceMapper(),
+                sagaRefs, outbox, identities);
         when(orcamentos.save(any())).thenAnswer(call -> {
             OrcamentoPersistenceEntity entity = call.getArgument(0);
             entity.setId(77L);
@@ -77,11 +86,231 @@ class BillingInboxServiceTest {
     void duplicateMessageIsAcknowledgedWithoutReprocessing() {
         var messageId = UUID.randomUUID();
         when(inbox.findById(messageId)).thenReturn(Optional.of(BillingInboxEntity.builder()
-                .mensagemId(messageId).processadoEm(java.time.LocalDateTime.now()).build()));
+                .mensagemId(messageId).payloadJson("{}").processadoEm(java.time.LocalDateTime.now()).build()));
 
         assertTrue(service.process(messageId, "billing.quote.publish.v1", "k", "{}"));
 
         verifyNoInteractions(orcamentos, outbox);
+    }
+
+    @Test
+    void idempotencyKeyRequiresTheSameCommandBodyAcrossMessageIds() {
+        var firstMessageId = UUID.randomUUID();
+        String type = "billing.quote.publish.v1";
+        String body = publish(type, "{\"numeroOs\":\"OS-10\",\"cliente\":{},\"veiculo\":{}}");
+        assertTrue(service.process(firstMessageId, type, "stable-key", body));
+
+        var saved = ArgumentCaptor.forClass(BillingInboxEntity.class);
+        verify(inbox).save(saved.capture());
+        when(inbox.findByTipoMensagemAndChaveIdempotencia(type, "stable-key"))
+                .thenReturn(Optional.of(saved.getValue()));
+
+        assertTrue(service.process(UUID.randomUUID(), type, "stable-key", body));
+        String changedBody = body.replace("OS-10", "OS-11");
+        assertThrows(IllegalArgumentException.class,
+                () -> service.process(UUID.randomUUID(), type, "stable-key", changedBody));
+
+        verify(orcamentos, times(1)).save(any());
+        verify(inbox, times(1)).save(any());
+    }
+
+    @Test
+    void closureWithSameIdempotencyKeyIsReevaluatedForEachDelivery() {
+        String type = "billing.closure.freeze.v1";
+        String body = publish(type, "{\"closureId\":\"closure-10\",\"numeroOs\":\"OS-10\"}");
+
+        assertTrue(service.process(UUID.randomUUID(), type, "closure-key-123456", body));
+        assertTrue(service.process(UUID.randomUUID(), type, "closure-key-123456", body));
+
+        verify(closureService, times(2)).freeze(any(BillingClosureService.FreezeCommand.class));
+        verify(inbox, times(2)).save(any(BillingInboxEntity.class));
+    }
+
+    @Test
+    void fase4QuotePersistsInBillingAndPublishesAvailableEvent() throws Exception {
+        UUID osId = UUID.randomUUID();
+        UUID branchId = UUID.randomUUID();
+        UUID quoteId = UUID.randomUUID();
+        UUID messageId = UUID.randomUUID();
+        when(identities.findByOsId(osId)).thenReturn(Optional.empty());
+        when(identities.save(any())).thenAnswer(call -> {
+            BillingOrderIdentityEntity identity = call.getArgument(0);
+            identity.setId(91L);
+            return identity;
+        });
+
+        assertTrue(service.process(messageId, "billing.quote.publish.v1", "quote-publish-key-1234",
+                fase4Quote(messageId, osId, branchId, quoteId)));
+
+        var quote = ArgumentCaptor.forClass(OrcamentoPersistenceEntity.class);
+        verify(orcamentos).save(quote.capture());
+        assertEquals(osId, quote.getValue().getOsId());
+        assertEquals(quoteId, quote.getValue().getIdOrcamento());
+        assertEquals(0, new java.math.BigDecimal("428.00").compareTo(quote.getValue().getTotalGeral()));
+        var fact = ArgumentCaptor.forClass(BillingOutboxEntity.class);
+        verify(outbox).save(fact.capture());
+        assertEquals("billing.quote.available.v1", new ObjectMapper().readTree(fact.getValue().getPayloadJson())
+                .path("tipoMensagem").asText());
+        verify(identities).save(any());
+        verify(inbox).save(any());
+    }
+
+    @Test
+    void fase4QuoteRejectsInvalidEnvelopeAndProposalBeforePersistence() {
+        UUID osId = UUID.randomUUID();
+        UUID branchId = UUID.randomUUID();
+        UUID quoteId = UUID.randomUUID();
+        UUID messageId = UUID.randomUUID();
+        when(identities.findByOsId(osId)).thenReturn(Optional.empty());
+        when(identities.save(any())).thenAnswer(call -> {
+            BillingOrderIdentityEntity identity = call.getArgument(0);
+            identity.setId(91L);
+            return identity;
+        });
+        ObjectMapper mapper = new ObjectMapper();
+        List<Map<String, Object>> badEnvelopes = new java.util.ArrayList<>();
+        for (Map.Entry<String, ?> change : List.of(
+                Map.entry("naturezaMensagem", "event"), Map.entry("versaoEsquema", 2),
+                Map.entry("servicoOrigem", "execution"), Map.entry("tipoAgregado", "order"),
+                Map.entry("idAgregado", UUID.randomUUID().toString()), Map.entry("chaveIdempotencia", "short"),
+                Map.entry("versaoAgregado", 2), Map.entry("sequenciaPublicacao", 0),
+                Map.entry("ocorridoEm", "invalid"))) {
+            Map<String, Object> changed = fase4Envelope(messageId, osId, branchId, quoteId);
+            changed.put(change.getKey(), change.getValue());
+            badEnvelopes.add(changed);
+        }
+        Map<String, Object> badRevision = fase4Envelope(messageId, osId, branchId, quoteId);
+        ((Map<String, Object>) badRevision.get("dados")).put("revisaoOrcamento", 0);
+        badEnvelopes.add(badRevision);
+        Map<String, Object> badType = fase4Envelope(messageId, osId, branchId, quoteId);
+        ((Map<String, Object>) badType.get("dados")).put("tipo", "ADDITIONAL");
+        badEnvelopes.add(badType);
+        Map<String, Object> badSource = fase4Envelope(messageId, osId, branchId, quoteId);
+        ((Map<String, Object>) ((Map<String, Object>) badSource.get("dados")).get("referenciaOrigem"))
+                .put("revisao", 0);
+        badEnvelopes.add(badSource);
+        Map<String, Object> noLines = fase4Envelope(messageId, osId, branchId, quoteId);
+        ((Map<String, Object>) noLines.get("dados")).put("linhas", List.of());
+        badEnvelopes.add(noLines);
+
+        for (Map<String, Object> envelope : badEnvelopes) {
+            String body;
+            try {
+                body = mapper.writeValueAsString(envelope);
+            } catch (Exception exception) {
+                throw new IllegalStateException(exception);
+            }
+            assertThrows(IllegalArgumentException.class,
+                    () -> service.process(messageId, "billing.quote.publish.v1", "quote-publish-key-1234", body));
+        }
+
+        verify(orcamentos, never()).save(any());
+        verifyNoInteractions(outbox);
+    }
+
+    @Test
+    void fase4QuoteRejectsReferencePricesOutsideContract() throws Exception {
+        UUID osId = UUID.randomUUID();
+        UUID branchId = UUID.randomUUID();
+        UUID quoteId = UUID.randomUUID();
+        UUID messageId = UUID.randomUUID();
+        when(identities.findByOsId(osId)).thenReturn(Optional.empty());
+        when(identities.save(any())).thenAnswer(call -> {
+            BillingOrderIdentityEntity identity = call.getArgument(0);
+            identity.setId(91L);
+            return identity;
+        });
+
+        ObjectMapper mapper = new ObjectMapper();
+        ObjectNode valid = mapper.valueToTree(fase4Envelope(messageId, osId, branchId, quoteId));
+        List<ObjectNode> invalid = new java.util.ArrayList<>();
+        for (String value : List.of("-1.00", "1.0", "1.000")) {
+            ObjectNode changed = valid.deepCopy();
+            ((ObjectNode) changed.path("dados").path("linhas").get(0))
+                    .put("valorUnitarioReferencia", value);
+            invalid.add(changed);
+        }
+        ObjectNode missing = valid.deepCopy();
+        ((ObjectNode) missing.path("dados").path("linhas").get(0)).remove("valorUnitarioReferencia");
+        invalid.add(missing);
+        ObjectNode numeric = valid.deepCopy();
+        ((ObjectNode) numeric.path("dados").path("linhas").get(0)).put("valorUnitarioReferencia", 428.00);
+        invalid.add(numeric);
+
+        for (ObjectNode envelope : invalid) {
+            assertThrows(IllegalArgumentException.class, () -> service.process(UUID.randomUUID(),
+                    "billing.quote.publish.v1", "quote-publish-key-1234", mapper.writeValueAsString(envelope)));
+        }
+
+        verify(orcamentos, never()).save(any());
+        verifyNoInteractions(outbox);
+    }
+
+    @Test
+    void fase4QuoteRejectsBranchMismatchAndReusedQuoteIdentity() {
+        UUID osId = UUID.randomUUID();
+        UUID branchId = UUID.randomUUID();
+        UUID quoteId = UUID.randomUUID();
+        UUID messageId = UUID.randomUUID();
+        BillingOrderIdentityEntity identity = new BillingOrderIdentityEntity();
+        identity.setId(91L);
+        identity.setOsId(osId);
+        identity.setFilialId(UUID.randomUUID());
+        when(identities.findByOsId(osId)).thenReturn(Optional.of(identity));
+        assertThrows(IllegalArgumentException.class, () -> service.process(messageId, "billing.quote.publish.v1",
+                "quote-publish-key-1234", fase4Quote(messageId, osId, branchId, quoteId)));
+
+        when(identities.findByOsId(osId)).thenReturn(Optional.empty());
+        when(identities.save(any())).thenAnswer(call -> {
+            BillingOrderIdentityEntity saved = call.getArgument(0);
+            saved.setId(91L);
+            return saved;
+        });
+        when(orcamentos.findByIdOrcamento(quoteId)).thenReturn(Optional.of(new OrcamentoPersistenceEntity()));
+        assertThrows(IllegalArgumentException.class, () -> service.process(UUID.randomUUID(),
+                "billing.quote.publish.v1", "another-quote-key-1234", fase4Quote(messageId, osId, branchId, quoteId)));
+    }
+
+    private static String fase4Quote(UUID messageId, UUID osId, UUID branchId, UUID quoteId) {
+        try {
+            return new ObjectMapper().writeValueAsString(fase4Envelope(messageId, osId, branchId, quoteId));
+        } catch (Exception exception) {
+            throw new IllegalStateException(exception);
+        }
+    }
+
+    private static Map<String, Object> fase4Envelope(UUID messageId, UUID osId, UUID branchId, UUID quoteId) {
+        UUID diagnosisId = UUID.randomUUID();
+        UUID sagaId = UUID.randomUUID();
+        UUID correlationId = UUID.randomUUID();
+        UUID causeId = UUID.randomUUID();
+        Map<String, Object> data = new LinkedHashMap<>();
+        data.put("idOrcamento", quoteId.toString());
+        data.put("revisaoOrcamento", 1);
+        data.put("tipo", "MAIN");
+        data.put("referenciaOrigem", new LinkedHashMap<>(Map.of(
+                "tipo", "DIAGNOSIS", "identificador", diagnosisId.toString(), "revisao", 1)));
+        data.put("linhas", List.of(Map.of("descricao", "Ignition repair", "quantidade", 1,
+                "valorUnitarioReferencia", "428.00", "moeda", "BRL")));
+        Map<String, Object> envelope = new LinkedHashMap<>();
+        envelope.put("naturezaMensagem", "command");
+        envelope.put("tipoMensagem", "billing.quote.publish.v1");
+        envelope.put("versaoEsquema", 1);
+        envelope.put("idMensagem", messageId.toString());
+        envelope.put("servicoOrigem", "atendimento");
+        envelope.put("ordemServicoId", osId.toString());
+        envelope.put("filialId", branchId.toString());
+        envelope.put("idSaga", sagaId.toString());
+        envelope.put("correlationId", correlationId.toString());
+        envelope.put("idCausadora", causeId.toString());
+        envelope.put("tipoAgregado", "quote");
+        envelope.put("idAgregado", quoteId.toString());
+        envelope.put("versaoAgregado", 1);
+        envelope.put("sequenciaPublicacao", 1);
+        envelope.put("ocorridoEm", "2026-12-21T12:00:00Z");
+        envelope.put("chaveIdempotencia", "quote-publish-key-1234");
+        envelope.put("dados", data);
+        return envelope;
     }
 
     @Test

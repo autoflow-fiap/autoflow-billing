@@ -11,6 +11,7 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
 import java.util.Optional;
+import java.util.UUID;
 
 
 public interface OrcamentoRepository extends JpaRepository<OrcamentoPersistenceEntity, Long>,
@@ -19,6 +20,8 @@ public interface OrcamentoRepository extends JpaRepository<OrcamentoPersistenceE
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("select o from OrcamentoPersistenceEntity o where o.id = :id")
     Optional<OrcamentoPersistenceEntity> findByIdForUpdate(@Param("id") Long id);
+
+    Optional<OrcamentoPersistenceEntity> findByIdOrcamento(UUID idOrcamento);
 
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     Optional<OrcamentoPersistenceEntity> findTopByOrdemServicoIdAndTipoOrderByVersaoDesc(Long ordemServicoId, TipoOrcamento tipoOrcamento);

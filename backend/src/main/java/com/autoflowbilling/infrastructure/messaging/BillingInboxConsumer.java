@@ -40,7 +40,7 @@ public class BillingInboxConsumer {
         for (var message : response.messages()) {
             try {
                 var envelope = objectMapper.readTree(message.body());
-                String rawId = envelope.path("mensagemId").asText("");
+                String rawId = envelope.path("idMensagem").asText(envelope.path("mensagemId").asText(""));
                 String type = envelope.path("tipoMensagem").asText("");
                 if (rawId.isBlank() || type.isBlank()) {
                     log.error("Mensagem sem mensagemId/tipoMensagem; mantida para a DLQ");

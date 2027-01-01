@@ -8,6 +8,7 @@ import lombok.*;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.UUID;
 
 @Entity
 @Table(name = "orcamento")
@@ -25,6 +26,13 @@ public class OrcamentoPersistenceEntity {
 
     @Column(name = "ordem_servico_id", nullable = false)
     private Long ordemServicoId;
+
+    /** Identidade pública da OS na integração F4; a chave numérica acima é propriedade local do Billing. */
+    @Column(name = "os_id")
+    private UUID osId;
+
+    @Column(name = "id_orcamento")
+    private UUID idOrcamento;
 
     @Column(name = "numero_os", nullable = false)
     private String numeroOs;
