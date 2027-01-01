@@ -53,8 +53,8 @@ documentação.
 | `INTERNAL_SERVICE_JWT_SECRET`                                    | Segredo (>= 32 bytes) que valida a credencial curta de workload do Atendimento em `/billing/internal/**`; vazio rejeita toda chamada interna |
 | `SQS_ENDPOINT` / `SQS_BILLING_COMMANDS_URL` / `SQS_ATENDIMENTO_EVENTS_URL` | Endpoint opcional (ElasticMQ local) e URLs das filas consumida (`billing-commands`) e publicada (`atendimento-events`) |
 | `SQS_CONSUMER_ENABLED` / `SQS_PUBLISHER_ENABLED`                | Habilitam o consumo de comandos e a publicação do Outbox (default `false`) |
-| `MERCADOPAGO_NOTIFICATION_URL`                                  | `notification_url` enviada no pagamento (opcional) |
-| `MERCADOPAGO_DEFAULT_CARD_TOKEN`                                | Token de cartão padrão; `TOKEN-REJECTED`, `TOKEN-PENDING` e `TOKEN-UNKNOWN` simulam recusa, análise e timeout |
+| `MERCADOPAGO_NOTIFICATION_URL`                                  | `notification_url` incluída somente no payload simulado; não registra webhook nem faz chamada externa |
+| `MERCADOPAGO_DEFAULT_CARD_TOKEN`                                | Token fictício para escolher o resultado simulado (`TOKEN-APPROVED`, `TOKEN-REJECTED`, `TOKEN-PENDING`, `TOKEN-UNKNOWN`); nenhuma credencial real é usada nesta entrega |
 | `AWS_REGION`                                                    | Região da AWS (default: `us-east-1`) |
 
 Os defaults e a porta estão em [`application.properties`](src/main/resources/application.properties). As migrações
