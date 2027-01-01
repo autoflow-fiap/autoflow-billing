@@ -34,6 +34,21 @@ public class OrcamentoPersistenceEntity {
     @Column(name = "id_orcamento")
     private UUID idOrcamento;
 
+    @Column(name = "filial_id")
+    private UUID filialId;
+
+    @Column(name = "referencia_origem_tipo")
+    private String referenciaOrigemTipo;
+
+    @Column(name = "referencia_origem_id")
+    private UUID referenciaOrigemId;
+
+    @Column(name = "referencia_origem_revisao")
+    private Integer referenciaOrigemRevisao;
+
+    @Column(name = "moeda", length = 3)
+    private String moeda;
+
     @Column(name = "numero_os", nullable = false)
     private String numeroOs;
 

@@ -37,6 +37,8 @@ public class OrcamentoPersistenceMapper {
                         .toList()))
                 .cliente(toDomain(entity.getCliente()))
                 .veiculo(toDomain(entity.getVeiculo()))
+                .referenciaIntegracao(toIntegracao(entity))
+                .moeda(entity.getMoeda())
                 .build();
     }
 
@@ -45,6 +47,15 @@ public class OrcamentoPersistenceMapper {
         var entity = new OrcamentoPersistenceEntity();
         entity.setId(domain.getId());
         entity.setOrdemServicoId(domain.getOrdemServicoId());
+        if (domain.getReferenciaIntegracao() != null) {
+            entity.setOsId(domain.getReferenciaIntegracao().osId());
+            entity.setIdOrcamento(domain.getReferenciaIntegracao().idOrcamento());
+            entity.setFilialId(domain.getReferenciaIntegracao().filialId());
+            entity.setReferenciaOrigemTipo(domain.getReferenciaIntegracao().tipoOrigem());
+            entity.setReferenciaOrigemId(domain.getReferenciaIntegracao().origemId());
+            entity.setReferenciaOrigemRevisao(domain.getReferenciaIntegracao().revisaoOrigem());
+        }
+        entity.setMoeda(domain.getMoeda());
         entity.setNumeroOs(domain.getNumeroOs());
         entity.setTipo(domain.getTipo());
         entity.setVersao(domain.getVersao());
@@ -121,6 +132,9 @@ public class OrcamentoPersistenceMapper {
                 .servicoId(entity.getServicoId())
                 .nome(entity.getNome())
                 .valor(entity.getValor())
+                .quantidade(entity.getQuantidade())
+                .valorUnitario(entity.getValorUnitario())
+                .moeda(entity.getMoeda())
                 .build();
     }
 
@@ -130,7 +144,19 @@ public class OrcamentoPersistenceMapper {
         entity.setServicoId(domain.getServicoId());
         entity.setNome(domain.getNome());
         entity.setValor(domain.getValor());
+        entity.setQuantidade(domain.getQuantidade());
+        entity.setValorUnitario(domain.getValorUnitario());
+        entity.setMoeda(domain.getMoeda());
         return entity;
+    }
+
+    private OrcamentoReferenciaIntegracao toIntegracao(OrcamentoPersistenceEntity entity) {
+        if (entity.getOsId() == null && entity.getIdOrcamento() == null) {
+            return null;
+        }
+        return new OrcamentoReferenciaIntegracao(entity.getOsId(), entity.getFilialId(), entity.getIdOrcamento(),
+                entity.getReferenciaOrigemTipo(), entity.getReferenciaOrigemId(),
+                entity.getReferenciaOrigemRevisao() == null ? 0 : entity.getReferenciaOrigemRevisao());
     }
 
     private OrcamentoItemNecessario toDomain(

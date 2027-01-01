@@ -1,27 +1,34 @@
 package com.autoflowbilling.application.service;
 
 import com.autoflowbilling.domain.orcamento.ClienteOrcamentoSnapshot;
+import com.autoflowbilling.domain.orcamento.BillingOrderIdentity;
 import com.autoflowbilling.domain.orcamento.Orcamento;
+import com.autoflowbilling.domain.orcamento.OrcamentoReferenciaIntegracao;
 import com.autoflowbilling.domain.orcamento.OrcamentoServico;
 import com.autoflowbilling.domain.orcamento.StatusOrcamento;
 import com.autoflowbilling.domain.orcamento.TipoOrcamento;
 import com.autoflowbilling.domain.orcamento.VeiculoOrcamentoSnapshot;
+import com.autoflowbilling.application.port.out.BillingOrderIdentityPort;
+import com.autoflowbilling.application.port.out.QuotePublicationIdempotencyPort;
 import com.autoflowbilling.infrastructure.persistence.entity.integration.BillingInboxEntity;
 import com.autoflowbilling.infrastructure.persistence.entity.integration.BillingOutboxEntity;
 import com.autoflowbilling.infrastructure.persistence.entity.orcamento.OrcamentoSagaRefEntity;
-import com.autoflowbilling.infrastructure.persistence.entity.orcamento.BillingOrderIdentityEntity;
 import com.autoflowbilling.infrastructure.persistence.mapper.OrcamentoPersistenceMapper;
 import com.autoflowbilling.infrastructure.persistence.repository.BillingInboxRepository;
 import com.autoflowbilling.infrastructure.persistence.repository.BillingOutboxRepository;
 import com.autoflowbilling.infrastructure.persistence.repository.OrcamentoRepository;
 import com.autoflowbilling.infrastructure.persistence.repository.OrcamentoSagaRefRepository;
-import com.autoflowbilling.infrastructure.persistence.repository.BillingOrderIdentityRepository;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.databind.node.ArrayNode;
+import com.fasterxml.jackson.databind.node.ObjectNode;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
+import java.math.RoundingMode;
+import java.security.MessageDigest;
+import java.security.NoSuchAlgorithmException;
 import java.time.Clock;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
@@ -30,6 +37,7 @@ import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.TreeMap;
 import java.util.UUID;
 
 @Service
@@ -42,7 +50,8 @@ public class BillingInboxService {
     private final OrcamentoPersistenceMapper orcamentoMapper;
     private final OrcamentoSagaRefRepository sagaRefRepository;
     private final BillingOutboxRepository outboxRepository;
-    private final BillingOrderIdentityRepository identityRepository;
+    private final BillingOrderIdentityPort identityPort;
+    private final QuotePublicationIdempotencyPort quoteIdempotencyPort;
 
     public BillingInboxService(BillingInboxRepository repository, ObjectMapper objectMapper, Clock clock,
                                BillingClosureService closureService,
@@ -50,7 +59,8 @@ public class BillingInboxService {
                                OrcamentoPersistenceMapper orcamentoMapper,
                                OrcamentoSagaRefRepository sagaRefRepository,
                                BillingOutboxRepository outboxRepository,
-                               BillingOrderIdentityRepository identityRepository) {
+                               BillingOrderIdentityPort identityPort,
+                               QuotePublicationIdempotencyPort quoteIdempotencyPort) {
         this.repository = repository;
         this.objectMapper = objectMapper;
         this.clock = clock;
@@ -59,7 +69,8 @@ public class BillingInboxService {
         this.orcamentoMapper = orcamentoMapper;
         this.sagaRefRepository = sagaRefRepository;
         this.outboxRepository = outboxRepository;
-        this.identityRepository = identityRepository;
+        this.identityPort = identityPort;
+        this.quoteIdempotencyPort = quoteIdempotencyPort;
     }
 
     /**
@@ -75,7 +86,14 @@ public class BillingInboxService {
             }
             return true;
         }
-        if (supportsIdempotencyKey(type) && idemKey != null && !idemKey.isBlank()) {
+        JsonNode envelope;
+        try {
+            envelope = objectMapper.readTree(payloadJson);
+        } catch (Exception exception) {
+            throw new IllegalArgumentException("Envelope inválido", exception);
+        }
+        boolean fase4Quote = "billing.quote.publish.v1".equals(type) && envelope.has("idMensagem");
+        if (!fase4Quote && supportsIdempotencyKey(type) && idemKey != null && !idemKey.isBlank()) {
             var byKey = repository.findByTipoMensagemAndChaveIdempotencia(type, idemKey);
             if (byKey.isPresent() && byKey.get().getProcessadoEm() != null) {
                 if (!payloadJson.equals(byKey.get().getPayloadJson())) {
@@ -84,18 +102,16 @@ public class BillingInboxService {
                 return true;
             }
         }
-        JsonNode envelope;
-        try {
-            envelope = objectMapper.readTree(payloadJson);
-        } catch (Exception exception) {
-            throw new IllegalArgumentException("Envelope inválido", exception);
-        }
-        switch (type) {
+        boolean processed = switch (type) {
             case "billing.quote.publish.v1", "billing.additional-quote.publish.v1" ->
-                    processarPublicacao(messageId, type, envelope);
-            case "billing.closure.freeze.v1" -> processarFechamento(messageId, envelope);
+                    processarPublicacao(messageId, type, idemKey, envelope);
+            case "billing.closure.freeze.v1" -> {
+                processarFechamento(messageId, envelope);
+                yield true;
+            }
             default -> throw new IllegalArgumentException("Tipo de comando não suportado: " + type);
-        }
+        };
+        if (!processed) return true;
         BillingInboxEntity inbox = existing.orElseGet(() -> BillingInboxEntity.builder()
                 .mensagemId(messageId).tipoMensagem(type).chaveIdempotencia(idemKey).build());
         inbox.setPayloadJson(payloadJson);
@@ -110,10 +126,9 @@ public class BillingInboxService {
                 || "billing.additional-quote.publish.v1".equals(type);
     }
 
-    private void processarPublicacao(UUID messageId, String type, JsonNode envelope) {
+    private boolean processarPublicacao(UUID messageId, String type, String idemKey, JsonNode envelope) {
         if (envelope.has("idMensagem")) {
-            processarPublicacaoFase4(messageId, type, envelope);
-            return;
+            return processarPublicacaoFase4(messageId, type, idemKey, envelope);
         }
         JsonNode payload = envelope.path("payload");
         long ordemServicoId = ordemServicoId(envelope);
@@ -125,10 +140,10 @@ public class BillingInboxService {
             if (additionalRequestId.isBlank()) {
                 throw new IllegalArgumentException("additionalRequestId obrigatório");
             }
-            if (sagaRefRepository.findByAdditionalRequestId(additionalRequestId).isPresent()) return;
+            if (sagaRefRepository.findByAdditionalRequestId(additionalRequestId).isPresent()) return true;
         }
         var ultimo = orcamentoRepository.findTopByOrdemServicoIdAndTipoOrderByVersaoDesc(ordemServicoId, tipo);
-        if (!adicional && ultimo.isPresent()) return;
+        if (!adicional && ultimo.isPresent()) return true;
 
         JsonNode cliente = payload.path("cliente");
         JsonNode veiculo = payload.path("veiculo");
@@ -194,9 +209,10 @@ public class BillingInboxService {
         } catch (Exception exception) {
             throw new IllegalStateException("Não foi possível criar o fato de orçamento", exception);
         }
+        return true;
     }
 
-    private void processarPublicacaoFase4(UUID messageId, String type, JsonNode envelope) {
+    private boolean processarPublicacaoFase4(UUID messageId, String type, String idemKey, JsonNode envelope) {
         if (!"billing.quote.publish.v1".equals(type)) {
             throw new IllegalArgumentException("A primeira fatia F4 aceita apenas billing.quote.publish.v1");
         }
@@ -215,8 +231,14 @@ public class BillingInboxService {
         UUID.fromString(requiredText(envelope, "idSaga"));
         UUID.fromString(requiredText(envelope, "correlationId"));
         UUID.fromString(requiredText(envelope, "idCausadora"));
-        UUID.fromString(requiredText(envelope, "idMensagem"));
+        UUID envelopeMessageId = UUID.fromString(requiredText(envelope, "idMensagem"));
+        if (!messageId.equals(envelopeMessageId)) {
+            throw new IllegalArgumentException("idMensagem diverge do identificador recebido pelo Billing");
+        }
         String key = requiredText(envelope, "chaveIdempotencia");
+        if (!key.equals(idemKey)) {
+            throw new IllegalArgumentException("Chave recebida diverge de chaveIdempotencia no envelope");
+        }
         if (key.length() < 16 || key.length() > 128 || envelope.path("versaoAgregado").asInt(0) < 1
                 || envelope.path("sequenciaPublicacao").asInt(0) < 1) {
             throw new IllegalArgumentException("Metadados de idempotência/versão inválidos no envelope Billing F4");
@@ -239,21 +261,17 @@ public class BillingInboxService {
             throw new IllegalArgumentException("billing.quote.publish exige origem DIAGNOSIS nesta fatia");
         }
         UUID diagnosisId = UUID.fromString(requiredText(source, "identificador"));
-        if (source.path("revisao").asInt(0) < 1) throw new IllegalArgumentException("Revisão de diagnóstico inválida");
+        int diagnosisRevision = source.path("revisao").asInt(0);
+        if (diagnosisRevision < 1) throw new IllegalArgumentException("Revisão de diagnóstico inválida");
+        var claim = quoteIdempotencyPort.claim(key, fingerprint(envelope));
+        if (claim == QuotePublicationIdempotencyPort.ClaimResult.DUPLICATE) return false;
+        if (claim == QuotePublicationIdempotencyPort.ClaimResult.CONFLICT) {
+            throw new IllegalArgumentException("Chave de idempotência reutilizada com conteúdo diferente");
+        }
         var existentQuote = orcamentoRepository.findByIdOrcamento(quoteId);
         if (existentQuote.isPresent()) {
             throw new IllegalArgumentException("idOrcamento já processado fora do retry idempotente da mensagem");
         }
-        BillingOrderIdentityEntity identity = identityRepository.findByOsId(osId).orElseGet(() -> {
-            BillingOrderIdentityEntity created = new BillingOrderIdentityEntity();
-            created.setOsId(osId);
-            created.setFilialId(filialId);
-            return identityRepository.save(created);
-        });
-        if (!identity.getFilialId().equals(filialId)) {
-            throw new IllegalArgumentException("filialId diverge da identidade local persistida no Billing");
-        }
-
         JsonNode lines = dados.path("linhas");
         if (!lines.isArray() || lines.isEmpty()) throw new IllegalArgumentException("Orçamento sem linhas");
         List<OrcamentoServico> servicos = new ArrayList<>();
@@ -268,20 +286,28 @@ public class BillingInboxService {
             if (quantity.signum() <= 0 || !"BRL".equals(requiredText(line, "moeda"))) {
                 throw new IllegalArgumentException("Linha de orçamento exige quantidade positiva e moeda BRL");
             }
-            servicos.add(OrcamentoServico.builder().nome(name).valor(unit.multiply(quantity)).build());
+            BigDecimal lineTotal = unit.multiply(quantity).setScale(2, RoundingMode.HALF_UP);
+            servicos.add(OrcamentoServico.builder().nome(name).quantidade(quantity)
+                    .valorUnitario(unit).moeda("BRL").valor(lineTotal).build());
         }
         BigDecimal total = servicos.stream().map(OrcamentoServico::getValor)
                 .reduce(BigDecimal.ZERO, BigDecimal::add).setScale(2, java.math.RoundingMode.HALF_UP);
+        BillingOrderIdentity identity = identityPort.getOrCreate(osId, filialId);
+        if (!identity.filialId().equals(filialId)) {
+            throw new IllegalArgumentException("filialId diverge da identidade local persistida no Billing");
+        }
         LocalDateTime agora = LocalDateTime.now(clock);
         var quote = Orcamento.builder()
-                .ordemServicoId(identity.getId())
+                .ordemServicoId(identity.id())
                 .numeroOs("OS-" + osId)
                 .tipo(TipoOrcamento.PRINCIPAL)
                 .versao(revision)
                 .status(StatusOrcamento.DISPONIVEL)
                 .criadoEm(agora).disponibilizadoEm(agora)
                 .totalServicos(total).totalItens(BigDecimal.ZERO).totalGeral(total)
-                .servicos(servicos).itens(List.of())
+                .servicos(servicos).itens(List.of()).moeda("BRL")
+                .referenciaIntegracao(new OrcamentoReferenciaIntegracao(osId, filialId, quoteId,
+                        "DIAGNOSIS", diagnosisId, diagnosisRevision))
                 .cliente(ClienteOrcamentoSnapshot.builder().nome("Cliente F4").cpfCnpj("").email("").build())
                 .veiculo(VeiculoOrcamentoSnapshot.builder().placa("").build()).build();
         var entity = orcamentoMapper.toEntity(quote);
@@ -324,6 +350,38 @@ public class BillingInboxService {
         } catch (Exception exception) {
             throw new IllegalStateException("Não foi possível gravar o evento F4 do orçamento", exception);
         }
+        return true;
+    }
+
+    private String fingerprint(JsonNode envelope) {
+        try {
+            ObjectNode canonicalEnvelope = (ObjectNode) canonicalize(envelope, true);
+            byte[] canonicalPayload = objectMapper.writeValueAsBytes(canonicalEnvelope);
+            byte[] digest = MessageDigest.getInstance("SHA-256").digest(canonicalPayload);
+            return java.util.HexFormat.of().formatHex(digest);
+        } catch (NoSuchAlgorithmException | com.fasterxml.jackson.core.JsonProcessingException exception) {
+            throw new IllegalStateException("Não foi possível calcular a impressão digital do comando", exception);
+        }
+    }
+
+    private JsonNode canonicalize(JsonNode node, boolean topLevel) {
+        if (node.isObject()) {
+            ObjectNode canonical = objectMapper.createObjectNode();
+            TreeMap<String, JsonNode> sortedFields = new TreeMap<>();
+            node.fields().forEachRemaining(entry -> {
+                if (!topLevel || !"idMensagem".equals(entry.getKey())) {
+                    sortedFields.put(entry.getKey(), entry.getValue());
+                }
+            });
+            sortedFields.forEach((name, value) -> canonical.set(name, canonicalize(value, false)));
+            return canonical;
+        }
+        if (node.isArray()) {
+            ArrayNode canonical = objectMapper.createArrayNode();
+            node.forEach(value -> canonical.add(canonicalize(value, false)));
+            return canonical;
+        }
+        return node.deepCopy();
     }
 
     private void processarFechamento(UUID messageId, JsonNode envelope) {

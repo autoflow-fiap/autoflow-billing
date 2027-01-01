@@ -31,7 +31,8 @@ class ResponseAndControllerTest {
                 .status(StatusOrcamento.DISPONIVEL).versao(1).totalGeral(BigDecimal.TEN)
                 .cliente(cliente).veiculo(veiculo)
                 .servicos(List.of(OrcamentoServico.builder().servicoId(2L).nome("Diagnostico")
-                        .valor(BigDecimal.TEN).build()))
+                        .quantidade(new BigDecimal("1.5")).valorUnitario(new BigDecimal("8.00"))
+                        .moeda("BRL").valor(BigDecimal.TEN).build()))
                 .itens(List.of(OrcamentoItemNecessario.builder().pecaInsumoId(3L).servicoOsId(4L)
                         .nome("Filtro").tipo(CategoriaPecaInsumo.PECA).quantidade(1)
                         .valorUnitario(BigDecimal.ONE).valorTotal(BigDecimal.ONE).build()))
@@ -41,6 +42,9 @@ class ResponseAndControllerTest {
         assertEquals(1, response.servicos().size());
         assertEquals(1, response.itens().size());
         assertEquals("Diagnostico", response.servicos().getFirst().nome());
+        assertEquals(new BigDecimal("1.5"), response.servicos().getFirst().quantidade());
+        assertEquals(new BigDecimal("8.00"), response.servicos().getFirst().valorUnitario());
+        assertEquals("BRL", response.servicos().getFirst().moeda());
         assertEquals("Filtro", response.itens().getFirst().nome());
 
         orcamento.setServicos(null);

@@ -7,6 +7,7 @@ import org.junit.jupiter.api.Test;
 
 import java.math.BigDecimal;
 import java.util.List;
+import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -29,6 +30,9 @@ class OrcamentoPersistenceMapperTest {
         servico.setServicoId(5L);
         servico.setNome("Troca");
         servico.setValor(BigDecimal.TEN);
+        servico.setQuantidade(new BigDecimal("2.5"));
+        servico.setValorUnitario(new BigDecimal("4.00"));
+        servico.setMoeda("BRL");
         var item = new OrcamentoItemNecessarioPersistenceEntity();
         item.setPecaInsumoId(7L);
         item.setServicoOsId(8L);
@@ -41,6 +45,9 @@ class OrcamentoPersistenceMapperTest {
         var entity = OrcamentoPersistenceEntity.builder()
                 .id(1L).ordemServicoId(10L).tipo(TipoOrcamento.PRINCIPAL).versao(1)
                 .status(StatusOrcamento.DISPONIVEL).totalServicos(BigDecimal.TEN)
+                .osId(UUID.randomUUID()).idOrcamento(UUID.randomUUID()).filialId(UUID.randomUUID())
+                .referenciaOrigemTipo("DIAGNOSIS").referenciaOrigemId(UUID.randomUUID())
+                .referenciaOrigemRevisao(3).moeda("BRL")
                 .totalItens(BigDecimal.valueOf(2)).totalGeral(BigDecimal.valueOf(12))
                 .cliente(cliente).veiculo(veiculo).servicos(List.of(servico)).itens(List.of(item))
                 .build();
@@ -49,12 +56,23 @@ class OrcamentoPersistenceMapperTest {
         assertEquals("Ana", domain.getCliente().getNome());
         assertEquals("ABC1D23", domain.getVeiculo().getPlaca());
         assertEquals("Troca", domain.getServicos().getFirst().getNome());
+        assertEquals(new BigDecimal("2.5"), domain.getServicos().getFirst().getQuantidade());
+        assertEquals(new BigDecimal("4.00"), domain.getServicos().getFirst().getValorUnitario());
+        assertEquals("BRL", domain.getServicos().getFirst().getMoeda());
+        assertNotNull(domain.getReferenciaIntegracao());
+        assertEquals(entity.getFilialId(), domain.getReferenciaIntegracao().filialId());
+        assertEquals(entity.getReferenciaOrigemId(), domain.getReferenciaIntegracao().origemId());
+        assertEquals(3, domain.getReferenciaIntegracao().revisaoOrigem());
         assertEquals("Filtro", domain.getItens().getFirst().getNome());
 
         var mappedBack = mapper.toEntity(domain);
         assertEquals(1L, mappedBack.getId());
         assertEquals("Ana", mappedBack.getCliente().getNome());
         assertEquals("Filtro", mappedBack.getItens().getFirst().getNome());
+        assertEquals(entity.getFilialId(), mappedBack.getFilialId());
+        assertEquals(entity.getReferenciaOrigemId(), mappedBack.getReferenciaOrigemId());
+        assertEquals(new BigDecimal("2.5"), mappedBack.getServicos().getFirst().getQuantidade());
+        assertEquals(new BigDecimal("4.00"), mappedBack.getServicos().getFirst().getValorUnitario());
     }
 
     @Test
