@@ -15,6 +15,7 @@ import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.time.Clock;
 import java.time.LocalDateTime;
+import java.time.ZoneOffset;
 import java.util.HexFormat;
 import java.util.List;
 import com.autoflowbilling.infrastructure.persistence.repository.BillingOutboxRepository;
@@ -105,29 +106,70 @@ public class OrcamentoService {
     }
 
     private void enqueueDecisao(Orcamento orcamento, String decisao, String idempotencyKey) {
+        var integracao = orcamento.getReferenciaIntegracao();
+        boolean publicacaoIntegrada = integracao != null
+                && orcamento.getTipo() == com.autoflowbilling.domain.orcamento.TipoOrcamento.PRINCIPAL;
         String stableKey = (idempotencyKey == null || idempotencyKey.isBlank())
-                ? "decision:" + orcamento.getId() + ":" + orcamento.getVersao()
+                ? (publicacaoIntegrada ? "quote-decision:" + integracao.idOrcamento() + ":" + orcamento.getVersao()
+                : "decision:" + orcamento.getId() + ":" + orcamento.getVersao())
                 : idempotencyKey;
+        if (publicacaoIntegrada && (stableKey.length() < 16 || stableKey.length() > 128)) {
+            throw ApplicationException.badRequest("Idempotency-Key F4 deve conter entre 16 e 128 caracteres");
+        }
         UUID messageId = UUID.randomUUID();
         Map<String, Object> envelope = new LinkedHashMap<>();
-        envelope.put("naturezaMensagem", "fact");
-        envelope.put("tipoMensagem", orcamento.getTipo() == com.autoflowbilling.domain.orcamento.TipoOrcamento.PRINCIPAL
-                ? "billing.quote.decision-recorded.v1"
-                : "billing.additional-quote.decision-recorded.v1");
-        envelope.put("versaoEsquema", 1);
-        envelope.put("mensagemId", messageId.toString());
-        envelope.put("servicoOrigem", "billing");
-        envelope.put("ordemServicoId", orcamento.getOrdemServicoId().toString());
         var ref = sagaRefRepository.findById(orcamento.getId());
-        envelope.put("sagaId", ref.map(r -> r.getSagaId()).orElse(null));
-        envelope.put("correlationId", ref.map(r -> r.getCorrelationId()).orElse(null));
-        envelope.put("idCausadora", messageId.toString());
-        envelope.put("chaveIdempotencia", stableKey);
-        envelope.put("payload", Map.of(
-                "orcamentoId", orcamento.getId(),
-                "versao", orcamento.getVersao(),
-                "decisao", decisao,
-                "tipoOrcamento", orcamento.getTipo().name()));
+        if (integracao != null && orcamento.getTipo() == com.autoflowbilling.domain.orcamento.TipoOrcamento.PRINCIPAL) {
+            UUID commitmentId = UUID.nameUUIDFromBytes(("commitment:" + integracao.idOrcamento() + ":"
+                    + orcamento.getVersao()).getBytes(StandardCharsets.UTF_8));
+            String sagaId = ref.map(r -> r.getSagaId()).orElseThrow(
+                    () -> new IllegalStateException("Orcamento F4 sem referencia de Saga"));
+            String correlationId = ref.map(r -> r.getCorrelationId()).orElseThrow(
+                    () -> new IllegalStateException("Orcamento F4 sem correlationId"));
+            LocalDateTime decidedAt = "APPROVE".equals(decisao) ? orcamento.getAprovadoEm() : orcamento.getReprovadoEm();
+            envelope.put("naturezaMensagem", "event");
+            envelope.put("tipoMensagem", "billing.quote.decision-recorded.v1");
+            envelope.put("versaoEsquema", 1);
+            envelope.put("idMensagem", messageId.toString());
+            envelope.put("servicoOrigem", "billing");
+            envelope.put("ordemServicoId", integracao.osId().toString());
+            envelope.put("filialId", integracao.filialId().toString());
+            envelope.put("correlationId", correlationId);
+            envelope.put("idCausadora", messageId.toString());
+            envelope.put("idSaga", sagaId);
+            envelope.put("chaveIdempotencia", stableKey);
+            envelope.put("tipoAgregado", "quote");
+            envelope.put("idAgregado", integracao.idOrcamento().toString());
+            envelope.put("versaoAgregado", orcamento.getVersao() + 1L);
+            envelope.put("sequenciaPublicacao", 2);
+            envelope.put("ocorridoEm", decidedAt.atOffset(ZoneOffset.UTC).toString());
+            envelope.put("dados", Map.of(
+                    "idDecisao", messageId.toString(),
+                    "idOrcamento", integracao.idOrcamento().toString(),
+                    "revisaoOrcamento", orcamento.getVersao(),
+                    "decisao", decisao,
+                    "idCompromisso", commitmentId.toString(),
+                    "revisaoCompromisso", 1,
+                    "decididoEm", decidedAt.atOffset(ZoneOffset.UTC).toString()));
+        } else {
+            envelope.put("naturezaMensagem", "fact");
+            envelope.put("tipoMensagem", orcamento.getTipo() == com.autoflowbilling.domain.orcamento.TipoOrcamento.PRINCIPAL
+                    ? "billing.quote.decision-recorded.v1"
+                    : "billing.additional-quote.decision-recorded.v1");
+            envelope.put("versaoEsquema", 1);
+            envelope.put("mensagemId", messageId.toString());
+            envelope.put("servicoOrigem", "billing");
+            envelope.put("ordemServicoId", orcamento.getOrdemServicoId().toString());
+            envelope.put("sagaId", ref.map(r -> r.getSagaId()).orElse(null));
+            envelope.put("correlationId", ref.map(r -> r.getCorrelationId()).orElse(null));
+            envelope.put("idCausadora", messageId.toString());
+            envelope.put("chaveIdempotencia", stableKey);
+            envelope.put("payload", Map.of(
+                    "orcamentoId", orcamento.getId(),
+                    "versao", orcamento.getVersao(),
+                    "decisao", decisao,
+                    "tipoOrcamento", orcamento.getTipo().name()));
+        }
         try {
             outboxRepository.save(BillingOutboxEntity.builder()
                     .mensagemId(messageId)

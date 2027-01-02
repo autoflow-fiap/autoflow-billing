@@ -111,6 +111,27 @@ class PaymentServiceTest {
     }
 
     @Test
+    void startAttemptPreservesPendingProviderOutcome() {
+        var obligation = obligation(PaymentStatus.PENDENTE);
+        when(obligations.findByOrdemServicoId(10L)).thenReturn(Optional.of(obligation));
+        when(attempts.findByObligationIdAndAttemptKey(20L, "key-pending")).thenReturn(Optional.empty());
+        when(attempts.findByObligationId(20L)).thenReturn(List.of());
+        when(attempts.save(any())).thenAnswer(invocation -> {
+            var attempt = (PaymentAttemptEntity) invocation.getArgument(0);
+            attempt.setId(40L);
+            return attempt;
+        });
+        when(gateway.createPayment(eq("key-pending"), any())).thenReturn(
+                Map.of("id", "pay-pending", "status", "in_process"));
+
+        var response = service.startAttempt(10L, "key-pending", null);
+
+        assertEquals("PENDENTE", response.get("status"));
+        assertEquals(PaymentStatus.PENDENTE, obligation.getStatus());
+        verify(gateway).createPayment(eq("key-pending"), any());
+    }
+
+    @Test
     void startAttemptHandlesProviderExceptionAsUnknown() {
         var obligation = obligation(PaymentStatus.PENDENTE);
         when(obligations.findByOrdemServicoId(10L)).thenReturn(Optional.of(obligation));
@@ -126,6 +147,8 @@ class PaymentServiceTest {
         var response = service.startAttempt(10L, "key-1", null);
 
         assertEquals("DESCONHECIDO", response.get("status"));
+        assertEquals(PaymentStatus.DESCONHECIDO, obligation.getStatus());
+        verify(obligations).save(obligation);
     }
 
     @Test
@@ -147,13 +170,16 @@ class PaymentServiceTest {
         var attempt = PaymentAttemptEntity.builder().id(35L).obligationId(20L)
                 .attemptKey("key-1").status(AttemptStatus.PENDENTE).build();
         when(attempts.findById(35L)).thenReturn(Optional.of(attempt));
-        when(obligations.findById(20L)).thenReturn(Optional.of(obligation(PaymentStatus.PENDENTE)));
+        var obligation = obligation(PaymentStatus.PENDENTE);
+        when(obligations.findById(20L)).thenReturn(Optional.of(obligation));
         when(gateway.findPayment("key-1")).thenReturn(Optional.empty());
 
         var response = service.reconcile(35L);
 
         assertEquals("DESCONHECIDO", response.get("status"));
         assertEquals(AttemptStatus.DESCONHECIDO, attempt.getStatus());
+        assertEquals(PaymentStatus.DESCONHECIDO, obligation.getStatus());
+        verify(obligations).save(obligation);
     }
 
     @Test
@@ -170,6 +196,43 @@ class PaymentServiceTest {
 
         assertEquals("DECLINED", response.get("status"));
         assertEquals(PaymentStatus.PENDENTE, obligation.getStatus());
+    }
+
+    @Test
+    void reconcilePendingPaymentKeepsSameAttemptPending() {
+        var attempt = PaymentAttemptEntity.builder().id(41L).obligationId(20L)
+                .attemptKey("key-pending").status(AttemptStatus.PENDENTE).build();
+        var obligation = obligation(PaymentStatus.PENDENTE);
+        when(attempts.findById(41L)).thenReturn(Optional.of(attempt));
+        when(obligations.findById(20L)).thenReturn(Optional.of(obligation));
+        when(gateway.findPayment("key-pending")).thenReturn(Optional.of(
+                Map.of("id", "pay-pending", "status", "in_process")));
+
+        var response = service.reconcile(41L);
+
+        assertEquals("PENDENTE", response.get("status"));
+        assertEquals(AttemptStatus.PENDENTE, attempt.getStatus());
+        assertEquals(PaymentStatus.PENDENTE, obligation.getStatus());
+        verify(gateway).findPayment("key-pending");
+    }
+
+    @Test
+    void reconcileUnknownAttemptByItsOriginalIdempotencyKey() {
+        var attempt = PaymentAttemptEntity.builder().id(42L).obligationId(20L)
+                .attemptKey("key-unknown").status(AttemptStatus.DESCONHECIDO).build();
+        var obligation = obligation(PaymentStatus.DESCONHECIDO);
+        when(attempts.findById(42L)).thenReturn(Optional.of(attempt));
+        when(obligations.findById(20L)).thenReturn(Optional.of(obligation));
+        when(gateway.findPayment("key-unknown")).thenReturn(Optional.of(
+                Map.of("id", "pay-found", "status", "approved")));
+
+        var response = service.reconcile(42L);
+
+        assertEquals("CONFIRMED", response.get("status"));
+        assertEquals(AttemptStatus.CONFIRMED, attempt.getStatus());
+        assertEquals(PaymentStatus.CONFIRMED, obligation.getStatus());
+        assertEquals("pay-found", attempt.getExternalPaymentId());
+        verify(gateway).findPayment("key-unknown");
     }
 
     @Test
@@ -212,7 +275,8 @@ class PaymentServiceTest {
         when(obligations.findById(20L)).thenReturn(Optional.of(obligation));
         when(gateway.findPayment("key")).thenReturn(Optional.of(Map.of("status", "pending")));
         var response = service.reconcile(38L);
-        assertEquals("DESCONHECIDO", response.get("status"));
+        assertEquals("PENDENTE", response.get("status"));
+        assertEquals(PaymentStatus.PENDENTE, obligation.getStatus());
         assertNull(attempt.getExternalPaymentId());
     }
 

@@ -38,4 +38,13 @@ class SimulatedMercadoPagoGatewayTest {
         assertTrue(gateway.findPayment("key-3").isPresent());
         assertTrue(gateway.findPayment("missing").isEmpty());
     }
+
+    @Test
+    void pendingScenarioUsesMercadoPagoResponseShapeAndCanBeReconciled() {
+        var response = gateway.createPayment("key-pending", request("TOKEN-PENDING"));
+
+        assertEquals("in_process", response.get("status"));
+        assertEquals("pending_contingency", response.get("status_detail"));
+        assertEquals(response, gateway.findPayment("key-pending").orElseThrow());
+    }
 }

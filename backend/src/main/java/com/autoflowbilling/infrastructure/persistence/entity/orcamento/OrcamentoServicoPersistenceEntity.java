@@ -21,4 +21,10 @@ public class OrcamentoServicoPersistenceEntity {
     private String nome;
     @Column(nullable = false)
     private BigDecimal valor;
+    @Column(name = "quantidade")
+    private BigDecimal quantidade;
+    @Column(name = "valor_unitario")
+    private BigDecimal valorUnitario;
+    @Column(name = "moeda", length = 3)
+    private String moeda;
 }

@@ -102,7 +102,9 @@ public class PaymentService {
         if (found.isEmpty()) {
             attempt.setStatus(AttemptStatus.DESCONHECIDO);
             attempt.setReconciledAt(LocalDateTime.now(clock));
+            obligation.setStatus(PaymentStatus.DESCONHECIDO);
             attemptRepository.save(attempt);
+            obligationRepository.save(obligation);
             return Map.of("attemptId", attemptId.toString(), "status", "DESCONHECIDO");
         }
         response = found.get();
@@ -172,9 +174,12 @@ public class PaymentService {
             attempt.setStatus(AttemptStatus.DECLINED);
             attempt.setReconciledAt(LocalDateTime.now(clock));
             obligation.setStatus(PaymentStatus.PENDENTE);
+        } else if ("PENDING".equals(status) || "IN_PROCESS".equals(status)) {
+            attempt.setStatus(AttemptStatus.PENDENTE);
+            obligation.setStatus(PaymentStatus.PENDENTE);
         } else {
             attempt.setStatus(AttemptStatus.DESCONHECIDO);
-            obligation.setStatus(PaymentStatus.PENDENTE);
+            obligation.setStatus(PaymentStatus.DESCONHECIDO);
         }
     }
 }

@@ -48,6 +48,10 @@ public class Orcamento {
 
     private VeiculoOrcamentoSnapshot veiculo;
 
+    private OrcamentoReferenciaIntegracao referenciaIntegracao;
+
+    private String moeda;
+
     public Orcamento() {
     }
 
@@ -72,7 +76,9 @@ public class Orcamento {
             List<OrcamentoServico> servicos,
             List<OrcamentoItemNecessario> itens,
             ClienteOrcamentoSnapshot cliente,
-            VeiculoOrcamentoSnapshot veiculo) {
+            VeiculoOrcamentoSnapshot veiculo,
+            OrcamentoReferenciaIntegracao referenciaIntegracao,
+            String moeda) {
         this.id = id;
         this.ordemServicoId = ordemServicoId;
         this.numeroOs = numeroOs;
@@ -94,6 +100,8 @@ public class Orcamento {
         this.itens = itens;
         this.cliente = java.util.Objects.requireNonNull(cliente, "cliente");
         this.veiculo = java.util.Objects.requireNonNull(veiculo, "veiculo");
+        this.referenciaIntegracao = referenciaIntegracao;
+        this.moeda = moeda;
     }
 
     public static Builder builder() {
@@ -268,6 +276,22 @@ public class Orcamento {
         this.veiculo = Objects.requireNonNull(veiculo, "veiculo");
     }
 
+    public OrcamentoReferenciaIntegracao getReferenciaIntegracao() {
+        return referenciaIntegracao;
+    }
+
+    public void setReferenciaIntegracao(OrcamentoReferenciaIntegracao referenciaIntegracao) {
+        this.referenciaIntegracao = referenciaIntegracao;
+    }
+
+    public String getMoeda() {
+        return moeda;
+    }
+
+    public void setMoeda(String moeda) {
+        this.moeda = moeda;
+    }
+
     public void aprovar(String assinaturaNome, LocalDateTime aprovadoEm) {
         validarDisponivel();
         this.status = StatusOrcamento.APROVADO;
@@ -325,6 +349,8 @@ public class Orcamento {
         private List<OrcamentoItemNecessario> itens;
         private ClienteOrcamentoSnapshot cliente;
         private VeiculoOrcamentoSnapshot veiculo;
+        private OrcamentoReferenciaIntegracao referenciaIntegracao;
+        private String moeda;
 
         public Builder id(Long id) { this.id = id; return this; }
         public Builder ordemServicoId(Long value) { this.ordemServicoId = value; return this; }
@@ -347,6 +373,8 @@ public class Orcamento {
         public Builder itens(List<OrcamentoItemNecessario> value) { this.itens = value; return this; }
         public Builder cliente(ClienteOrcamentoSnapshot value) { this.cliente = value; return this; }
         public Builder veiculo(VeiculoOrcamentoSnapshot value) { this.veiculo = value; return this; }
+        public Builder referenciaIntegracao(OrcamentoReferenciaIntegracao value) { this.referenciaIntegracao = value; return this; }
+        public Builder moeda(String value) { this.moeda = value; return this; }
 
         public Orcamento build() {
             return new Orcamento(
@@ -370,7 +398,9 @@ public class Orcamento {
                     servicos,
                     itens,
                     cliente,
-                    veiculo);
+                    veiculo,
+                    referenciaIntegracao,
+                    moeda);
         }
     }
 }
