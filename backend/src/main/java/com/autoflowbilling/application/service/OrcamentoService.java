@@ -107,13 +107,13 @@ public class OrcamentoService {
 
     private void enqueueDecisao(Orcamento orcamento, String decisao, String idempotencyKey) {
         var integracao = orcamento.getReferenciaIntegracao();
-        boolean contratoFase4 = integracao != null
+        boolean publicacaoIntegrada = integracao != null
                 && orcamento.getTipo() == com.autoflowbilling.domain.orcamento.TipoOrcamento.PRINCIPAL;
         String stableKey = (idempotencyKey == null || idempotencyKey.isBlank())
-                ? (contratoFase4 ? "quote-decision:" + integracao.idOrcamento() + ":" + orcamento.getVersao()
+                ? (publicacaoIntegrada ? "quote-decision:" + integracao.idOrcamento() + ":" + orcamento.getVersao()
                 : "decision:" + orcamento.getId() + ":" + orcamento.getVersao())
                 : idempotencyKey;
-        if (contratoFase4 && (stableKey.length() < 16 || stableKey.length() > 128)) {
+        if (publicacaoIntegrada && (stableKey.length() < 16 || stableKey.length() > 128)) {
             throw ApplicationException.badRequest("Idempotency-Key F4 deve conter entre 16 e 128 caracteres");
         }
         UUID messageId = UUID.randomUUID();

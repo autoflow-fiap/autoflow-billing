@@ -133,7 +133,7 @@ class BillingInboxServiceTest {
     }
 
     @Test
-    void fase4QuotePersistsInBillingAndPublishesAvailableEvent() throws Exception {
+    void publicacaoDeOrcamentoPersisteNoBillingEPublicaEventoDisponivel() throws Exception {
         UUID osId = UUID.randomUUID();
         UUID branchId = UUID.randomUUID();
         UUID quoteId = UUID.randomUUID();
@@ -142,7 +142,7 @@ class BillingInboxServiceTest {
                 .thenReturn(new BillingOrderIdentity(91L, osId, branchId));
 
         assertTrue(service.process(messageId, "billing.quote.publish.v1", "quote-publish-key-1234",
-                fase4Quote(messageId, osId, branchId, quoteId)));
+                orcamentoPublicado(messageId, osId, branchId, quoteId)));
 
         var quote = ArgumentCaptor.forClass(OrcamentoPersistenceEntity.class);
         verify(orcamentos).save(quote.capture());
@@ -167,7 +167,7 @@ class BillingInboxServiceTest {
     }
 
     @Test
-    void fase4DuplicatePublicationWithSameKeyAndContentIsAcknowledged() throws Exception {
+    void republicacaoComMesmaChaveEConteudoEReconhecida() throws Exception {
         UUID osId = UUID.randomUUID();
         UUID branchId = UUID.randomUUID();
         UUID quoteId = UUID.randomUUID();
@@ -176,7 +176,7 @@ class BillingInboxServiceTest {
         when(identities.getOrCreate(osId, branchId))
                 .thenReturn(new BillingOrderIdentity(91L, osId, branchId));
 
-        Map<String, Object> envelope = fase4Envelope(firstMessageId, osId, branchId, quoteId);
+        Map<String, Object> envelope = envelopePublicacaoOrcamento(firstMessageId, osId, branchId, quoteId);
         ObjectMapper mapper = new ObjectMapper();
         String firstBody = mapper.writeValueAsString(envelope);
         envelope.put("idMensagem", secondMessageId.toString());
@@ -195,7 +195,7 @@ class BillingInboxServiceTest {
     }
 
     @Test
-    void fase4ReuseOfIdempotencyKeyWithDifferentContentConflicts() throws Exception {
+    void reusoDeChaveComConteudoDiferenteEntraEmConflito() throws Exception {
         UUID osId = UUID.randomUUID();
         UUID branchId = UUID.randomUUID();
         UUID quoteId = UUID.randomUUID();
@@ -204,8 +204,8 @@ class BillingInboxServiceTest {
         when(identities.getOrCreate(osId, branchId))
                 .thenReturn(new BillingOrderIdentity(91L, osId, branchId));
 
-        Map<String, Object> firstEnvelope = fase4Envelope(firstMessageId, osId, branchId, quoteId);
-        Map<String, Object> conflictingEnvelope = fase4Envelope(conflictingMessageId, osId, branchId, quoteId);
+        Map<String, Object> firstEnvelope = envelopePublicacaoOrcamento(firstMessageId, osId, branchId, quoteId);
+        Map<String, Object> conflictingEnvelope = envelopePublicacaoOrcamento(conflictingMessageId, osId, branchId, quoteId);
         Map<String, Object> conflictingData = (Map<String, Object>) conflictingEnvelope.get("dados");
         Map<String, Object> conflictingLine = new java.util.LinkedHashMap<>(
                 (Map<String, Object>) ((List<?>) conflictingData.get("linhas")).getFirst());
@@ -227,7 +227,7 @@ class BillingInboxServiceTest {
     }
 
     @Test
-    void fase4QuoteRejectsInvalidEnvelopeAndProposalBeforePersistence() {
+    void publicacaoRejeitaEnvelopeEPropostaInvalidosAntesDePersistir() {
         UUID osId = UUID.randomUUID();
         UUID branchId = UUID.randomUUID();
         UUID quoteId = UUID.randomUUID();
@@ -240,21 +240,21 @@ class BillingInboxServiceTest {
                 Map.entry("idAgregado", UUID.randomUUID().toString()), Map.entry("chaveIdempotencia", "short"),
                 Map.entry("versaoAgregado", 2), Map.entry("sequenciaPublicacao", 0),
                 Map.entry("ocorridoEm", "invalid"))) {
-            Map<String, Object> changed = fase4Envelope(messageId, osId, branchId, quoteId);
+            Map<String, Object> changed = envelopePublicacaoOrcamento(messageId, osId, branchId, quoteId);
             changed.put(change.getKey(), change.getValue());
             badEnvelopes.add(changed);
         }
-        Map<String, Object> badRevision = fase4Envelope(messageId, osId, branchId, quoteId);
+        Map<String, Object> badRevision = envelopePublicacaoOrcamento(messageId, osId, branchId, quoteId);
         ((Map<String, Object>) badRevision.get("dados")).put("revisaoOrcamento", 0);
         badEnvelopes.add(badRevision);
-        Map<String, Object> badType = fase4Envelope(messageId, osId, branchId, quoteId);
+        Map<String, Object> badType = envelopePublicacaoOrcamento(messageId, osId, branchId, quoteId);
         ((Map<String, Object>) badType.get("dados")).put("tipo", "ADDITIONAL");
         badEnvelopes.add(badType);
-        Map<String, Object> badSource = fase4Envelope(messageId, osId, branchId, quoteId);
+        Map<String, Object> badSource = envelopePublicacaoOrcamento(messageId, osId, branchId, quoteId);
         ((Map<String, Object>) ((Map<String, Object>) badSource.get("dados")).get("referenciaOrigem"))
                 .put("revisao", 0);
         badEnvelopes.add(badSource);
-        Map<String, Object> noLines = fase4Envelope(messageId, osId, branchId, quoteId);
+        Map<String, Object> noLines = envelopePublicacaoOrcamento(messageId, osId, branchId, quoteId);
         ((Map<String, Object>) noLines.get("dados")).put("linhas", List.of());
         badEnvelopes.add(noLines);
 
@@ -274,13 +274,13 @@ class BillingInboxServiceTest {
     }
 
     @Test
-    void fase4QuoteRejectsReferencePricesOutsideContract() throws Exception {
+    void publicacaoRejeitaPrecosDeReferenciaForaDoContrato() throws Exception {
         UUID osId = UUID.randomUUID();
         UUID branchId = UUID.randomUUID();
         UUID quoteId = UUID.randomUUID();
         UUID messageId = UUID.randomUUID();
         ObjectMapper mapper = new ObjectMapper();
-        ObjectNode valid = mapper.valueToTree(fase4Envelope(messageId, osId, branchId, quoteId));
+        ObjectNode valid = mapper.valueToTree(envelopePublicacaoOrcamento(messageId, osId, branchId, quoteId));
         List<ObjectNode> invalid = new java.util.ArrayList<>();
         for (String value : List.of("-1.00", "1.0", "1.000")) {
             ObjectNode changed = valid.deepCopy();
@@ -305,7 +305,7 @@ class BillingInboxServiceTest {
     }
 
     @Test
-    void fase4QuoteRejectsBranchMismatchAndReusedQuoteIdentity() {
+    void publicacaoRejeitaFilialDivergenteEIdentidadeReutilizada() {
         UUID osId = UUID.randomUUID();
         UUID branchId = UUID.randomUUID();
         UUID quoteId = UUID.randomUUID();
@@ -313,24 +313,24 @@ class BillingInboxServiceTest {
         when(identities.getOrCreate(osId, branchId))
                 .thenReturn(new BillingOrderIdentity(91L, osId, UUID.randomUUID()));
         assertThrows(IllegalArgumentException.class, () -> service.process(messageId, "billing.quote.publish.v1",
-                "quote-publish-key-1234", fase4Quote(messageId, osId, branchId, quoteId)));
+                "quote-publish-key-1234", orcamentoPublicado(messageId, osId, branchId, quoteId)));
 
         when(identities.getOrCreate(osId, branchId))
                 .thenReturn(new BillingOrderIdentity(91L, osId, branchId));
         when(orcamentos.findByIdOrcamento(quoteId)).thenReturn(Optional.of(new OrcamentoPersistenceEntity()));
         assertThrows(IllegalArgumentException.class, () -> service.process(UUID.randomUUID(),
-                "billing.quote.publish.v1", "another-quote-key-1234", fase4Quote(messageId, osId, branchId, quoteId)));
+                "billing.quote.publish.v1", "another-quote-key-1234", orcamentoPublicado(messageId, osId, branchId, quoteId)));
     }
 
-    private static String fase4Quote(UUID messageId, UUID osId, UUID branchId, UUID quoteId) {
+    private static String orcamentoPublicado(UUID messageId, UUID osId, UUID branchId, UUID quoteId) {
         try {
-            return new ObjectMapper().writeValueAsString(fase4Envelope(messageId, osId, branchId, quoteId));
+            return new ObjectMapper().writeValueAsString(envelopePublicacaoOrcamento(messageId, osId, branchId, quoteId));
         } catch (Exception exception) {
             throw new IllegalStateException(exception);
         }
     }
 
-    private static Map<String, Object> fase4Envelope(UUID messageId, UUID osId, UUID branchId, UUID quoteId) {
+    private static Map<String, Object> envelopePublicacaoOrcamento(UUID messageId, UUID osId, UUID branchId, UUID quoteId) {
         UUID diagnosisId = UUID.randomUUID();
         UUID sagaId = UUID.randomUUID();
         UUID correlationId = UUID.randomUUID();

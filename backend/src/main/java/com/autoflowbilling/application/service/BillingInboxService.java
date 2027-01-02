@@ -92,8 +92,8 @@ public class BillingInboxService {
         } catch (Exception exception) {
             throw new IllegalArgumentException("Envelope inválido", exception);
         }
-        boolean fase4Quote = "billing.quote.publish.v1".equals(type) && envelope.has("idMensagem");
-        if (!fase4Quote && supportsIdempotencyKey(type) && idemKey != null && !idemKey.isBlank()) {
+        boolean publicacaoCanonica = "billing.quote.publish.v1".equals(type) && envelope.has("idMensagem");
+        if (!publicacaoCanonica && supportsIdempotencyKey(type) && idemKey != null && !idemKey.isBlank()) {
             var byKey = repository.findByTipoMensagemAndChaveIdempotencia(type, idemKey);
             if (byKey.isPresent() && byKey.get().getProcessadoEm() != null) {
                 if (!payloadJson.equals(byKey.get().getPayloadJson())) {
@@ -128,7 +128,7 @@ public class BillingInboxService {
 
     private boolean processarPublicacao(UUID messageId, String type, String idemKey, JsonNode envelope) {
         if (envelope.has("idMensagem")) {
-            return processarPublicacaoFase4(messageId, type, idemKey, envelope);
+            return processarPublicacaoDeOrcamento(messageId, type, idemKey, envelope);
         }
         JsonNode payload = envelope.path("payload");
         long ordemServicoId = ordemServicoId(envelope);
@@ -212,7 +212,7 @@ public class BillingInboxService {
         return true;
     }
 
-    private boolean processarPublicacaoFase4(UUID messageId, String type, String idemKey, JsonNode envelope) {
+    private boolean processarPublicacaoDeOrcamento(UUID messageId, String type, String idemKey, JsonNode envelope) {
         if (!"billing.quote.publish.v1".equals(type)) {
             throw new IllegalArgumentException("A primeira fatia F4 aceita apenas billing.quote.publish.v1");
         }

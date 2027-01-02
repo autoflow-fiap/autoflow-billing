@@ -130,7 +130,7 @@ class OrcamentoServiceTest {
     }
 
     @Test
-    void decisaoF4PublicaCompromissoCanonicoParaAtendimento() throws Exception {
+    void decisaoDeOrcamentoPublicaCompromissoCanonicoParaAtendimento() throws Exception {
         var quote = entity(StatusOrcamento.DISPONIVEL);
         UUID osId = UUID.randomUUID();
         UUID branchId = UUID.randomUUID();
@@ -143,7 +143,7 @@ class OrcamentoServiceTest {
         when(sagaRefs.findById(1L)).thenReturn(Optional.of(OrcamentoSagaRefEntity.builder()
                 .orcamentoId(1L).sagaId(UUID.randomUUID().toString()).correlationId(UUID.randomUUID().toString()).build()));
 
-        service.aprovar(1L, "Ana", "approval-f4-key-001");
+        service.aprovar(1L, "Ana", "approval-key-001");
 
         ArgumentCaptor<BillingOutboxEntity> captor = ArgumentCaptor.forClass(BillingOutboxEntity.class);
         verify(outbox).save(captor.capture());
